@@ -214,6 +214,16 @@ párrafo de este fichero.
   `PanelMinutos.enfoqueDisponible = false` (salida A, 15-nov). Se enciende
   cuando Focus sea visible en Producción; los tests de «Empezar sesión» lo
   encienden en `setUp`.
+- `HomeShell.pantallaNoriZona` (`screens/home_shell.dart`, T-065b) — el
+  interruptor de la pantalla de Nori nueva: la casa de Nori a pantalla
+  completa, la tarjeta del momento y las hojas Comer, Vestir y Decorar (T-065,
+  en el core). Encendido, la pestaña de Nori monta `MascotaScreen` con
+  `disenoZona: true` y `alVerHabitos` (que lleva a Hoy), y no monta la
+  constelación de identidad; en Hoy y en Hábitos, todo igual. **Hoy está
+  apagado** (`false`): la pestaña de Nori es la de antes. Se enciende con la
+  versión grande, cuando exista el tag `v0.65.0` del core. Para probarlo antes,
+  cambiar `false` por `true` en una rama `wip-prueba-`; los tests de
+  `test/home_shell_nori_zona_test.dart` lo encienden en `setUp`.
 - `models/` — `iconos_habito.dart` (el catálogo de 27 iconos de hábito, código
   → `LucideIcons`; `iconoDeHabito(codigo)` da `sparkles` si el código es nulo
   o desconocido, y `nombreIconoHabito` el nombre traducido para el lector de

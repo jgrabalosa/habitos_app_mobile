@@ -78,6 +78,10 @@ class HomeShell extends StatefulWidget {
   static Future<void> Function(BuildContext context) comprobarActualizacion =
       AvisoActualizacion.comprobar;
 
+  /// La pantalla de Nori nueva (la casa, la tarjeta del momento y las hojas, T-065). Apagado hasta la versión grande: sale todo junto. Para probarlo, cambiar false por true en una rama `wip-prueba-`; los tests lo encienden en `setUp`.
+  @visibleForTesting
+  static bool pantallaNoriZona = false;
+
   @override
   State<HomeShell> createState() => _HomeShellState();
 }
@@ -351,6 +355,8 @@ class _HomeShellState extends State<HomeShell> with WidgetsBindingObserver {
         usuarioId: _usuarioId,
         embebida: true,
         activa: _tabIndex == 1,
+        disenoZona: HomeShell.pantallaNoriZona,
+        alVerHabitos: HomeShell.pantallaNoriZona ? () => _irAPestana(0) : null,
         alCompartir: (datos) => PostalNori.compartir(context, datos),
         // Los textos los pone la app: el core no puede nombrar hábitos.
         ayudaAnimo: AyudaCampo(
@@ -401,7 +407,7 @@ class _HomeShellState extends State<HomeShell> with WidgetsBindingObserver {
             // dentro, así que no roba los toques de las tarjetas.
             // En Mascota no hay tarjetas que tapar, y detrás es donde se ve
             // bien detrás de Nori.
-            if (_tabIndex == 1)
+            if (_tabIndex == 1 && !HomeShell.pantallaNoriZona)
               const Positioned.fill(
                 key: ValueKey('constelacion'),
                 child: CapaProgresoIdentidad(),
