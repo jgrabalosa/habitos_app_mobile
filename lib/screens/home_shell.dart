@@ -80,7 +80,7 @@ class HomeShell extends StatefulWidget {
 
   /// La pantalla de Nori nueva (la casa, la tarjeta del momento y las hojas, T-065). Apagado hasta la versión grande: sale todo junto. Para probarlo, cambiar false por true en una rama `wip-prueba-`; los tests lo encienden en `setUp`.
   @visibleForTesting
-  static bool pantallaNoriZona = false;
+  static bool pantallaNoriZona = true;
 
   @override
   State<HomeShell> createState() => _HomeShellState();
