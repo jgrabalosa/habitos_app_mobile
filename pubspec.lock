@@ -665,11 +665,11 @@ packages:
     dependency: "direct main"
     description:
       path: "."
-      ref: d3f3aee5d816c1248afa65ca1a332767a4f3c1fd
-      resolved-ref: d3f3aee5d816c1248afa65ca1a332767a4f3c1fd
+      ref: 01980a990ca738b000eef90952409672c200223a
+      resolved-ref: 01980a990ca738b000eef90952409672c200223a
       url: "https://github.com/jgrabalosa/norday_flutter_core.git"
     source: git
-    version: "0.63.0"
+    version: "0.65.0"
   objective_c:
     dependency: transitive
     description:
