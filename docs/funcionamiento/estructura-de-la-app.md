@@ -228,6 +228,10 @@ párrafo de este fichero.
   el escaparate (`TiendaScreen` con `escaparate: true`) y «Probar» vuelve a la
   pestaña de Nori (`alIrANori`: vuelve a la raíz y cambia a esa pestaña);
   apagado, la tienda de hoy, sin cambios (T-069b).
+  Con el mismo interruptor, el Menú cambia «Colección» por «Apariencia» (la
+  pantalla del core para cambiar de identidad; T-070b): encendido, «Apariencia»
+  ocupa el sitio de «Colección» y abre `AparienciaScreen`; apagado, Colección,
+  como hasta ahora. Colección se borra después de la salida.
 - `models/` — `iconos_habito.dart` (el catálogo de 27 iconos de hábito, código
   → `LucideIcons`; `iconoDeHabito(codigo)` da `sparkles` si el código es nulo
   o desconocido, y `nombreIconoHabito` el nombre traducido para el lector de

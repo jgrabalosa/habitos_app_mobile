@@ -629,11 +629,26 @@ void mostrarMenuShell(
                 mainAxisSize: MainAxisSize.min,
                 crossAxisAlignment: CrossAxisAlignment.stretch,
                 children: [
-                  entrada(
-                    LucideIcons.trophy,
-                    l.navColeccion,
-                    () => abrir((_) => ColeccionScreen(usuarioId: usuarioId)),
-                  ),
+                  // Con la pantalla de Nori nueva, Apariencia ocupa el sitio de
+                  // Colección: ahí se cambia la identidad (T-070b). Apagado,
+                  // Colección, como hasta ahora.
+                  if (HomeShell.pantallaNoriZona)
+                    entrada(
+                      LucideIcons.palette,
+                      NordayCoreLocalizations.of(context)!.aparienciaTitulo,
+                      () => abrir(
+                        (_) => AparienciaScreen(
+                          usuarioId: usuarioId,
+                          alIrANori: alIrANori,
+                        ),
+                      ),
+                    )
+                  else
+                    entrada(
+                      LucideIcons.trophy,
+                      l.navColeccion,
+                      () => abrir((_) => ColeccionScreen(usuarioId: usuarioId)),
+                    ),
                   entrada(
                     LucideIcons.medal,
                     l.logrosTitulo,

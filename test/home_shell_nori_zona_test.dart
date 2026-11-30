@@ -200,4 +200,60 @@ void main() {
       });
     });
   });
+
+  /// El Menú de la barra: con el interruptor encendido, «Apariencia» ocupa el
+  /// sitio de «Colección» (T-070b).
+  group('el Menú: Apariencia o Colección', () {
+    setUp(() {
+      AparienciaScreen.obtenerCatalogo = () async => [];
+      AparienciaScreen.obtenerInventario = (_) async => [];
+    });
+
+    tearDown(() => AparienciaScreen.reiniciarParaTest());
+
+    /// Abre el Menú de la barra.
+    Future<void> abrirMenu(WidgetTester tester, AppLocalizations l) async {
+      await tester.tap(find.text(l.navMenu));
+      await asentar(tester);
+    }
+
+    group('interruptor encendido', () {
+      setUp(() => HomeShell.pantallaNoriZona = true);
+
+      testWidgets('tiene «Apariencia» y no «Colección»; tocarla abre '
+          'AparienciaScreen', (tester) async {
+        final l = await textos();
+        await montar(tester);
+        await abrirMenu(tester, l);
+
+        final apariencia = lookupNordayCoreLocalizations(
+          const Locale('es'),
+        ).aparienciaTitulo;
+        expect(find.text(apariencia), findsOneWidget);
+        expect(find.text(l.navColeccion), findsNothing);
+
+        await tester.tap(find.text(apariencia));
+        await asentar(tester);
+        expect(find.byType(AparienciaScreen), findsOneWidget);
+        await desmontar(tester);
+      });
+    });
+
+    group('interruptor apagado', () {
+      setUp(() => HomeShell.pantallaNoriZona = false);
+
+      testWidgets('tiene «Colección» y no «Apariencia»', (tester) async {
+        final l = await textos();
+        await montar(tester);
+        await abrirMenu(tester, l);
+
+        final apariencia = lookupNordayCoreLocalizations(
+          const Locale('es'),
+        ).aparienciaTitulo;
+        expect(find.text(l.navColeccion), findsOneWidget);
+        expect(find.text(apariencia), findsNothing);
+        await desmontar(tester);
+      });
+    });
+  });
 }
