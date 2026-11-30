@@ -187,6 +187,7 @@ Para anunciar: nada.
 
 - Desde la pantalla de Nori se puede compartir una postal de Nori vestido en su terrario, con un texto y el enlace de invitación.
 - La pantalla de Nori nueva: la casa de Nori a pantalla completa, la tarjeta del momento y las hojas Comer, Vestir y Decorar.
+- La tienda, ordenada en pestañas (Nori, Casa, Identidades, Comida y pausas), con la temporada y las novedades arriba; «Probar» te lleva a Nori con la prenda o el objeto puesto.
 
 ### Mejoras
 

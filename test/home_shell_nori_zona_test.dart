@@ -129,4 +129,75 @@ void main() {
       await desmontar(tester);
     });
   });
+
+  /// La tienda desde el Menú de la barra (T-069b). Los datos de la tienda se
+  /// sustituyen para no tocar la red.
+  group('la tienda desde el Menú', () {
+    setUp(() {
+      TiendaScreen.obtenerSaldo = (_) async => 0;
+      TiendaScreen.obtenerCatalogo = () async => [];
+      TiendaScreen.obtenerInventario = (_) async => [];
+    });
+
+    tearDown(() => TiendaScreen.reiniciarParaTest());
+
+    /// Abre el Menú de la barra y toca «Tienda» en el panel.
+    Future<void> abrirTiendaDelMenu(
+      WidgetTester tester,
+      AppLocalizations l,
+    ) async {
+      await tester.tap(find.text(l.navMenu));
+      await asentar(tester);
+      final tienda = lookupNordayCoreLocalizations(
+        const Locale('es'),
+      ).tiendaTitulo;
+      await tester.tap(find.text(tienda));
+      await asentar(tester);
+    }
+
+    group('interruptor encendido', () {
+      setUp(() => HomeShell.pantallaNoriZona = true);
+
+      testWidgets('abre el escaparate, y su vuelta lleva a Nori', (
+        tester,
+      ) async {
+        final l = await textos();
+        await montar(tester);
+        await abrirTiendaDelMenu(tester, l);
+
+        final tienda = tester.widget<TiendaScreen>(find.byType(TiendaScreen));
+        expect(tienda.escaparate, isTrue);
+        expect(tienda.alIrANori, isNotNull);
+
+        tienda.alIrANori!();
+        await asentar(tester);
+        // La vuelta a la raíz (salir de la tienda) y la animación de la pestaña.
+        for (var i = 0; i < 10; i++) {
+          await tester.pump(const Duration(milliseconds: 100));
+        }
+
+        expect(find.byType(TiendaScreen), findsNothing);
+        final paginas = tester.widget<PageView>(find.byType(PageView));
+        expect(paginas.controller!.page, 1);
+        await desmontar(tester);
+      });
+    });
+
+    group('interruptor apagado', () {
+      setUp(() => HomeShell.pantallaNoriZona = false);
+
+      testWidgets('la tienda de hoy: sin escaparate y sin vuelta', (
+        tester,
+      ) async {
+        final l = await textos();
+        await montar(tester);
+        await abrirTiendaDelMenu(tester, l);
+
+        final tienda = tester.widget<TiendaScreen>(find.byType(TiendaScreen));
+        expect(tienda.escaparate, isFalse);
+        expect(tienda.alIrANori, isNull);
+        await desmontar(tester);
+      });
+    });
+  });
 }

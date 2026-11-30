@@ -332,6 +332,14 @@ class _HomeShellState extends State<HomeShell> with WidgetsBindingObserver {
     usuarioId: _usuarioId,
     alCerrarSesion: _logout,
     alVerPista: _verOtraVezLaPista,
+    // Con la pantalla de Nori nueva, la tienda del Menú es el escaparate, y
+    // «Probar» vuelve a la pestaña de Nori (T-069b). Apagado, la de hoy.
+    alIrANori: HomeShell.pantallaNoriZona
+        ? () {
+            Navigator.of(context).popUntil((ruta) => ruta.isFirst);
+            _irAPestana(1);
+          }
+        : null,
   );
 
   @override
@@ -536,6 +544,10 @@ void mostrarMenuShell(
   required int usuarioId,
   required VoidCallback alCerrarSesion,
   VoidCallback? alVerPista,
+
+  /// Cómo volver a la pantalla de Nori desde la tienda (T-069b). Con esto, la
+  /// tienda del Menú es el escaparate; sin esto, la de hoy.
+  VoidCallback? alIrANori,
 }) {
   final l = AppLocalizations.of(context)!;
   final t = tokens(context);
@@ -635,7 +647,13 @@ void mostrarMenuShell(
                     // Hasta ahora a la tienda sólo se llegaba desde el botón
                     // de la pantalla de mascota, que no es donde nadie la
                     // busca.
-                    () => abrir((_) => TiendaScreen(usuarioId: usuarioId)),
+                    () => abrir(
+                      (_) => TiendaScreen(
+                        usuarioId: usuarioId,
+                        escaparate: alIrANori != null,
+                        alIrANori: alIrANori,
+                      ),
+                    ),
                   ),
                   filo,
                   entrada(

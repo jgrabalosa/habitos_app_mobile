@@ -224,6 +224,10 @@ párrafo de este fichero.
   versión grande, cuando exista el tag `v0.65.0` del core. Para probarlo antes,
   cambiar `false` por `true` en una rama `wip-prueba-`; los tests de
   `test/home_shell_nori_zona_test.dart` lo encienden en `setUp`.
+  El mismo interruptor decide la tienda del Menú de la barra: encendido, abre
+  el escaparate (`TiendaScreen` con `escaparate: true`) y «Probar» vuelve a la
+  pestaña de Nori (`alIrANori`: vuelve a la raíz y cambia a esa pestaña);
+  apagado, la tienda de hoy, sin cambios (T-069b).
 - `models/` — `iconos_habito.dart` (el catálogo de 27 iconos de hábito, código
   → `LucideIcons`; `iconoDeHabito(codigo)` da `sparkles` si el código es nulo
   o desconocido, y `nombreIconoHabito` el nombre traducido para el lector de
