@@ -78,6 +78,10 @@ class HomeShell extends StatefulWidget {
   static Future<void> Function(BuildContext context) comprobarActualizacion =
       AvisoActualizacion.comprobar;
 
+  /// La pantalla de Nori nueva (la casa, la tarjeta del momento y las hojas, T-065). Apagado hasta la versión grande: sale todo junto. Para probarlo, cambiar false por true en una rama `wip-prueba-`; los tests lo encienden en `setUp`.
+  @visibleForTesting
+  static bool pantallaNoriZona = false;
+
   @override
   State<HomeShell> createState() => _HomeShellState();
 }
@@ -328,6 +332,14 @@ class _HomeShellState extends State<HomeShell> with WidgetsBindingObserver {
     usuarioId: _usuarioId,
     alCerrarSesion: _logout,
     alVerPista: _verOtraVezLaPista,
+    // Con la pantalla de Nori nueva, la tienda del Menú es el escaparate, y
+    // «Probar» vuelve a la pestaña de Nori (T-069b). Apagado, la de hoy.
+    alIrANori: HomeShell.pantallaNoriZona
+        ? () {
+            Navigator.of(context).popUntil((ruta) => ruta.isFirst);
+            _irAPestana(1);
+          }
+        : null,
   );
 
   @override
@@ -351,6 +363,8 @@ class _HomeShellState extends State<HomeShell> with WidgetsBindingObserver {
         usuarioId: _usuarioId,
         embebida: true,
         activa: _tabIndex == 1,
+        disenoZona: HomeShell.pantallaNoriZona,
+        alVerHabitos: HomeShell.pantallaNoriZona ? () => _irAPestana(0) : null,
         alCompartir: (datos) => PostalNori.compartir(context, datos),
         // Los textos los pone la app: el core no puede nombrar hábitos.
         ayudaAnimo: AyudaCampo(
@@ -401,7 +415,7 @@ class _HomeShellState extends State<HomeShell> with WidgetsBindingObserver {
             // dentro, así que no roba los toques de las tarjetas.
             // En Mascota no hay tarjetas que tapar, y detrás es donde se ve
             // bien detrás de Nori.
-            if (_tabIndex == 1)
+            if (_tabIndex == 1 && !HomeShell.pantallaNoriZona)
               const Positioned.fill(
                 key: ValueKey('constelacion'),
                 child: CapaProgresoIdentidad(),
@@ -530,6 +544,10 @@ void mostrarMenuShell(
   required int usuarioId,
   required VoidCallback alCerrarSesion,
   VoidCallback? alVerPista,
+
+  /// Cómo volver a la pantalla de Nori desde la tienda (T-069b). Con esto, la
+  /// tienda del Menú es el escaparate; sin esto, la de hoy.
+  VoidCallback? alIrANori,
 }) {
   final l = AppLocalizations.of(context)!;
   final t = tokens(context);
@@ -611,11 +629,26 @@ void mostrarMenuShell(
                 mainAxisSize: MainAxisSize.min,
                 crossAxisAlignment: CrossAxisAlignment.stretch,
                 children: [
-                  entrada(
-                    LucideIcons.trophy,
-                    l.navColeccion,
-                    () => abrir((_) => ColeccionScreen(usuarioId: usuarioId)),
-                  ),
+                  // Con la pantalla de Nori nueva, Apariencia ocupa el sitio de
+                  // Colección: ahí se cambia la identidad (T-070b). Apagado,
+                  // Colección, como hasta ahora.
+                  if (HomeShell.pantallaNoriZona)
+                    entrada(
+                      LucideIcons.palette,
+                      NordayCoreLocalizations.of(context)!.aparienciaTitulo,
+                      () => abrir(
+                        (_) => AparienciaScreen(
+                          usuarioId: usuarioId,
+                          alIrANori: alIrANori,
+                        ),
+                      ),
+                    )
+                  else
+                    entrada(
+                      LucideIcons.trophy,
+                      l.navColeccion,
+                      () => abrir((_) => ColeccionScreen(usuarioId: usuarioId)),
+                    ),
                   entrada(
                     LucideIcons.medal,
                     l.logrosTitulo,
@@ -629,7 +662,13 @@ void mostrarMenuShell(
                     // Hasta ahora a la tienda sólo se llegaba desde el botón
                     // de la pantalla de mascota, que no es donde nadie la
                     // busca.
-                    () => abrir((_) => TiendaScreen(usuarioId: usuarioId)),
+                    () => abrir(
+                      (_) => TiendaScreen(
+                        usuarioId: usuarioId,
+                        escaparate: alIrANori != null,
+                        alIrANori: alIrANori,
+                      ),
+                    ),
                   ),
                   filo,
                   entrada(
