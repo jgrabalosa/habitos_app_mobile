@@ -375,7 +375,9 @@ class _EnlaceWidgetSemanaState extends State<_EnlaceWidgetSemana> {
 
   @override
   Widget build(BuildContext context) {
-    if (!_ensenar) return const SizedBox.shrink();
+    // Oculto, ocupa 8: con los 16 de debajo, el botón queda a los 24 de
+    // siempre del texto.
+    if (!_ensenar) return const SizedBox(height: 8);
     final t = tokens(context);
     final c = NordayCoreLocalizations.of(context)!;
     return TextButton(
