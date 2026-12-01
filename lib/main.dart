@@ -14,6 +14,7 @@ import 'l10n/textos_habits.dart';
 import 'entorno.dart';
 import 'orientacion.dart';
 import 'services/crashlytics_service.dart';
+import 'services/medir_widget_nori.dart';
 import 'services/widget_habits.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 import 'screens/home_shell.dart';
@@ -75,6 +76,9 @@ void main() async {
   await Firebase.initializeApp();
   // Lo primero tras Firebase: si algo de lo de abajo revienta, ya hay red.
   await CrashlyticsService.inicializar();
+  // El widget ya está iniciado (arriba) y Firebase listo: se mide si abre la
+  // app y si está añadido. Sin esperar: no retrasa el primer frame.
+  unawaited(MedirWidgetNori.alArrancar());
   // El motor pinta la pantalla de logros y las celebraciones, pero los logros
   // de hábitos son nuestros: hay que dárselos antes del primer frame.
   Catalogos.registrarEnElMotor();

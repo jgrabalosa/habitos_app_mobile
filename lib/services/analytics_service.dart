@@ -256,4 +256,23 @@ class AnalyticsHabitos {
       debugPrint('Analytics: no se registró nori_compartido: $e');
     }
   }
+
+  /// La app se abre tocando el widget de Nori. [arranque]: `frio` (la app
+  /// estaba cerrada) o `caliente` (ya estaba abierta).
+  static Future<void> widgetAbreApp(String arranque) async {
+    try {
+      await enviarEvento('widget_abre_app', {'arranque': arranque});
+    } catch (e) {
+      debugPrint('Analytics: no se registró widget_abre_app: $e');
+    }
+  }
+
+  /// El widget de Nori pasa de no estar añadido a estarlo.
+  static Future<void> widgetAnadido() async {
+    try {
+      await enviarEvento('widget_anadido', {});
+    } catch (e) {
+      debugPrint('Analytics: no se registró widget_anadido: $e');
+    }
+  }
 }

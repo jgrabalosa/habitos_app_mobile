@@ -359,3 +359,24 @@ ofrece en el cierre siguiente, porque su marca no se ha puesto.
 
 Los eventos `widget_ofrecido`, `widget_anadir_pulsado` y `widget_ahora_no` los
 manda la hoja del core, con el `origen` que le pasa esta app.
+
+## Qué se mide del widget de Nori (T-009h)
+
+`lib/services/medir_widget_nori.dart` (`MedirWidgetNori`), con tres eventos que
+solo puede saber la app y una propiedad de usuario. Sin datos de hábitos.
+
+| Qué | Cuándo |
+|---|---|
+| `widget_abre_app {arranque: frio}` | la app arranca en frío tocando el widget (`HomeWidget.initiallyLaunchedFromHomeWidget`) |
+| `widget_abre_app {arranque: caliente}` | se toca el widget con la app ya abierta (`HomeWidget.widgetClicked`) |
+| `widget_anadido` | `comprobar()` ve el widget y la marca `widget_nori_tenia` no era `true`: una vez por cada paso de no tenerlo a tenerlo |
+| propiedad `tiene_widget` = `si`/`no` | cada `comprobar()`, para comparar en Firebase a quien lo tiene con quien no |
+
+`alArrancar()` (una vez por proceso) va en `main()`, tras iniciar el widget y
+Firebase. `comprobar()` va también al volver a primer plano
+(`didChangeAppLifecycleState` de `HomeShell`), con o sin sesión. Nada lanza.
+El widget abre la app sin URI, por eso en frío y en caliente solo se distingue
+por la vía de entrada.
+
+Los de la hoja los manda el core: `widget_ofrecido`, `widget_anadir_pulsado` y
+`widget_ahora_no`.

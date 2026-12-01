@@ -8,6 +8,7 @@ import 'package:lucide_icons_flutter/lucide_icons.dart';
 import '../widgets/identidad_ui.dart';
 import '../services/anclas_recorrido.dart';
 import '../services/crashlytics_service.dart';
+import '../services/medir_widget_nori.dart';
 import '../services/oferta_widget_nori.dart';
 import '../services/postal_nori.dart';
 import '../services/recorrido_onboarding.dart';
@@ -219,6 +220,7 @@ class _HomeShellState extends State<HomeShell> with WidgetsBindingObserver {
   void didChangeAppLifecycleState(AppLifecycleState state) {
     if (state == AppLifecycleState.resumed) {
       alVolverAPrimerPlano(_usuarioId);
+      MedirWidgetNori.comprobar();
     }
   }
 
