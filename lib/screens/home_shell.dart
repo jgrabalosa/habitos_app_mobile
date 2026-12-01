@@ -43,11 +43,13 @@ Widget destinoConIdentidad(
   BuildContext context,
   bool mostrarOnboarding,
   bool? poseeIdentidad,
-  int usuarioId,
-) {
+  int usuarioId, {
+  VoidCallback? alTenerCuenta,
+}) {
   if (poseeIdentidad == false) {
     return EleccionIdentidadScreen(
       usuarioId: usuarioId,
+      alTenerCuenta: alTenerCuenta,
       alElegir: () {
         // El core deja la elegida en identidadEquipadaNotifier justo antes de
         // llamar aquí. No se espera: medir no bloquea la navegación.
@@ -86,6 +88,9 @@ class _HomeShellState extends State<HomeShell> with WidgetsBindingObserver {
   int _tabIndex = 0;
   int _usuarioId = 0;
   bool _loading = true;
+
+  /// La cuenta es de invitado: el Menú ofrece guardarla y no cerrar sesión.
+  bool _esInvitado = false;
 
   /// Deslizar y tocar la barra mueven el mismo PageView, asi que el indice
   /// activo tiene una sola fuente: lo que diga `onPageChanged`.
@@ -223,8 +228,11 @@ class _HomeShellState extends State<HomeShell> with WidgetsBindingObserver {
   Future<void> _cargarUsuario() async {
     final usuario = await ApiServiceCore.getUsuarioLocal();
     if (usuario == null || !mounted) return;
+    final esInvitado = await ApiServiceCore.esInvitado();
+    if (!mounted) return;
     setState(() {
       _usuarioId = usuario['usuarioId'] ?? 0;
+      _esInvitado = esInvitado;
       _loading = false;
     });
     if (_usuarioId > 0) {
@@ -328,7 +336,17 @@ class _HomeShellState extends State<HomeShell> with WidgetsBindingObserver {
     usuarioId: _usuarioId,
     alCerrarSesion: _logout,
     alVerPista: _verOtraVezLaPista,
+    esInvitado: _esInvitado,
+    alGuardarCuenta: _alGuardarCuenta,
   );
+
+  /// Tras «Guarda a Nori» del Menú: si se guardó, ya no es invitado.
+  Future<void> _alGuardarCuenta(ResultadoGuardaANori? resultado) async {
+    if (resultado != ResultadoGuardaANori.guardada) return;
+    final esInvitado = await ApiServiceCore.esInvitado();
+    if (!mounted) return;
+    setState(() => _esInvitado = esInvitado);
+  }
 
   @override
   Widget build(BuildContext context) {
@@ -530,6 +548,8 @@ void mostrarMenuShell(
   required int usuarioId,
   required VoidCallback alCerrarSesion,
   VoidCallback? alVerPista,
+  bool esInvitado = false,
+  void Function(ResultadoGuardaANori? resultado)? alGuardarCuenta,
 }) {
   final l = AppLocalizations.of(context)!;
   final t = tokens(context);
@@ -611,6 +631,22 @@ void mostrarMenuShell(
                 mainAxisSize: MainAxisSize.min,
                 crossAxisAlignment: CrossAxisAlignment.stretch,
                 children: [
+                  // Solo el invitado: arriba del todo, lo que más le importa.
+                  if (esInvitado) ...[
+                    entrada(
+                      LucideIcons.cloudUpload,
+                      l.menuGuardaANori,
+                      () async {
+                        final resultado = await GuardaANori.mostrar(
+                          context,
+                          origen: 'menu',
+                          destinoTrasLogin: destinoTrasLogin,
+                        );
+                        alGuardarCuenta?.call(resultado);
+                      },
+                    ),
+                    filo,
+                  ],
                   entrada(
                     LucideIcons.trophy,
                     l.navColeccion,
@@ -660,11 +696,14 @@ void mostrarMenuShell(
                       ),
                     ),
                   ),
-                  entrada(
-                    LucideIcons.logOut,
-                    l.shellCerrarSesion,
-                    alCerrarSesion,
-                  ),
+                  // Para un invitado salir es perder la cuenta: eso lo hace
+                  // «Borrar mis datos» del Perfil, con su aviso.
+                  if (!esInvitado)
+                    entrada(
+                      LucideIcons.logOut,
+                      l.shellCerrarSesion,
+                      alCerrarSesion,
+                    ),
                 ],
               ),
             ),
