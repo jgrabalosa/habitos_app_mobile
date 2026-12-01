@@ -192,6 +192,7 @@
   "navMenu": "Menu",
   "shellPulsaAtras": "Toque em voltar de novo para sair",
   "shellCerrarSesion": "Sair",
+  "menuGuardaANori": "Guarda o Nori",
   "dashSinConexion": "Sem ligação. Tenta de novo.",
   "dashErrorTitulo": "Não conseguimos carregar os teus hábitos",
   "dashErrorCuerpo": "Pode ser a ligação. Os teus dados estão seguros — não se perdeu nada.",
