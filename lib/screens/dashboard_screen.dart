@@ -29,6 +29,7 @@ import '../widgets/panel_minutos.dart';
 import 'como_funciona_screen.dart';
 import 'dashboard_logica.dart';
 import 'habito_detalle_screen.dart';
+import 'home_shell.dart' show destinoTrasLogin;
 
 /// Lunes de la semana ISO a la que pertenece [dia], a medianoche.
 ///
@@ -102,9 +103,31 @@ class DashboardScreen extends StatefulWidget {
   static Future<void> Function(int hito) registrarResenaPedida =
       AnalyticsHabitos.resenaPedida;
 
+  /// Seam de test: si la sesión es de un invitado. En producción, el core.
+  @visibleForTesting
+  static Future<bool> Function() esInvitado = ApiServiceCore.esInvitado;
+
+  /// Seam de test: abre la hoja «Guarda a Nori» con su `origen`. En
+  /// producción, la del core.
+  @visibleForTesting
+  static Future<ResultadoGuardaANori?> Function(
+    BuildContext context,
+    String origen,
+  )
+  mostrarGuardaANori = _guardaANoriDelCore;
+
   @override
   State<DashboardScreen> createState() => _DashboardScreenState();
 }
+
+Future<ResultadoGuardaANori?> _guardaANoriDelCore(
+  BuildContext context,
+  String origen,
+) => GuardaANori.mostrar(
+  context,
+  origen: origen,
+  destinoTrasLogin: destinoTrasLogin,
+);
 
 Future<Map<String, dynamic>> _completarConLaRed(
   int habitoId, {
@@ -357,6 +380,55 @@ class _DashboardScreenState extends State<DashboardScreen>
       _cargarEstadoResena(),
       _cargarEstadoCierre(),
     ]);
+    // Momento tranquilo: Hoy ya está cargado.
+    if (mounted) await _avisoHuevo();
+  }
+
+  static const _claveHuevoVisto = 'muro_huevo_visto';
+  static const _clavePrimerDiaVisto = 'muro_primer_dia_visto';
+  static const _clavePrimerDiaFecha = 'muro_primer_dia_fecha';
+
+  /// Aviso del primer día completo (`primer_dia`), tras la ceremonia del
+  /// cierre. Devuelve si ha abierto la hoja. Solo invitados y una vez.
+  Future<bool> _avisoPrimerDia() async {
+    try {
+      if (!await DashboardScreen.esInvitado() || !mounted) return false;
+      final prefs = await SharedPreferences.getInstance();
+      if (prefs.getBool(_clavePrimerDiaVisto) == true) return false;
+      await prefs.setBool(_clavePrimerDiaVisto, true);
+      await prefs.setString(_clavePrimerDiaFecha, _fechaDeHoy());
+      if (!mounted) return false;
+      await DashboardScreen.mostrarGuardaANori(context, 'primer_dia');
+      return true;
+    } catch (_) {
+      // Un aviso suave: si algo falla, no se insiste.
+      return false;
+    }
+  }
+
+  /// Aviso de cuando Nori sale del huevo (`huevo`) o a los 3 días de uso
+  /// (`tres_dias`). Una vez; nunca con el recorrido activo ni el mismo día
+  /// que salió el del primer día. Devuelve si ha abierto la hoja.
+  Future<bool> _avisoHuevo() async {
+    try {
+      if (!mounted || RecorridoOnboarding.instancia.activo) return false;
+      if (!await DashboardScreen.esInvitado() || !mounted) return false;
+      final prefs = await SharedPreferences.getInstance();
+      if (prefs.getBool(_claveHuevoVisto) == true) return false;
+      if (prefs.getString(_clavePrimerDiaFecha) == _fechaDeHoy()) return false;
+      final fase = faseMascotaNotifier.value;
+      final salioDelHuevo = fase == 'CRIA' || fase == 'ADULTO';
+      if (!salioDelHuevo && _diasUsoResena < 3) return false;
+      await prefs.setBool(_claveHuevoVisto, true);
+      if (!mounted) return false;
+      await DashboardScreen.mostrarGuardaANori(
+        context,
+        salioDelHuevo ? 'huevo' : 'tres_dias',
+      );
+      return true;
+    } catch (_) {
+      return false;
+    }
   }
 
   /// Trae `/hoy` para el día que se mira. Es la única fuente de la pantalla:
@@ -800,6 +872,7 @@ class _DashboardScreenState extends State<DashboardScreen>
           despedida: l.dashDisfruta,
           textoCompartir: l.cierreCompartir,
         );
+        var hojaAbierta = false;
         if (resultado == ResultadoCierreDelDia.compartir) {
           // El día que se comparte no se pide la reseña: la marca pendiente
           // se queda para el siguiente cierre.
@@ -812,10 +885,13 @@ class _DashboardScreenState extends State<DashboardScreen>
             );
           }
         } else {
-          // Justo después de la ceremonia, si un hito dejó la reseña
-          // pendiente.
-          await _pedirResenaPendiente();
+          // Justo después de la ceremonia: el aviso del primer día de un
+          // invitado, que va en lugar de la reseña (se queda para el
+          // siguiente cierre); si no, la reseña pendiente de un hito.
+          hojaAbierta = await _avisoPrimerDia();
+          if (!hojaAbierta) hojaAbierta = await _pedirResenaPendiente();
         }
+        if (!hojaAbierta && mounted) await _avisoHuevo();
       }
     }
     _cierrePendiente = false;
@@ -927,10 +1003,12 @@ class _DashboardScreenState extends State<DashboardScreen>
 
   /// Pide la reseña si hay una marca pendiente, y la borra. Se llama solo
   /// tras la ceremonia del cierre del día.
-  Future<void> _pedirResenaPendiente() async {
+  /// Devuelve si ha pedido la reseña: entonces, en ese cierre no sale otra
+  /// hoja (el aviso del huevo espera al siguiente momento tranquilo).
+  Future<bool> _pedirResenaPendiente() async {
     try {
       final prefs = await SharedPreferences.getInstance();
-      if (prefs.getBool(_clavePendienteResena) != true) return;
+      if (prefs.getBool(_clavePendienteResena) != true) return false;
       await prefs.remove(_clavePendienteResena);
       // Puede pedirse días después de llegar al hito: vale el último que no
       // pasa de los días de uso.
@@ -939,8 +1017,10 @@ class _DashboardScreenState extends State<DashboardScreen>
         await DashboardScreen.registrarResenaPedida(hitos.last);
       }
       await _solicitarResena();
+      return true;
     } catch (_) {
       // Si no se puede leer o borrar la marca, no se pide ni se molesta.
+      return false;
     }
   }
 
