@@ -7,6 +7,8 @@ plugins {
     id("com.google.firebase.crashlytics")
     // The Flutter Gradle Plugin must be applied after the Android and Kotlin Gradle plugins.
     id("dev.flutter.flutter-gradle-plugin")
+    // Compose para el widget de Nori (Glance). Misma versión que Kotlin.
+    id("org.jetbrains.kotlin.plugin.compose")
 }
 
 val keystoreProperties = Properties()
@@ -58,6 +60,10 @@ android {
         }
     }
 
+    buildFeatures {
+        compose = true
+    }
+
     buildTypes {
         release {
             signingConfig = signingConfigs.getByName("release")
@@ -79,4 +85,10 @@ dependencies {
     implementation(platform("com.google.firebase:firebase-bom:33.7.0"))
     implementation("com.google.firebase:firebase-messaging")
     implementation("com.google.firebase:firebase-crashlytics")
+    // Widget de Nori (T-009a). 1.2.0 es la última estable y la misma que
+    // arrastra home_widget.
+    implementation("androidx.glance:glance-appwidget:1.2.0")
+
+    // Tests JVM de la lógica del widget (QuePintar): sin Android.
+    testImplementation("junit:junit:4.13.2")
 }

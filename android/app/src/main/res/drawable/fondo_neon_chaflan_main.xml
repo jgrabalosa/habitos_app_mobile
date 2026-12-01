@@ -1,0 +1,13 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Diagonal de chaflán de Neotokyo+ para las esquinas superior derecha e
+     inferior izquierda. Tamaño fijo (10 dp). Ver fondo_neon_chaflan_anti. -->
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="10dp"
+    android:height="10dp"
+    android:viewportWidth="10"
+    android:viewportHeight="10">
+    <path
+        android:strokeColor="#FFFFFFFF"
+        android:strokeWidth="2"
+        android:pathData="M0,0 L10,10" />
+</vector>

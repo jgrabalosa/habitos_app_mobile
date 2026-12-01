@@ -1,0 +1,17 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Borde «a lápiz» de Dulce: un trazo fino e irregular, como dibujado a mano.
+     Vectorial sin relleno; el color de texto suave lo pone el tinte. Se
+     estira con el widget (es un trazo de 0,9 unidades de 100). -->
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="100dp"
+    android:height="100dp"
+    android:viewportWidth="100"
+    android:viewportHeight="100">
+    <path
+        android:fillColor="#00000000"
+        android:strokeColor="#FFFFFFFF"
+        android:strokeWidth="0.9"
+        android:strokeLineCap="round"
+        android:strokeLineJoin="round"
+        android:pathData="M3.2,4.1 L27.5,2.6 L52.3,3.7 L96.8,2.2 L97.4,25.8 L96.1,51.2 L97.6,73.9 L96.4,96.6 L61.2,97.5 L35.1,96.1 L2.6,97.4 L3.8,72.3 L2.4,48.6 L3.5,22.4 Z" />
+</vector>

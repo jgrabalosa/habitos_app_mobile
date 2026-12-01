@@ -1,0 +1,19 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- 2×2 por defecto. Tamaños de Android: n celdas miden 70n − 30 dp. Por eso
+     2×1 es 110×40 dp y 4×2 es 250×110 dp. -->
+<appwidget-provider xmlns:android="http://schemas.android.com/apk/res/android"
+    android:description="@string/widget_nori_descripcion"
+    android:initialLayout="@layout/widget_nori_preview"
+    android:previewLayout="@layout/widget_nori_preview"
+    android:previewImage="@mipmap/ic_launcher"
+    android:minWidth="110dp"
+    android:minHeight="110dp"
+    android:targetCellWidth="2"
+    android:targetCellHeight="2"
+    android:minResizeWidth="110dp"
+    android:minResizeHeight="40dp"
+    android:maxResizeWidth="250dp"
+    android:maxResizeHeight="110dp"
+    android:resizeMode="horizontal|vertical"
+    android:updatePeriodMillis="1800000"
+    android:widgetCategory="home_screen" />
