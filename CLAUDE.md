@@ -19,6 +19,9 @@ esa parte, léelo.
   registros en el motor (`Catalogos.registrarEnElMotor`,
   `registrarTextosHabits`), el progreso del día, el cierre del día o el grano
   de papel, lee `docs/funcionamiento/conexion-con-el-core.md`.
+- Antes de tocar el arranque sin login (cuenta de invitado, `_checkSession`,
+  `invitado_arranque_hecho`, el Menú del invitado), lee
+  `docs/funcionamiento/cuenta-invitado-habits.md`.
 - Antes de tocar hábitos de minutos (`models/minutos.dart`,
   `widgets/panel_minutos.dart`, `l10n/textos_minutos.dart`, las plantillas),
   lee `docs/funcionamiento/habitos-de-minutos.md`.

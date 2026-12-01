@@ -8,6 +8,8 @@ import 'package:firebase_core/firebase_core.dart';
 import 'package:google_fonts/google_fonts.dart';
 import 'package:intl/date_symbol_data_local.dart';
 import 'package:norday_flutter_core/norday_flutter_core.dart';
+// El barrel del core aún no exporta `SesionInvitado` (T-107f): import directo.
+import 'package:norday_flutter_core/services/sesion_invitado.dart';
 import 'l10n/app_localizations.dart';
 import 'l10n/catalogos.dart';
 import 'l10n/textos_habits.dart';
@@ -175,17 +177,59 @@ class _Sesion {
 
   /// La versión instalada está por debajo de la mínima: no se entra.
   final bool actualizar;
+
+  /// Se ha entrado como invitado en este arranque (sin login). [esNuevo] es
+  /// que la cuenta se acaba de crear.
+  final bool invitado;
+  final bool esNuevo;
   const _Sesion(
     this.token,
     this.usuarioId,
     this.poseeIdentidad, {
     this.caducada = false,
     this.actualizar = false,
+    this.invitado = false,
+    this.esNuevo = false,
   });
 }
 
+/// «Ya tengo cuenta» de la elección de identidad del invitado recién creado:
+/// se olvida a ese invitado y se va al login.
+Future<void> _yaTengoCuenta(BuildContext context) async {
+  await ApiServiceCore.logout();
+  limpiarProgresoDia();
+  if (!context.mounted) return;
+  Navigator.pushAndRemoveUntil(
+    context,
+    MaterialPageRoute(
+      builder: (_) => const LoginScreen(destinoTrasLogin: destinoTrasLogin),
+    ),
+    (_) => false,
+  );
+}
+
+/// Marca de que este móvil ya arrancó una vez como invitado.
+const claveInvitadoArranqueHecho = 'invitado_arranque_hecho';
+
 class SplashScreen extends StatelessWidget {
   const SplashScreen({super.key});
+
+  /// Entrar como invitado al arrancar. Seam para los tests: el real habla con
+  /// el backend.
+  @visibleForTesting
+  static Future<({Usuario usuario, bool esNuevo, bool? posee})> Function()
+  entrarComoInvitado = SesionInvitado.entrarComoInvitadoEnLaApp;
+
+  /// Sin token y sin sesión caducada: ¿se entra como invitado? Sí si el móvil
+  /// guarda un invitado (vuelve a su cuenta) o si es la primera vez. Primera
+  /// vez es que no está la marca propia ni `resena_dias_uso`, que escribe Hoy
+  /// el primer día de uso y sobrevive al cierre de sesión: quien ya usó la app
+  /// y cerró sesión sigue yendo al login.
+  Future<bool> _debeEntrarComoInvitado(SharedPreferences prefs) async {
+    if (await ApiServiceCore.hayInvitadoGuardado()) return true;
+    return !prefs.containsKey(claveInvitadoArranqueHecho) &&
+        !prefs.containsKey('resena_dias_uso');
+  }
 
   Future<_Sesion> _checkSession() async {
     // Lo primero: una versión por debajo de la mínima no pasa de aquí. Si el
@@ -199,8 +243,28 @@ class SplashScreen extends StatelessWidget {
       return const _Sesion(null, null, null, caducada: true);
     }
     final token = await ApiServiceCore.getToken();
-    if (token == null) return const _Sesion(null, null, null);
     final prefs = await SharedPreferences.getInstance();
+    if (token == null) {
+      if (!await _debeEntrarComoInvitado(prefs)) {
+        return const _Sesion(null, null, null);
+      }
+      try {
+        final r = await entrarComoInvitado();
+        // Solo con la entrada buena: si falla, el siguiente arranque lo
+        // vuelve a intentar.
+        await prefs.setBool(claveInvitadoArranqueHecho, true);
+        return _Sesion(
+          'invitado',
+          r.usuario.usuarioId,
+          r.posee,
+          invitado: true,
+          esNuevo: r.esNuevo,
+        );
+      } catch (_) {
+        // Sin red o 5xx: el login de siempre.
+        return const _Sesion(null, null, null);
+      }
+    }
     // Con sesión guardada, el aspecto lo manda el backend: puede haber
     // equipado otro tema desde otro dispositivo. No se puede hacer antes del
     // splash porque hasta aquí no hay ni usuarioId ni token.
@@ -236,9 +300,12 @@ class SplashScreen extends StatelessWidget {
             builder: (ctx) => sesion.token != null
                 ? destinoConIdentidad(
                     ctx,
-                    false,
+                    sesion.esNuevo,
                     sesion.poseeIdentidad,
                     sesion.usuarioId ?? 0,
+                    alTenerCuenta: sesion.invitado
+                        ? () => unawaited(_yaTengoCuenta(ctx))
+                        : null,
                   )
                 : LoginScreen(
                     destinoTrasLogin: destinoTrasLogin,
