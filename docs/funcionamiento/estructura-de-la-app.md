@@ -119,6 +119,26 @@ párrafo de este fichero.
   `DashboardScreen.registrarResenaPedida`. El día que se comparte el cierre (T-043)
   no se pide (ni se registra el evento) y `resena_pendiente` se queda para el
   siguiente cierre.
+- **Los avisos «Guarda a Nori» del invitado** (T-107h, en `DashboardScreen`):
+  dos avisos suaves con la hoja del core (`GuardaANori.mostrar`; siempre se
+  cierra con «Más tarde» y no se insiste). Solo si la sesión es de un invitado
+  (`DashboardScreen.esInvitado`); una cuenta normal no ve nada y no se le
+  escribe ninguna marca.
+  1. **Primer día completo** (`origen: 'primer_dia'`): en `_cerrarDia`, tras la
+     ceremonia y solo si no se compartió el cierre. Va **en lugar de** la
+     reseña pendiente, que se queda para el siguiente cierre (como el día que
+     se comparte). Marcas: `muro_primer_dia_visto` y `muro_primer_dia_fecha`
+     (hoy, `AAAA-MM-DD`), puestas antes de abrir la hoja.
+  2. **Nori sale del huevo o 3 días de uso** (`origen: 'huevo'` o
+     `'tres_dias'`): una sola vez (`muro_huevo_visto`, puesta antes de abrir).
+     Se mira en momentos tranquilos: al acabar `_cargarDatos` y al acabar la
+     ceremonia de `_cerrarDia` (si en ese cierre no salió otra hoja). Sale si
+     `faseMascotaNotifier` es `CRIA` o `ADULTO`, o `_diasUsoResena >= 3`.
+  **Por qué no se pisan:** el del huevo no sale con el recorrido activo ni el
+  mismo día que salió el del primer día (`muro_primer_dia_fecha` es hoy), y
+  nunca hay dos hojas en un mismo cierre. Si la hoja devuelve `otraCuenta`, la
+  pantalla no hace nada más (la hoja ya ha navegado). Seams de test:
+  `DashboardScreen.esInvitado` y `DashboardScreen.mostrarGuardaANori`.
 - **El permiso de notificaciones** (`NotificacionesService` del core) se pide
   en tres sitios; en ninguno sin que el usuario sepa por qué:
   1. Al elegir la hora del recordatorio, en `habito_screen.dart`
