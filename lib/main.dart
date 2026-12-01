@@ -8,8 +8,6 @@ import 'package:firebase_core/firebase_core.dart';
 import 'package:google_fonts/google_fonts.dart';
 import 'package:intl/date_symbol_data_local.dart';
 import 'package:norday_flutter_core/norday_flutter_core.dart';
-// El barrel del core aún no exporta `SesionInvitado` (T-107f): import directo.
-import 'package:norday_flutter_core/services/sesion_invitado.dart';
 import 'l10n/app_localizations.dart';
 import 'l10n/catalogos.dart';
 import 'l10n/textos_habits.dart';

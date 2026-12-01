@@ -59,7 +59,5 @@ pantalla es la de siempre.
 
 - Los avisos para guardar la cuenta (al terminar el primer día y cuando Nori
   sale del huevo) son de T-107h.
-- `main.dart` importa `package:norday_flutter_core/services/sesion_invitado.dart`
-  directamente: el barrel del core aún no exporta `SesionInvitado`.
 
 Tests: `arranque_invitado_test.dart`, `menu_invitado_test.dart`.
