@@ -22,7 +22,15 @@ class QuePintarTest {
         "nori_texto_empieza" to "Empieza cuando quieras",
         "nori_texto_todo_hecho" to "¡Todo hecho!",
         "nori_texto_progreso" to "{hechos} de {total} hoy",
+        "nori_texto_progreso_corto" to "{hechos} de {total}",
         "nori_texto_accesible" to "{frase}. {hechos} de {total}.",
+    )
+
+    private val rutasVestido = mapOf(
+        "nori_imagen_dormida" to "/data/user/0/app/files/widget_nori/nori_dormida.png",
+        "nori_imagen_feliz" to "/data/user/0/app/files/widget_nori/nori_feliz.png",
+        "nori_imagen_exultante" to "/data/user/0/app/files/widget_nori/nori_exultante.png",
+        "nori_imagen_triste" to "/data/user/0/app/files/widget_nori/nori_triste.png",
     )
 
     private val rutas = mapOf(
@@ -44,6 +52,9 @@ class QuePintarTest {
         progresoFecha: String? = hoy.toString(),
         textos: Map<String, String> = this.textos,
         identidad: String? = null,
+        rutasImagen: Map<String, String> = rutasVestido,
+        imagenFase: String? = "CRIA",
+        nombre: String? = null,
     ) = DatosWidget(
         sesion = sesion,
         fecha = fecha,
@@ -57,6 +68,9 @@ class QuePintarTest {
         rutasDibujo = rutas,
         textos = textos,
         identidad = identidad,
+        nombre = nombre,
+        rutasImagen = rutasImagen,
+        imagenFase = imagenFase,
     )
 
     private val lista7 = """
@@ -273,5 +287,60 @@ class QuePintarTest {
     fun sinSesion_el_fondo_es_liso_aunque_haya_identidad() {
         val p = QuePintar.calcular(datos(sesion = false, identidad = "TEMA_NEOTOKYO_PLUS"), hoy)
         assertEquals(FondoWidget.LISO, p.fondo)
+    }
+
+    // ── Nori vestida (T-009c): fichero o asset ─────────────
+
+    @Test
+    fun conImagen_y_misma_fase_usa_el_fichero_vestido() {
+        val p = QuePintar.calcular(datos(animo = "feliz", fase = "CRIA", imagenFase = "CRIA"), hoy)
+        assertEquals("/data/user/0/app/files/widget_nori/nori_feliz.png", p.rutaFichero)
+    }
+
+    @Test
+    fun conImagen_pero_otra_fase_usa_el_asset() {
+        val p = QuePintar.calcular(datos(animo = "feliz", fase = "ADULTO", imagenFase = "CRIA"), hoy)
+        assertNull(p.rutaFichero)
+        assertEquals("assets/mascota/Nori_cria_sonriente.png", p.rutaDibujo)
+    }
+
+    @Test
+    fun sinClaveDeImagen_usa_el_asset() {
+        val p = QuePintar.calcular(datos(animo = "feliz", rutasImagen = emptyMap()), hoy)
+        assertNull(p.rutaFichero)
+        assertEquals("assets/mascota/Nori_cria_sonriente.png", p.rutaDibujo)
+    }
+
+    @Test
+    fun faseHuevo_compara_con_HUEVO_y_no_con_null() {
+        val p = QuePintar.calcular(datos(fase = null, imagenFase = "HUEVO", animo = "dormida"), hoy)
+        assertEquals("/data/user/0/app/files/widget_nori/nori_dormida.png", p.rutaFichero)
+    }
+
+    @Test
+    fun sinSesion_no_hay_fichero_y_sale_el_huevo() {
+        val p = QuePintar.calcular(datos(sesion = false), hoy)
+        assertNull(p.rutaFichero)
+        assertEquals(QuePintar.RUTA_HUEVO_DORMIDO, p.rutaDibujo)
+    }
+
+    // ── Nombre y progreso corto (T-009c) ───────────────────
+
+    @Test
+    fun nombre_vacio_es_null_y_con_nombre_se_pasa() {
+        assertNull(QuePintar.calcular(datos(nombre = "  "), hoy).nombre)
+        assertEquals("Lumi", QuePintar.calcular(datos(nombre = "Lumi"), hoy).nombre)
+    }
+
+    @Test
+    fun progresoCorto_con_cifras_es_3_de_5() {
+        val p = QuePintar.calcular(datos(hechos = 3, total = 5, avance = 0.6), hoy)
+        assertEquals("3 de 5", p.textoProgresoCorto)
+    }
+
+    @Test
+    fun progresoCorto_sin_cifras_cae_al_texto_de_empezar() {
+        val p = QuePintar.calcular(datos(fecha = ayer.toString(), progresoFecha = ayer.toString()), hoy)
+        assertEquals("Empieza cuando quieras", p.textoProgresoCorto)
     }
 }

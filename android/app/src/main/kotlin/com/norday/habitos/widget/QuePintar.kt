@@ -25,7 +25,12 @@ data class Pintado(
     /** El fondo que toca: LISO sin sesión o con una identidad desconocida. */
     val fondo: FondoWidget,
     val animo: String,
-    /** Ruta del dibujo, relativa a packages/norday_flutter_core/. */
+    /**
+     * Ruta de Nori vestida (PNG absoluto, nori_imagen_<ánimo>). Null si no toca:
+     * sin clave o con otra fase que la del dibujo. Quien pinta la prueba primero.
+     */
+    val rutaFichero: String?,
+    /** Ruta del dibujo sin prendas (asset), relativa a packages/norday_flutter_core/. */
     val rutaDibujo: String,
     /** Hay cifras de hoy: total > 0 y el progreso es de hoy. */
     val hayCifras: Boolean,
@@ -34,7 +39,11 @@ data class Pintado(
     /** De 0 a 1. */
     val avance: Float,
     val frase: String?,
+    /** Nombre de Nori, o null si no tiene. */
+    val nombre: String?,
     val textoProgreso: String?,
+    /** El progreso corto del tamaño 2×1 («3 de 5»). Cae al progreso normal si falta. */
+    val textoProgresoCorto: String?,
     val textoAccesible: String?,
 )
 
@@ -60,6 +69,12 @@ data class DatosWidget(
     val textos: Map<String, String>,
     /** nori_identidad: el código de la identidad equipada (TEMA_PROFUNDIDAD…). */
     val identidad: String? = null,
+    /** nori_nombre: el nombre de Nori, o vacío. */
+    val nombre: String? = null,
+    /** nori_imagen_dormida, nori_imagen_feliz…: ruta absoluta de Nori vestida, por ánimo. */
+    val rutasImagen: Map<String, String> = emptyMap(),
+    /** nori_imagen_fase: la fase con la que se dibujaron los PNG vestidos. */
+    val imagenFase: String? = null,
 )
 
 object QuePintar {
@@ -81,13 +96,16 @@ object QuePintar {
                 estado = EstadoWidget.SIN_SESION,
                 fondo = FondoWidget.LISO,
                 animo = ANIMO_POR_DEFECTO,
+                rutaFichero = null,
                 rutaDibujo = RUTA_HUEVO_DORMIDO,
                 hayCifras = false,
                 hechos = 0,
                 total = 0,
                 avance = 0f,
                 frase = null,
+                nombre = null,
                 textoProgreso = null,
+                textoProgresoCorto = null,
                 textoAccesible = null,
             )
         }
@@ -96,6 +114,13 @@ object QuePintar {
         val esHuevo = datos.fase.isNullOrBlank() || datos.fase == "HUEVO"
         val frase = datos.textos[if (esHuevo) CLAVE_FRASE_HUEVO else "nori_frase_$animo"]
         val rutaDibujo = datos.rutasDibujo["nori_asset_$animo"] ?: RUTA_HUEVO_DORMIDO
+        // El PNG vestido solo vale si se dibujó con la fase de la última lectura.
+        val faseActual = if (esHuevo) "HUEVO" else datos.fase
+        val rutaFichero = if (datos.imagenFase == faseActual) {
+            datos.rutasImagen["nori_imagen_$animo"]
+        } else {
+            null
+        }
 
         val progresoDeHoy = parseFecha(datos.progresoFecha) == hoy
         val total = if (progresoDeHoy) datos.total ?: 0 else 0
@@ -111,8 +136,8 @@ object QuePintar {
             !progresoDeHoy -> datos.textos[CLAVE_TEXTO_EMPIEZA]
             total <= 0 -> null
             hechos >= total -> datos.textos[CLAVE_TEXTO_TODO_HECHO]
-                ?: textoConCifras(datos, hechos, total)
-            else -> textoConCifras(datos, hechos, total)
+                ?: textoConCifras(datos, CLAVE_TEXTO_PROGRESO, hechos, total)
+            else -> textoConCifras(datos, CLAVE_TEXTO_PROGRESO, hechos, total)
         }
 
         val textoAccesible = datos.textos[CLAVE_TEXTO_ACCESIBLE]?.let {
@@ -121,17 +146,26 @@ object QuePintar {
                 .replace("{total}", total.toString())
         }
 
+        val textoProgresoCorto = if (hayCifras) {
+            textoConCifras(datos, CLAVE_TEXTO_PROGRESO_CORTO, hechos, total) ?: textoProgreso
+        } else {
+            textoProgreso
+        }
+
         return Pintado(
             estado = EstadoWidget.CON_SESION,
             fondo = fondoPara(datos.identidad),
             animo = animo,
+            rutaFichero = rutaFichero,
             rutaDibujo = rutaDibujo,
             hayCifras = hayCifras,
             hechos = hechos,
             total = total,
             avance = avance,
             frase = frase,
+            nombre = datos.nombre?.takeIf { it.isNotBlank() },
             textoProgreso = textoProgreso,
+            textoProgresoCorto = textoProgresoCorto,
             textoAccesible = textoAccesible,
         )
     }
@@ -165,9 +199,9 @@ object QuePintar {
         return ANIMO_POR_DEFECTO
     }
 
-    /** El texto de progreso con {hechos} y {total} sustituidos. Null si no hay plantilla. */
-    private fun textoConCifras(datos: DatosWidget, hechos: Int, total: Int): String? =
-        datos.textos[CLAVE_TEXTO_PROGRESO]
+    /** Un texto de progreso con {hechos} y {total} sustituidos. Null si no hay plantilla. */
+    private fun textoConCifras(datos: DatosWidget, clave: String, hechos: Int, total: Int): String? =
+        datos.textos[clave]
             ?.replace("{hechos}", hechos.toString())
             ?.replace("{total}", total.toString())
 
@@ -204,6 +238,7 @@ object QuePintar {
     private const val CLAVE_TEXTO_EMPIEZA = "nori_texto_empieza"
     private const val CLAVE_TEXTO_TODO_HECHO = "nori_texto_todo_hecho"
     private const val CLAVE_TEXTO_PROGRESO = "nori_texto_progreso"
+    private const val CLAVE_TEXTO_PROGRESO_CORTO = "nori_texto_progreso_corto"
     private const val CLAVE_TEXTO_ACCESIBLE = "nori_texto_accesible"
 
     /** Una lista de objetos planos, sin anidar: lo que manda el backend. */
