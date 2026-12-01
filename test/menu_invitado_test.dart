@@ -62,7 +62,9 @@ void main() {
     expect(find.text('Cerrar sesión'), findsNothing);
     final yColeccion = tester
         .getTopLeft(
-          find.text(lookupAppLocalizations(const Locale('es')).navColeccion),
+          // «Logros» está siempre en el menú; «Colección» se cambia por
+          // «Apariencia» con pantallaNoriZona, así que no sirve de referencia.
+          find.text(lookupAppLocalizations(const Locale('es')).logrosTitulo),
         )
         .dy;
     expect(tester.getTopLeft(guarda).dy, lessThan(yColeccion));
