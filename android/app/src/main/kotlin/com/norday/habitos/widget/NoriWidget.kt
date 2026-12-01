@@ -3,6 +3,7 @@ package com.norday.habitos.widget
 import android.content.Context
 import android.graphics.Bitmap
 import android.graphics.BitmapFactory
+import java.time.LocalDate
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.unit.dp
@@ -57,21 +58,17 @@ class NoriWidget : GlanceAppWidget() {
     @Composable
     private fun Contenido(context: Context) {
         val prefs = currentState<HomeWidgetGlanceState>().preferences
-        val tieneSesion = prefs.getBoolean(CLAVE_SESION, false)
+        val pintado = QuePintar.calcular(leerDatos(prefs), LocalDate.now())
 
         val colorFondo = prefs.entero(CLAVE_COLOR_FONDO) ?: COLOR_FONDO_POR_DEFECTO
         val colorTexto = prefs.entero(CLAVE_COLOR_TEXTO) ?: COLOR_TEXTO_POR_DEFECTO
 
-        val dibujo: Bitmap?
-        val texto: String?
-        if (tieneSesion) {
-            val animo = prefs.getString(CLAVE_ANIMO, null)
-            val ruta = animo?.let { prefs.getString("nori_asset_$it", null) }
-            dibujo = ruta?.let { leerAsset(context, it) } ?: leerAsset(context, RUTA_HUEVO_DORMIDO)
-            texto = textoProgreso(prefs)
-        } else {
-            dibujo = leerAsset(context, RUTA_HUEVO_DORMIDO)
-            texto = context.getString(R.string.widget_nori_sin_sesion)
+        // Si la ruta no se abre, el huevo; si tampoco, sale sin dibujo.
+        val dibujo = leerAsset(context, pintado.rutaDibujo)
+            ?: leerAsset(context, QuePintar.RUTA_HUEVO_DORMIDO)
+        val texto = when (pintado.estado) {
+            EstadoWidget.SIN_SESION -> context.getString(R.string.widget_nori_sin_sesion)
+            EstadoWidget.CON_SESION -> pintado.textoProgreso
         }
 
         Column(
@@ -104,20 +101,44 @@ class NoriWidget : GlanceAppWidget() {
     }
 
     /**
-     * El texto del progreso de hoy, o null si no hay total (sin hábitos hoy).
-     * Con todo hecho, el texto de «todo hecho». Los marcadores `{hechos}` y
-     * `{total}` los pone aquí el widget, que es quien sabe las cifras.
+     * Lo que dejó la app en el almacén del widget, tal cual, para QuePintar.
+     * Los textos y las rutas se toman por prefijo de clave.
      */
-    private fun textoProgreso(prefs: android.content.SharedPreferences): String? {
-        val total = prefs.entero(CLAVE_TOTAL) ?: 0
-        if (total <= 0) return null
-        val hechos = prefs.entero(CLAVE_HECHOS) ?: 0
-        if (hechos >= total) {
-            prefs.getString(CLAVE_TEXTO_TODO_HECHO, null)?.let { return it }
+    private fun leerDatos(prefs: android.content.SharedPreferences): DatosWidget {
+        val todas = prefs.all
+        fun textosPorPrefijo(prefijo: String): Map<String, String> =
+            todas.filterKeys { it.startsWith(prefijo) }
+                .mapNotNull { (k, v) -> (v as? String)?.let { k to it } }
+                .toMap()
+
+        val textos = textosPorPrefijo("nori_frase_") + textosPorPrefijo("nori_texto_")
+        val rutas = textosPorPrefijo("nori_asset_")
+        return DatosWidget(
+            sesion = prefs.getBoolean(CLAVE_SESION, false),
+            fecha = prefs.getString("nori_fecha", null),
+            fase = prefs.getString("nori_fase", null),
+            animo = prefs.getString(CLAVE_ANIMO, null),
+            animosSiguientes = prefs.getString("nori_animos_siguientes", null),
+            hechos = prefs.entero(CLAVE_HECHOS),
+            total = prefs.entero(CLAVE_TOTAL),
+            avance = prefs.doble("nori_avance"),
+            progresoFecha = prefs.getString("nori_progreso_fecha", null),
+            rutasDibujo = rutas,
+            textos = textos,
+        )
+    }
+
+    /**
+     * Un doble que home_widget guarda como Long con los bits (y una marca
+     * `home_widget.double.<clave>`). Si no es Long, es un número normal.
+     */
+    private fun android.content.SharedPreferences.doble(clave: String): Double? {
+        val crudo = all[clave] as? Number ?: return null
+        return if (crudo is Long && getBoolean("home_widget.double.$clave", false)) {
+            Double.fromBits(crudo)
+        } else {
+            crudo.toDouble()
         }
-        return prefs.getString(CLAVE_TEXTO_PROGRESO, null)
-            ?.replace("{hechos}", hechos.toString())
-            ?.replace("{total}", total.toString())
     }
 
     /**
@@ -158,8 +179,6 @@ class NoriWidget : GlanceAppWidget() {
         const val CLAVE_ANIMO = "nori_animo"
         const val CLAVE_HECHOS = "nori_hechos"
         const val CLAVE_TOTAL = "nori_total"
-        const val CLAVE_TEXTO_PROGRESO = "nori_texto_progreso"
-        const val CLAVE_TEXTO_TODO_HECHO = "nori_texto_todo_hecho"
         const val CLAVE_COLOR_FONDO = "nori_color_fondo"
         const val CLAVE_COLOR_TEXTO = "nori_color_texto"
 
@@ -167,8 +186,7 @@ class NoriWidget : GlanceAppWidget() {
         const val COLOR_FONDO_POR_DEFECTO = 0xFF1F2328.toInt()
         const val COLOR_TEXTO_POR_DEFECTO = 0xFFF5F5F5.toInt()
 
-        // Ruta relativa a packages/norday_flutter_core/ (la que guarda el core).
-        const val RUTA_HUEVO_DORMIDO = "assets/mascota/Nori_huevo_dormido.png"
+        // Las rutas de los dibujos son relativas a packages/norday_flutter_core/.
         const val PAQUETE_CORE = "norday_flutter_core"
     }
 }

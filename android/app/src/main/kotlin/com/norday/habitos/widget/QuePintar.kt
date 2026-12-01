@@ -1,0 +1,192 @@
+package com.norday.habitos.widget
+
+import java.time.LocalDate
+import java.time.format.DateTimeParseException
+
+/**
+ * Qué pinta el widget de Nori (T-009b). Función pura: recibe lo que dejó la
+ * app en el almacén del widget y el día de hoy, y devuelve lo que se pinta.
+ * No sabe nada de Android: se prueba con tests JVM.
+ *
+ * Contrato de claves: docs/funcionamiento/widget-nori.md, en el paquete del core.
+ */
+
+enum class EstadoWidget { SIN_SESION, CON_SESION }
+
+/** Lo que el widget pinta. El texto sin sesión lo pone Android (R.string). */
+data class Pintado(
+    val estado: EstadoWidget,
+    val animo: String,
+    /** Ruta del dibujo, relativa a packages/norday_flutter_core/. */
+    val rutaDibujo: String,
+    /** Hay cifras de hoy: total > 0 y el progreso es de hoy. */
+    val hayCifras: Boolean,
+    val hechos: Int,
+    val total: Int,
+    /** De 0 a 1. */
+    val avance: Float,
+    val frase: String?,
+    val textoProgreso: String?,
+    val textoAccesible: String?,
+)
+
+/** Lo que hay en el almacén del widget, ya leído. Las claves, sin el prefijo de Android. */
+data class DatosWidget(
+    val sesion: Boolean,
+    /** nori_fecha: el día al que se refiere nori_animo. */
+    val fecha: String?,
+    /** nori_fase: HUEVO, CRIA o ADULTO. Sin campo, se trata como HUEVO. */
+    val fase: String?,
+    /** nori_animo. */
+    val animo: String?,
+    /** nori_animos_siguientes: JSON tal cual. */
+    val animosSiguientes: String?,
+    val hechos: Int?,
+    val total: Int?,
+    val avance: Double?,
+    /** nori_progreso_fecha: el día al que pertenecen hechos y total. */
+    val progresoFecha: String?,
+    /** nori_asset_dormida, nori_asset_feliz…: ruta del dibujo por ánimo. */
+    val rutasDibujo: Map<String, String>,
+    /** nori_frase_* y nori_texto_*, ya en el idioma de la app. */
+    val textos: Map<String, String>,
+)
+
+object QuePintar {
+
+    /** El ánimo que se usa cuando no hay otro. Nunca dar por hecho que Nori está contenta. */
+    const val ANIMO_POR_DEFECTO = "dormida"
+
+    /** El huevo dormido: lo que sale sin sesión y cuando no hay dibujo. */
+    const val RUTA_HUEVO_DORMIDO = "assets/mascota/Nori_huevo_dormido.png"
+
+    private val ANIMOS = setOf("dormida", "feliz", "exultante", "triste")
+
+    /** Un elemento de nori_animos_siguientes: el ánimo que el backend dejó para un día. */
+    internal data class DiaSiguiente(val fecha: LocalDate, val animo: String)
+
+    fun calcular(datos: DatosWidget, hoy: LocalDate): Pintado {
+        if (!datos.sesion) {
+            return Pintado(
+                estado = EstadoWidget.SIN_SESION,
+                animo = ANIMO_POR_DEFECTO,
+                rutaDibujo = RUTA_HUEVO_DORMIDO,
+                hayCifras = false,
+                hechos = 0,
+                total = 0,
+                avance = 0f,
+                frase = null,
+                textoProgreso = null,
+                textoAccesible = null,
+            )
+        }
+
+        val animo = animoDeHoy(datos, hoy)
+        val esHuevo = datos.fase.isNullOrBlank() || datos.fase == "HUEVO"
+        val frase = datos.textos[if (esHuevo) CLAVE_FRASE_HUEVO else "nori_frase_$animo"]
+        val rutaDibujo = datos.rutasDibujo["nori_asset_$animo"] ?: RUTA_HUEVO_DORMIDO
+
+        val progresoDeHoy = parseFecha(datos.progresoFecha) == hoy
+        val total = if (progresoDeHoy) datos.total ?: 0 else 0
+        val hechos = if (progresoDeHoy) datos.hechos ?: 0 else 0
+        val hayCifras = progresoDeHoy && total > 0
+        val avance = if (hayCifras) {
+            (datos.avance ?: hechos.toDouble() / total).coerceIn(0.0, 1.0).toFloat()
+        } else {
+            0f
+        }
+
+        val textoProgreso = when {
+            !progresoDeHoy -> datos.textos[CLAVE_TEXTO_EMPIEZA]
+            total <= 0 -> null
+            hechos >= total -> datos.textos[CLAVE_TEXTO_TODO_HECHO]
+                ?: textoConCifras(datos, hechos, total)
+            else -> textoConCifras(datos, hechos, total)
+        }
+
+        val textoAccesible = datos.textos[CLAVE_TEXTO_ACCESIBLE]?.let {
+            it.replace("{frase}", frase ?: "")
+                .replace("{hechos}", hechos.toString())
+                .replace("{total}", total.toString())
+        }
+
+        return Pintado(
+            estado = EstadoWidget.CON_SESION,
+            animo = animo,
+            rutaDibujo = rutaDibujo,
+            hayCifras = hayCifras,
+            hechos = hechos,
+            total = total,
+            avance = avance,
+            frase = frase,
+            textoProgreso = textoProgreso,
+            textoAccesible = textoAccesible,
+        )
+    }
+
+    /**
+     * El ánimo de hoy. Si nori_fecha es hoy (o posterior), el guardado. Si es
+     * anterior o ilegible (la app no se ha abierto desde el cambio de día), el
+     * de hoy en nori_animos_siguientes: la entrada con la fecha de hoy, la
+     * última si hoy ya pasó de la lista, y dormida si no hay nada que valga.
+     */
+    internal fun animoDeHoy(datos: DatosWidget, hoy: LocalDate): String {
+        val fecha = parseFecha(datos.fecha)
+        if (fecha != null && !fecha.isBefore(hoy)) {
+            return animoValido(datos.animo)
+        }
+        val lista = parsearSiguientes(datos.animosSiguientes) ?: return ANIMO_POR_DEFECTO
+        if (lista.isEmpty()) return ANIMO_POR_DEFECTO
+        lista.firstOrNull { it.fecha == hoy }?.let { return it.animo }
+        if (hoy.isAfter(lista.last().fecha)) return lista.last().animo
+        return ANIMO_POR_DEFECTO
+    }
+
+    /** El texto de progreso con {hechos} y {total} sustituidos. Null si no hay plantilla. */
+    private fun textoConCifras(datos: DatosWidget, hechos: Int, total: Int): String? =
+        datos.textos[CLAVE_TEXTO_PROGRESO]
+            ?.replace("{hechos}", hechos.toString())
+            ?.replace("{total}", total.toString())
+
+    private fun animoValido(animo: String?): String =
+        if (animo != null && animo in ANIMOS) animo else ANIMO_POR_DEFECTO
+
+    private fun parseFecha(texto: String?): LocalDate? {
+        if (texto == null) return null
+        return try {
+            LocalDate.parse(texto)
+        } catch (e: DateTimeParseException) {
+            null
+        }
+    }
+
+    /**
+     * Lee nori_animos_siguientes. Null si el JSON está roto (la forma no es
+     * `[{"fecha":"…","animo":"…"}, …]`). Las entradas sin fecha legible se
+     * saltan; un ánimo desconocido cae a dormida.
+     */
+    internal fun parsearSiguientes(json: String?): List<DiaSiguiente>? {
+        if (json == null) return emptyList()
+        if (!ESTRUCTURA.matches(json)) return null
+        return OBJETO.findAll(json).mapNotNull { objeto ->
+            val pares = PAR.findAll(objeto.groupValues[1])
+                .associate { it.groupValues[1] to it.groupValues[2] }
+            val fecha = parseFecha(pares["fecha"]) ?: return@mapNotNull null
+            val animo = pares["animo"] ?: return@mapNotNull null
+            DiaSiguiente(fecha, animoValido(animo))
+        }.toList()
+    }
+
+    private const val CLAVE_FRASE_HUEVO = "nori_frase_huevo"
+    private const val CLAVE_TEXTO_EMPIEZA = "nori_texto_empieza"
+    private const val CLAVE_TEXTO_TODO_HECHO = "nori_texto_todo_hecho"
+    private const val CLAVE_TEXTO_PROGRESO = "nori_texto_progreso"
+    private const val CLAVE_TEXTO_ACCESIBLE = "nori_texto_accesible"
+
+    /** Una lista de objetos planos, sin anidar: lo que manda el backend. */
+    private val ESTRUCTURA = Regex(
+        "\\s*\\[\\s*(\\{[^{}]*\\}(\\s*,\\s*\\{[^{}]*\\})*)?\\s*\\]\\s*"
+    )
+    private val OBJETO = Regex("\\{([^{}]*)\\}")
+    private val PAR = Regex("\"(\\w+)\"\\s*:\\s*\"([^\"]*)\"")
+}

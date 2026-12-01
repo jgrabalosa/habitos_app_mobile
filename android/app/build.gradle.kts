@@ -88,4 +88,7 @@ dependencies {
     // Widget de Nori (T-009a). 1.2.0 es la última estable y la misma que
     // arrastra home_widget.
     implementation("androidx.glance:glance-appwidget:1.2.0")
+
+    // Tests JVM de la lógica del widget (QuePintar): sin Android.
+    testImplementation("junit:junit:4.13.2")
 }
