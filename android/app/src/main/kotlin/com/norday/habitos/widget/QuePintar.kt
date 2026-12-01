@@ -13,9 +13,17 @@ import java.time.format.DateTimeParseException
 
 enum class EstadoWidget { SIN_SESION, CON_SESION }
 
+/**
+ * El fondo propio de cada identidad (T-009d). LISO: el color de fondo de
+ * siempre. Los demás llevan un rasgo de su mundo encima del color.
+ */
+enum class FondoWidget { LISO, PROFUNDIDAD, NEOTOKYO, DULCE }
+
 /** Lo que el widget pinta. El texto sin sesión lo pone Android (R.string). */
 data class Pintado(
     val estado: EstadoWidget,
+    /** El fondo que toca: LISO sin sesión o con una identidad desconocida. */
+    val fondo: FondoWidget,
     val animo: String,
     /** Ruta del dibujo, relativa a packages/norday_flutter_core/. */
     val rutaDibujo: String,
@@ -50,6 +58,8 @@ data class DatosWidget(
     val rutasDibujo: Map<String, String>,
     /** nori_frase_* y nori_texto_*, ya en el idioma de la app. */
     val textos: Map<String, String>,
+    /** nori_identidad: el código de la identidad equipada (TEMA_PROFUNDIDAD…). */
+    val identidad: String? = null,
 )
 
 object QuePintar {
@@ -69,6 +79,7 @@ object QuePintar {
         if (!datos.sesion) {
             return Pintado(
                 estado = EstadoWidget.SIN_SESION,
+                fondo = FondoWidget.LISO,
                 animo = ANIMO_POR_DEFECTO,
                 rutaDibujo = RUTA_HUEVO_DORMIDO,
                 hayCifras = false,
@@ -112,6 +123,7 @@ object QuePintar {
 
         return Pintado(
             estado = EstadoWidget.CON_SESION,
+            fondo = fondoPara(datos.identidad),
             animo = animo,
             rutaDibujo = rutaDibujo,
             hayCifras = hayCifras,
@@ -122,6 +134,17 @@ object QuePintar {
             textoProgreso = textoProgreso,
             textoAccesible = textoAccesible,
         )
+    }
+
+    /**
+     * El fondo de una identidad. Un código desconocido, o ninguno, es LISO.
+     * La identidad se mira solo con sesión (lo decide [calcular]).
+     */
+    internal fun fondoPara(identidad: String?): FondoWidget = when (identidad) {
+        "TEMA_PROFUNDIDAD" -> FondoWidget.PROFUNDIDAD
+        "TEMA_NEOTOKYO_PLUS" -> FondoWidget.NEOTOKYO
+        "TEMA_DULCE" -> FondoWidget.DULCE
+        else -> FondoWidget.LISO
     }
 
     /**

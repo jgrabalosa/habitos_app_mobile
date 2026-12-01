@@ -1,0 +1,14 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Diagonal de chaflán de Neotokyo+ para las esquinas superior izquierda e
+     inferior derecha. Tamaño fijo (10 dp) para que el corte no crezca con el
+     widget. El color lo pone el tinte con el color de acento. -->
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="10dp"
+    android:height="10dp"
+    android:viewportWidth="10"
+    android:viewportHeight="10">
+    <path
+        android:strokeColor="#FFFFFFFF"
+        android:strokeWidth="2"
+        android:pathData="M0,10 L10,0" />
+</vector>

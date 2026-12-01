@@ -43,6 +43,7 @@ class QuePintarTest {
         avance: Double? = 0.5,
         progresoFecha: String? = hoy.toString(),
         textos: Map<String, String> = this.textos,
+        identidad: String? = null,
     ) = DatosWidget(
         sesion = sesion,
         fecha = fecha,
@@ -55,6 +56,7 @@ class QuePintarTest {
         progresoFecha = progresoFecha,
         rutasDibujo = rutas,
         textos = textos,
+        identidad = identidad,
     )
 
     private val lista7 = """
@@ -243,5 +245,33 @@ class QuePintarTest {
     fun animoDesconocido_cae_a_dormida() {
         val p = QuePintar.calcular(datos(animo = "rara"), hoy)
         assertEquals("dormida", p.animo)
+    }
+
+    // ── Fondo de la identidad (T-009d) ─────────────────────
+
+    @Test
+    fun cada_identidad_tiene_su_fondo() {
+        assertEquals(FondoWidget.PROFUNDIDAD, QuePintar.fondoPara("TEMA_PROFUNDIDAD"))
+        assertEquals(FondoWidget.NEOTOKYO, QuePintar.fondoPara("TEMA_NEOTOKYO_PLUS"))
+        assertEquals(FondoWidget.DULCE, QuePintar.fondoPara("TEMA_DULCE"))
+    }
+
+    @Test
+    fun identidadDesconocida_o_ausente_da_fondo_liso() {
+        assertEquals(FondoWidget.LISO, QuePintar.fondoPara("TEMA_ALBA"))
+        assertEquals(FondoWidget.LISO, QuePintar.fondoPara(""))
+        assertEquals(FondoWidget.LISO, QuePintar.fondoPara(null))
+    }
+
+    @Test
+    fun conSesion_el_fondo_es_el_de_la_identidad() {
+        val p = QuePintar.calcular(datos(identidad = "TEMA_DULCE"), hoy)
+        assertEquals(FondoWidget.DULCE, p.fondo)
+    }
+
+    @Test
+    fun sinSesion_el_fondo_es_liso_aunque_haya_identidad() {
+        val p = QuePintar.calcular(datos(sesion = false, identidad = "TEMA_NEOTOKYO_PLUS"), hoy)
+        assertEquals(FondoWidget.LISO, p.fondo)
     }
 }

@@ -6,8 +6,10 @@ import android.graphics.BitmapFactory
 import java.time.LocalDate
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import androidx.glance.ColorFilter
 import androidx.glance.GlanceId
 import androidx.glance.GlanceModifier
 import androidx.glance.Image
@@ -19,10 +21,15 @@ import androidx.glance.appwidget.provideContent
 import androidx.glance.background
 import androidx.glance.currentState
 import androidx.glance.layout.Alignment
+import androidx.glance.layout.Box
 import androidx.glance.layout.Column
+import androidx.glance.layout.fillMaxHeight
 import androidx.glance.layout.fillMaxSize
+import androidx.glance.layout.fillMaxWidth
+import androidx.glance.layout.height
 import androidx.glance.layout.padding
 import androidx.glance.layout.size
+import androidx.glance.layout.width
 import androidx.glance.text.Text
 import androidx.glance.text.TextAlign
 import androidx.glance.text.TextStyle
@@ -62,6 +69,8 @@ class NoriWidget : GlanceAppWidget() {
 
         val colorFondo = prefs.entero(CLAVE_COLOR_FONDO) ?: COLOR_FONDO_POR_DEFECTO
         val colorTexto = prefs.entero(CLAVE_COLOR_TEXTO) ?: COLOR_TEXTO_POR_DEFECTO
+        val colorAcento = prefs.entero(CLAVE_COLOR_ACENTO) ?: COLOR_ACENTO_POR_DEFECTO
+        val colorTextoSuave = prefs.entero(CLAVE_COLOR_TEXTO_SUAVE) ?: COLOR_TEXTO_SUAVE_POR_DEFECTO
 
         // Si la ruta no se abre, el huevo; si tampoco, sale sin dibujo.
         val dibujo = leerAsset(context, pintado.rutaDibujo)
@@ -71,32 +80,121 @@ class NoriWidget : GlanceAppWidget() {
             EstadoWidget.CON_SESION -> pintado.textoProgreso
         }
 
-        Column(
+        // El fondo va debajo de todo; el contenido, encima. Todo el conjunto es
+        // tocable y abre la app.
+        Box(
             modifier = GlanceModifier
                 .fillMaxSize()
                 .background(Color(colorFondo))
-                .padding(12.dp)
                 .clickable(onClick = actionStartActivity<MainActivity>(context)),
-            verticalAlignment = Alignment.CenterVertically,
-            horizontalAlignment = Alignment.CenterHorizontally,
         ) {
-            dibujo?.let {
-                Image(
-                    provider = ImageProvider(it),
+            when (pintado.fondo) {
+                FondoWidget.LISO -> Unit
+                FondoWidget.PROFUNDIDAD -> Estrellas(colorTexto)
+                FondoWidget.NEOTOKYO -> MarcoNeon(colorAcento)
+                FondoWidget.DULCE -> Image(
+                    provider = ImageProvider(R.drawable.fondo_dulce_lapiz),
                     contentDescription = null,
-                    modifier = GlanceModifier.size(56.dp),
+                    modifier = GlanceModifier.fillMaxSize(),
+                    colorFilter = ColorFilter.tint(ColorProvider(Color(colorTextoSuave))),
                 )
             }
-            texto?.let {
-                Text(
-                    text = it,
-                    style = TextStyle(
-                        color = ColorProvider(Color(colorTexto)),
-                        fontSize = 13.sp,
-                        textAlign = TextAlign.Center,
-                    ),
+            Column(
+                modifier = GlanceModifier
+                    .fillMaxSize()
+                    .padding(12.dp),
+                verticalAlignment = Alignment.CenterVertically,
+                horizontalAlignment = Alignment.CenterHorizontally,
+            ) {
+                dibujo?.let {
+                    Image(
+                        provider = ImageProvider(it),
+                        contentDescription = null,
+                        modifier = GlanceModifier.size(56.dp),
+                    )
+                }
+                texto?.let {
+                    Text(
+                        text = it,
+                        style = TextStyle(
+                            color = ColorProvider(Color(colorTexto)),
+                            fontSize = 13.sp,
+                            textAlign = TextAlign.Center,
+                        ),
+                    )
+                }
+            }
+        }
+    }
+
+    /**
+     * Profundidad: unas pocas estrellas pequeñas repartidas, de tamaño fijo y
+     * en el color de texto con poca opacidad. Filas con espaciadores de peso
+     * para que se repartan en cualquier tamaño, sin estirar ninguna estrella.
+     */
+    @Composable
+    private fun Estrellas(color: Int) {
+        val tinte = ColorFilter.tint(ColorProvider(Color(color)))
+        // Seis estrellas en los bordes, cada una en su sitio por alineación:
+        // el sitio se reparte con el tamaño del widget y ninguna se estira.
+        Estrella(Alignment.TopStart, 8.dp, 3, tinte)
+        Estrella(Alignment.TopEnd, 10.dp, 2, tinte)
+        Estrella(Alignment.CenterStart, 6.dp, 2, tinte)
+        Estrella(Alignment.CenterEnd, 14.dp, 4, tinte)
+        Estrella(Alignment.BottomStart, 10.dp, 2, tinte)
+        Estrella(Alignment.BottomEnd, 8.dp, 3, tinte)
+    }
+
+    @Composable
+    private fun Estrella(alineacion: Alignment, margen: Dp, tamano: Int, tinte: ColorFilter) {
+        Box(modifier = GlanceModifier.fillMaxSize(), contentAlignment = alineacion) {
+            Box(modifier = GlanceModifier.padding(margen)) {
+                Image(
+                    provider = ImageProvider(R.drawable.fondo_estrella),
+                    contentDescription = null,
+                    modifier = GlanceModifier.size(tamano.dp),
+                    colorFilter = tinte,
                 )
             }
+        }
+    }
+
+    /**
+     * Neotokyo+: un filo de neón de 2 dp en el color de acento, con las
+     * esquinas cortadas en diagonal. Los lados son franjas de 2 dp (no se
+     * estiran de grosor) y las esquinas son diagonales de tamaño fijo, así que
+     * el corte no crece con el widget.
+     */
+    @Composable
+    private fun MarcoNeon(color: Int) {
+        val acento = Color(color)
+        val tinte = ColorFilter.tint(ColorProvider(acento))
+        Franja(Alignment.TopStart, GlanceModifier.fillMaxWidth().height(2.dp).padding(horizontal = 10.dp), acento)
+        Franja(Alignment.BottomStart, GlanceModifier.fillMaxWidth().height(2.dp).padding(horizontal = 10.dp), acento)
+        Franja(Alignment.TopStart, GlanceModifier.fillMaxHeight().width(2.dp).padding(vertical = 10.dp), acento)
+        Franja(Alignment.TopEnd, GlanceModifier.fillMaxHeight().width(2.dp).padding(vertical = 10.dp), acento)
+        Esquina(Alignment.TopStart, R.drawable.fondo_neon_chaflan_anti, tinte)
+        Esquina(Alignment.TopEnd, R.drawable.fondo_neon_chaflan_main, tinte)
+        Esquina(Alignment.BottomStart, R.drawable.fondo_neon_chaflan_main, tinte)
+        Esquina(Alignment.BottomEnd, R.drawable.fondo_neon_chaflan_anti, tinte)
+    }
+
+    @Composable
+    private fun Franja(alineacion: Alignment, modifier: GlanceModifier, color: Color) {
+        Box(modifier = GlanceModifier.fillMaxSize(), contentAlignment = alineacion) {
+            Box(modifier = modifier.background(color)) {}
+        }
+    }
+
+    @Composable
+    private fun Esquina(alineacion: Alignment, drawable: Int, tinte: ColorFilter) {
+        Box(modifier = GlanceModifier.fillMaxSize(), contentAlignment = alineacion) {
+            Image(
+                provider = ImageProvider(drawable),
+                contentDescription = null,
+                modifier = GlanceModifier.size(10.dp),
+                colorFilter = tinte,
+            )
         }
     }
 
@@ -125,6 +223,7 @@ class NoriWidget : GlanceAppWidget() {
             progresoFecha = prefs.getString("nori_progreso_fecha", null),
             rutasDibujo = rutas,
             textos = textos,
+            identidad = prefs.getString("nori_identidad", null),
         )
     }
 
@@ -181,10 +280,15 @@ class NoriWidget : GlanceAppWidget() {
         const val CLAVE_TOTAL = "nori_total"
         const val CLAVE_COLOR_FONDO = "nori_color_fondo"
         const val CLAVE_COLOR_TEXTO = "nori_color_texto"
+        const val CLAVE_COLOR_ACENTO = "nori_color_acento"
+        const val CLAVE_COLOR_TEXTO_SUAVE = "nori_color_texto_suave"
 
         // Fondo oscuro neutro y texto claro, si la app no ha dado colores.
         const val COLOR_FONDO_POR_DEFECTO = 0xFF1F2328.toInt()
         const val COLOR_TEXTO_POR_DEFECTO = 0xFFF5F5F5.toInt()
+        // Acento y texto suave, si la app no los ha dado: verde esmeralda y gris claro.
+        const val COLOR_ACENTO_POR_DEFECTO = 0xFF27C76F.toInt()
+        const val COLOR_TEXTO_SUAVE_POR_DEFECTO = 0xFFAAB4C3.toInt()
 
         // Las rutas de los dibujos son relativas a packages/norday_flutter_core/.
         const val PAQUETE_CORE = "norday_flutter_core"
