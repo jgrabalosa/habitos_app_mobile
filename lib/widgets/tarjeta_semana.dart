@@ -13,6 +13,7 @@ import '../models/iconos_habito.dart';
 import '../models/semana_pasada.dart';
 import '../services/analytics_service.dart';
 import '../services/api_service_habitos.dart';
+import '../services/oferta_widget_nori.dart';
 import '../services/recorrido_onboarding.dart';
 import 'identidad_ui.dart';
 import 'panel_ritmo.dart';
@@ -327,7 +328,8 @@ class TarjetaSemanaContenido extends StatelessWidget {
                           style: tema.bodyMedium?.copyWith(color: t.textMuted),
                         ),
                       ],
-                      const SizedBox(height: 24),
+                      const _EnlaceWidgetSemana(),
+                      const SizedBox(height: 16),
                       SizedBox(
                         width: double.infinity,
                         child: ElevatedButton(
@@ -341,6 +343,51 @@ class TarjetaSemanaContenido extends StatelessWidget {
               ),
             ),
           ),
+        ),
+      ),
+    );
+  }
+}
+
+/// El enlace discreto «Nori en tu pantalla de inicio» de la tarjeta (T-009g):
+/// sale una sola vez y solo a quien no tiene el widget (ver
+/// [OfertaWidgetNori]). Al tocarlo se marca y abre la hoja con «Ahora no».
+class _EnlaceWidgetSemana extends StatefulWidget {
+  const _EnlaceWidgetSemana();
+
+  @override
+  State<_EnlaceWidgetSemana> createState() => _EnlaceWidgetSemanaState();
+}
+
+class _EnlaceWidgetSemanaState extends State<_EnlaceWidgetSemana> {
+  bool _ensenar = false;
+
+  @override
+  void initState() {
+    super.initState();
+    _mirar();
+  }
+
+  Future<void> _mirar() async {
+    final debe = await OfertaWidgetNori.debeEnlazarseEnSemana();
+    if (mounted && debe) setState(() => _ensenar = true);
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    if (!_ensenar) return const SizedBox.shrink();
+    final t = tokens(context);
+    final c = NordayCoreLocalizations.of(context)!;
+    return TextButton(
+      onPressed: () {
+        setState(() => _ensenar = false);
+        OfertaWidgetNori.desdeSemana(context);
+      },
+      child: Text(
+        c.hojaWidgetTitulo,
+        style: Theme.of(context).textTheme.bodySmall?.copyWith(
+          color: t.textMuted,
+          decoration: TextDecoration.underline,
         ),
       ),
     );

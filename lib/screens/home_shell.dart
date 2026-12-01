@@ -8,6 +8,7 @@ import 'package:lucide_icons_flutter/lucide_icons.dart';
 import '../widgets/identidad_ui.dart';
 import '../services/anclas_recorrido.dart';
 import '../services/crashlytics_service.dart';
+import '../services/oferta_widget_nori.dart';
 import '../services/postal_nori.dart';
 import '../services/recorrido_onboarding.dart';
 import '../widgets/bienvenida.dart';
@@ -707,6 +708,12 @@ void mostrarMenuShell(
                     ),
                   ),
                   filo,
+                  // Siempre: la pide quien la abre. Va antes de «Invitar».
+                  entrada(
+                    LucideIcons.smartphone,
+                    NordayCoreLocalizations.of(context)!.hojaWidgetTitulo,
+                    () => OfertaWidgetNori.desdeMenu(context),
+                  ),
                   entrada(
                     LucideIcons.gift,
                     l.invitarMenu,

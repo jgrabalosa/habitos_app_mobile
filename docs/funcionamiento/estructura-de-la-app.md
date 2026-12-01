@@ -324,3 +324,38 @@ sale. **Nunca nombra lo que faltó** (D-70): solo hechos, días completos
 (pintados solo llenos), semanales logrados y ritmo; lo vigila
 `test/tarjeta_semana_test.dart`. Evento `semana_vista`. Detalle en
 `docs/funcionamiento/estructura-de-la-app.md`.
+
+## Dónde se ofrece el widget de Nori (T-009g)
+
+La hoja «Nori en tu pantalla de inicio» (`HojaWidgetNori`) y la comprobación de
+anclaje son del core. Lo que decide esta app es **dónde y cuándo** sale, en
+`lib/services/oferta_widget_nori.dart` (`OfertaWidgetNori`):
+
+- **Menú**: una entrada, siempre visible, que abre la hoja con origen `menu` y
+  sin «Ahora no». Va antes de «Invitar». Es la persona quien la pide.
+- **Primer cierre del día**: una vez, con origen `cierre_dia` y «Ahora no».
+  Sale al final de `_cerrarDia` (`dashboard_screen.dart`), y solo si en ese
+  cierre no ha salido ya otra hoja (`hojaAbierta`): la del primer día del
+  invitado, la de Huevo o la reseña. Si ya salió alguna, espera al siguiente
+  cierre.
+- **Tarjeta «Así fue tu semana»**: un enlace discreto que abre la hoja con
+  origen `semana` y «Ahora no». Sale una vez.
+
+Las dos marcas, en SharedPreferences:
+
+| Clave | Cuándo se guarda |
+|---|---|
+| `widget_ofrecido_cierre` | justo antes de abrir la hoja del cierre (ya sabemos que no hay widget y que la pantalla sigue montada) |
+| `widget_ofrecido_semana` | al tocar el enlace de la tarjeta |
+
+A quien ya tiene el widget (`WidgetNori.tieneWidget()`) no se le ofrece ni en el
+cierre ni en la semana. El Menú, sí.
+
+**Por qué no pisa a los otros avisos.** Un cierre puede traer varias hojas
+(el primer día del invitado, la reseña, la de Huevo). Solo se abre una: las
+demás tienen prioridad y, si una sale, la del widget no se pide en ese cierre ni
+se marca. Así no se apilan tres hojas seguidas, y la del widget no se pierde: se
+ofrece en el cierre siguiente, porque su marca no se ha puesto.
+
+Los eventos `widget_ofrecido`, `widget_anadir_pulsado` y `widget_ahora_no` los
+manda la hoja del core, con el `origen` que le pasa esta app.

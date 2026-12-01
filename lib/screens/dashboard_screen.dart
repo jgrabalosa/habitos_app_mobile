@@ -5,6 +5,7 @@ import '../l10n/textos_minutos.dart';
 import '../services/api_service_habitos.dart';
 import '../services/analytics_service.dart';
 import '../services/habitos_refresh.dart';
+import '../services/oferta_widget_nori.dart';
 import '../services/postal_cierre.dart';
 import '../services/app_refresh.dart';
 import 'package:flutter/services.dart';
@@ -891,7 +892,12 @@ class _DashboardScreenState extends State<DashboardScreen>
           hojaAbierta = await _avisoPrimerDia();
           if (!hojaAbierta) hojaAbierta = await _pedirResenaPendiente();
         }
-        if (!hojaAbierta && mounted) await _avisoHuevo();
+        if (!hojaAbierta && mounted) hojaAbierta = await _avisoHuevo();
+        // Una sola hoja por cierre: si ya salió la del invitado, la reseña o
+        // la de Huevo, la del widget espera al siguiente cierre.
+        if (!hojaAbierta && mounted) {
+          await OfertaWidgetNori.trasCierreDelDia(context);
+        }
       }
     }
     _cierrePendiente = false;
