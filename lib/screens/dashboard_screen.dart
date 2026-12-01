@@ -889,7 +889,7 @@ class _DashboardScreenState extends State<DashboardScreen>
           // invitado, que va en lugar de la reseña (se queda para el
           // siguiente cierre); si no, la reseña pendiente de un hito.
           hojaAbierta = await _avisoPrimerDia();
-          if (!hojaAbierta) await _pedirResenaPendiente();
+          if (!hojaAbierta) hojaAbierta = await _pedirResenaPendiente();
         }
         if (!hojaAbierta && mounted) await _avisoHuevo();
       }
@@ -1003,10 +1003,12 @@ class _DashboardScreenState extends State<DashboardScreen>
 
   /// Pide la reseña si hay una marca pendiente, y la borra. Se llama solo
   /// tras la ceremonia del cierre del día.
-  Future<void> _pedirResenaPendiente() async {
+  /// Devuelve si ha pedido la reseña: entonces, en ese cierre no sale otra
+  /// hoja (el aviso del huevo espera al siguiente momento tranquilo).
+  Future<bool> _pedirResenaPendiente() async {
     try {
       final prefs = await SharedPreferences.getInstance();
-      if (prefs.getBool(_clavePendienteResena) != true) return;
+      if (prefs.getBool(_clavePendienteResena) != true) return false;
       await prefs.remove(_clavePendienteResena);
       // Puede pedirse días después de llegar al hito: vale el último que no
       // pasa de los días de uso.
@@ -1015,8 +1017,10 @@ class _DashboardScreenState extends State<DashboardScreen>
         await DashboardScreen.registrarResenaPedida(hitos.last);
       }
       await _solicitarResena();
+      return true;
     } catch (_) {
       // Si no se puede leer o borrar la marca, no se pide ni se molesta.
+      return false;
     }
   }
 
