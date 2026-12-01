@@ -34,6 +34,19 @@
                 <category android:name="android.intent.category.LAUNCHER"/>
             </intent-filter>
         </activity>
+        <!-- Widget de Nori (T-009a): 2×2 redimensionable, ver res/xml/nori_widget_info.xml.
+             El nombre que usa Dart (widget_habits.dart) es el completo de esta clase. -->
+        <receiver
+            android:name=".widget.NoriWidgetReceiver"
+            android:exported="false"
+            android:label="@string/widget_nori_nombre">
+            <intent-filter>
+                <action android:name="android.appwidget.action.APPWIDGET_UPDATE" />
+            </intent-filter>
+            <meta-data
+                android:name="android.appwidget.provider"
+                android:resource="@xml/nori_widget_info" />
+        </receiver>
         <!-- El icono pequeño de las notificaciones (FCM: recordatorios, avisos
              de la app y campañas): blanco sobre transparente, porque Android
              lo pinta solo con su transparencia; con el de la app salía un

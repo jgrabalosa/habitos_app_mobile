@@ -14,6 +14,7 @@ import 'l10n/textos_habits.dart';
 import 'entorno.dart';
 import 'orientacion.dart';
 import 'services/crashlytics_service.dart';
+import 'services/widget_habits.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 import 'screens/home_shell.dart';
 
@@ -38,6 +39,9 @@ void main() async {
   // El core habla en neutro («Norday»): el nombre, el lema del login y los
   // textos de actualización obligatoria y de borrado de cuenta los pone la app.
   registrarTextosHabits();
+  // El widget de Nori lee lo que el core deja con home_widget: hay que
+  // arrancarlo aquí, después de los textos (los escribe al arrancar).
+  iniciarWidgetHabits();
   // Cada vez que la app vuelve a primer plano, si está por debajo de la
   // versión mínima que da el backend, se bloquea hasta actualizar. El
   // arranque lo comprueba el splash.

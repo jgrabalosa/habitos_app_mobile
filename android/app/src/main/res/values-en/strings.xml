@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="widget_nori_nombre">Nori</string>
+    <string name="widget_nori_descripcion">Nori and how your day is going, always in sight</string>
+    <string name="widget_nori_sin_sesion">Sign in to see your day</string>
+</resources>
