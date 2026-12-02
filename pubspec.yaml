@@ -18,7 +18,7 @@ dependencies:
     git:
       url: https://github.com/jgrabalosa/norday_flutter_core.git
       # PROVISIONAL (T-065b): commit de main del core hasta el tag v0.65.0. No mergear a main con esto.
-      ref: 6309dcd5235f67b255814f49295ac5a56e110779
+      ref: cf06585544d7eb8864121a04eff3d65273f46046
   intl: any
   cupertino_icons: ^1.0.8
   shared_preferences: ^2.5.5
