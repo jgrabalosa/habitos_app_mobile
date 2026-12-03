@@ -17,8 +17,8 @@ dependencies:
   norday_flutter_core:
     git:
       url: https://github.com/jgrabalosa/norday_flutter_core.git
-      # PROVISIONAL (T-065b): commit de main del core hasta el tag v0.65.0. No mergear a main con esto.
-      ref: cf06585544d7eb8864121a04eff3d65273f46046
+      # PROVISIONAL (prueba 3-dic): rama wip-prueba-3dic del core (la grande con el cuarto, sin el recetario). No mergear a main con esto.
+      ref: eb4f15e5fd064c3ba52c953df288f476848599ef
   intl: any
   cupertino_icons: ^1.0.8
   shared_preferences: ^2.5.5
