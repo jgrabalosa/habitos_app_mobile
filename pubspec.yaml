@@ -17,8 +17,8 @@ dependencies:
   norday_flutter_core:
     git:
       url: https://github.com/jgrabalosa/norday_flutter_core.git
-      # PROVISIONAL (T-111f): rama wip-t111g-limpieza-cuarto del core (el cuarto de Nori) hasta el tag v0.65.0. No mergear a main con esto.
-      ref: 4e55fa4148a644f09c7cd48644205c8925656f1c
+      # PROVISIONAL (T-112f): rama wip-t112g-tarjetas-exteriores del core (el cuarto de Nori con su arte) hasta el tag v0.65.0. No mergear a main con esto.
+      ref: 72625ee5919a3980fbe667344f73a57b859eed2f
   intl: any
   cupertino_icons: ^1.0.8
   shared_preferences: ^2.5.5
