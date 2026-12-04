@@ -201,6 +201,10 @@ párrafo de este fichero.
   `cargarCategorias`, `crearCategoria`, `actualizarCategoria` y
   `borrarCategoria`. Las categorías llevan emoji, no icono de Lucide (esos son
   de los hábitos), y la app no enseña su color.
+  La fila de filtros pone «Todas» primero, luego las categorías de más a menos
+  hábitos (con empate, por nombre sin mayúsculas ni tildes; las de 0 al final,
+  también por nombre) y el «+» al final (`ordenarCategorias`). La etiqueta lleva
+  ` · N` con los hábitos de esa categoría, pausados incluidos; con 0, sin número.
 - El icono del hábito: `habito_screen.dart` manda el `codigoIcono` de la
   plantilla al crear desde ella y el que ya tenía el hábito al editar; desde
   cero, `sparkles`. La fila «Icono» abre la rejilla

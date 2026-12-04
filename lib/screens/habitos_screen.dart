@@ -17,6 +17,48 @@ enum _Orden { recientes, masCumplidos }
 
 enum _AccionCategoria { cambiar, borrar }
 
+/// Minúsculas y sin tildes (`á é í ó ú ü`), para comparar nombres.
+String _claveNombre(String s) {
+  const de = 'áéíóúüÁÉÍÓÚÜ';
+  const a = 'aeiouuaeiouu';
+  final b = StringBuffer();
+  for (final r in s.toLowerCase().runes) {
+    final ch = String.fromCharCode(r);
+    final i = de.indexOf(ch);
+    b.write(i >= 0 ? a[i] : ch);
+  }
+  return b.toString();
+}
+
+/// Las categorías para la fila de filtros, cada una con su número de hábitos
+/// en [resumen] (los pausados cuentan): de más a menos hábitos, con empate por
+/// nombre visible sin mayúsculas ni tildes, y las de 0 al final, también por
+/// nombre.
+@visibleForTesting
+List<({Map c, int n})> ordenarCategorias(
+  List<dynamic> categorias,
+  List<Map<String, dynamic>> resumen,
+  String Function(dynamic c) nombre,
+) {
+  final lista = [
+    for (final c in categorias)
+      (
+        c: c as Map,
+        n: resumen
+            .where(
+              (r) => (r['habito'] as Habito).categoriaId == c['categoriaId'],
+            )
+            .length,
+        k: _claveNombre(nombre(c)),
+      ),
+  ];
+  lista.sort((a, b) {
+    final porNumero = b.n.compareTo(a.n);
+    return porNumero != 0 ? porNumero : a.k.compareTo(b.k);
+  });
+  return [for (final e in lista) (c: e.c, n: e.n)];
+}
+
 class HabitosScreen extends StatefulWidget {
   final int usuarioId;
   const HabitosScreen({super.key, required this.usuarioId});
@@ -261,10 +303,14 @@ class _HabitosScreenState extends State<HabitosScreen> {
             () => setState(() => _filtroCategoriaId = null),
             t,
           ),
-          for (final c in _categorias)
+          for (final e in ordenarCategorias(
+            _categorias,
+            _resumen,
+            (c) => Catalogos.categoria(context, c['codigo'], c['nombre']),
+          ))
             Padding(
               padding: const EdgeInsets.only(left: 8),
-              child: _chipCategoria(l, t, c),
+              child: _chipCategoria(l, t, e.c, e.n),
             ),
           Padding(
             padding: const EdgeInsets.only(left: 8),
@@ -275,10 +321,17 @@ class _HabitosScreenState extends State<HabitosScreen> {
     );
   }
 
-  Widget _chipCategoria(AppLocalizations l, TokensContextuales t, dynamic c) {
+  Widget _chipCategoria(
+    AppLocalizations l,
+    TokensContextuales t,
+    dynamic c,
+    int n,
+  ) {
+    final etiqueta =
+        '${c['icono'] ?? ''} ${Catalogos.categoria(context, c['codigo'], c['nombre'])}'
+            .trim();
     final chip = _chip(
-      '${c['icono'] ?? ''} ${Catalogos.categoria(context, c['codigo'], c['nombre'])}'
-          .trim(),
+      n > 0 ? '$etiqueta · $n' : etiqueta,
       _filtroCategoriaId == c['categoriaId'],
       () => setState(() => _filtroCategoriaId = c['categoriaId']),
       t,
