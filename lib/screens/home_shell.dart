@@ -727,7 +727,7 @@ void mostrarMenuShell(
                   // Siempre: la pide quien la abre. Va antes de «Invitar».
                   entrada(
                     LucideIcons.smartphone,
-                    NordayCoreLocalizations.of(context)!.hojaWidgetTitulo,
+                    l.menuWidgetNori,
                     () => OfertaWidgetNori.desdeMenu(context),
                   ),
                   entrada(

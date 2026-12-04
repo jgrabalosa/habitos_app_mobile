@@ -248,6 +248,10 @@
   "@menuGuardaANori": {
     "description": "Entrada del menú de un invitado: abre la hoja para guardar su cuenta"
   },
+  "menuWidgetNori": "Widget de Nori",
+  "@menuWidgetNori": {
+    "description": "Entrada del Menú que abre la hoja del widget de Nori"
+  },
   "dashSinConexion": "Sin conexión. Inténtalo de nuevo.",
   "dashErrorTitulo": "No hemos podido cargar tus hábitos",
   "dashErrorCuerpo": "Puede ser la conexión. Tus datos están a salvo: no se ha perdido nada.",
