@@ -74,3 +74,7 @@ puntos:
     cierre la que salga (gorro, permiso de avisos o «Así fue tu semana»). El seam
     `HomeShell.comprobarActualizacion` (`@visibleForTesting`) lo sustituye en
     los tests (`test/home_shell_actualizacion_test.dart`).
+12. **La pestaña de Nori** — `HomeShell` la rotula con el nombre de
+    `nombreMascotaNotifier` (core, T-115b) o, si es `null` o está en blanco, con
+    «Nori» (`navMascota`). Escucha el aviso con un `ValueListenableBuilder`; no
+    pide la mascota a la red (`test/pestana_nori_test.dart`).

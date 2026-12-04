@@ -97,16 +97,24 @@ class _HomeShellState extends State<HomeShell> with WidgetsBindingObserver {
 
   /// El titulo del AppBar y la etiqueta de la pestaña son el mismo texto:
   /// se leen de aqui para que no puedan divergir.
-  List<String> _titulos(AppLocalizations l) => [
+  ///
+  /// La pestaña de Nori dice el nombre que el usuario le ha puesto
+  /// ([nombreMascota], del aviso del core) o, sin nombre o en blanco, «Nori».
+  List<String> _titulos(AppLocalizations l, String? nombreMascota) => [
     l.navHoy,
-    l.navMascota,
+    (nombreMascota == null || nombreMascota.trim().isEmpty)
+        ? l.navMascota
+        : nombreMascota.trim(),
     l.navHabitos,
   ];
 
   /// Etiquetas de la barra inferior: las tres pestañas más el menú, que no es
   /// una pestaña sino un panel. Va aparte de `_titulos` a propósito, porque
   /// `_titulos` nombra páginas del PageView y el menú no lo es.
-  List<String> _etiquetasNav(AppLocalizations l) => [..._titulos(l), l.navMenu];
+  List<String> _etiquetasNav(AppLocalizations l, String? nombreMascota) => [
+    ..._titulos(l, nombreMascota),
+    l.navMenu,
+  ];
 
   DateTime? _ultimaPulsacionAtras;
 
@@ -350,7 +358,6 @@ class _HomeShellState extends State<HomeShell> with WidgetsBindingObserver {
 
     final t = tokens(context);
     final l = AppLocalizations.of(context)!;
-    final etiquetas = _etiquetasNav(l);
     const indiceMenu = 3;
 
     // Colección ya no es pestaña: se abre desde el icono del AppBar, con su
@@ -467,36 +474,43 @@ class _HomeShellState extends State<HomeShell> with WidgetsBindingObserver {
                   t,
                   Theme.of(context).textTheme.labelMedium,
                 ),
-                child: NavigationBar(
-                  // `selectedIndex` sigue valiendo 0, 1 o 2: el menú es el cuarto
-                  // destino pero nunca queda seleccionado, porque no es una página.
-                  // Al volver de la hoja, la pestaña marcada es la que ya estaba.
-                  selectedIndex: _tabIndex,
-                  onDestinationSelected: (i) {
-                    if (i == indiceMenu) {
-                      _abrirMenu();
-                      return;
-                    }
-                    _irAPestana(i);
+                // Se repinta sola cuando cambia el nombre de Nori.
+                child: ValueListenableBuilder<String?>(
+                  valueListenable: nombreMascotaNotifier,
+                  builder: (context, nombreMascota, _) {
+                    final etiquetas = _etiquetasNav(l, nombreMascota);
+                    return NavigationBar(
+                      // `selectedIndex` sigue valiendo 0, 1 o 2: el menú es el cuarto
+                      // destino pero nunca queda seleccionado, porque no es una página.
+                      // Al volver de la hoja, la pestaña marcada es la que ya estaba.
+                      selectedIndex: _tabIndex,
+                      onDestinationSelected: (i) {
+                        if (i == indiceMenu) {
+                          _abrirMenu();
+                          return;
+                        }
+                        _irAPestana(i);
+                      },
+                      destinations: [
+                        NavigationDestination(
+                          icon: const Icon(LucideIcons.house),
+                          label: etiquetas[0],
+                        ),
+                        NavigationDestination(
+                          icon: const Icon(LucideIcons.pawPrint),
+                          label: etiquetas[1],
+                        ),
+                        NavigationDestination(
+                          icon: const Icon(LucideIcons.listChecks),
+                          label: etiquetas[2],
+                        ),
+                        NavigationDestination(
+                          icon: const Icon(LucideIcons.menu),
+                          label: etiquetas[3],
+                        ),
+                      ],
+                    );
                   },
-                  destinations: [
-                    NavigationDestination(
-                      icon: const Icon(LucideIcons.house),
-                      label: etiquetas[0],
-                    ),
-                    NavigationDestination(
-                      icon: const Icon(LucideIcons.pawPrint),
-                      label: etiquetas[1],
-                    ),
-                    NavigationDestination(
-                      icon: const Icon(LucideIcons.listChecks),
-                      label: etiquetas[2],
-                    ),
-                    NavigationDestination(
-                      icon: const Icon(LucideIcons.menu),
-                      label: etiquetas[3],
-                    ),
-                  ],
                 ),
               ),
             ),
