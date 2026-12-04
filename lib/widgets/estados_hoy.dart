@@ -288,8 +288,16 @@ class FiguraDelDiaHoy extends StatelessWidget {
 
   const FiguraDelDiaHoy({super.key, required this.total});
 
-  /// Alto del sitio en la lista.
-  static const double alto = 220;
+  /// Alto máximo del sitio en la lista (móvil alto).
+  static const double altoMaximo = 220;
+
+  /// Alto mínimo del sitio (móvil bajo, p. ej. 360×640).
+  static const double altoMinimo = 160;
+
+  /// Alto del sitio según el alto de la pantalla: el 24 %, entre
+  /// [altoMinimo] y [altoMaximo].
+  static double altoPara(double altoPantalla) =>
+      (altoPantalla * 0.24).clamp(altoMinimo, altoMaximo);
 
   /// Si la identidad con este fondo tiene su figura en la lista.
   static bool tieneSitio(FondoIdentidadTipo fondo) =>
@@ -303,6 +311,7 @@ class FiguraDelDiaHoy extends StatelessWidget {
     final l = AppLocalizations.of(context)!;
     final lc = NordayCoreLocalizations.of(context)!;
     final enNeotokyo = fondo == FondoIdentidadTipo.ciudad;
+    final alto = altoPara(MediaQuery.sizeOf(context).height);
     return ValueListenableBuilder<bool>(
       valueListenable: diaCerradoNotifier,
       builder: (context, cerrado, figura) => Semantics(
@@ -314,9 +323,7 @@ class FiguraDelDiaHoy extends StatelessWidget {
             : null,
         child: figura,
       ),
-      child: enNeotokyo
-          ? const LetreroDelDia(alto: alto)
-          : const RamoDelDia(alto: alto),
+      child: enNeotokyo ? LetreroDelDia(alto: alto) : RamoDelDia(alto: alto),
     );
   }
 }
