@@ -152,7 +152,7 @@
   "detAyudaDiasMesEtiqueta": "Ayuda sobre los días del mes",
   "detAyudaDiasMes": "Los días del mes en que lo has marcado al menos una vez.",
   "dashAyudaFlexiblesEtiqueta": "Ayuda sobre esta semana",
-  "dashAyudaFlexibles": "Tus semanales fuera de su día. Hazlos cuando quieras antes del domingo: cuenta llegar al objetivo de la semana, y si llegas, +20 % de puntos. No hace falta para terminar el día.",
+  "dashAyudaFlexibles": "Tus semanales fuera de su día. Hazlos cuando quieras antes del domingo: cuenta llegar al objetivo de la semana, y si llegas, +20 % de monedas. No hace falta para terminar el día.",
   "mascotaAyudaAnimoEtiqueta": "Ayuda sobre el ánimo de Nori",
   "mascotaAyudaAnimo": "Nori se alegra en cuanto das un paso y está radiante el día que completas todos tus hábitos. Si no has empezado, se duerme; tras tres días sin nada, se pone triste.",
   "mascotaAyudaXpEtiqueta": "Ayuda sobre la experiencia",
@@ -461,7 +461,7 @@
   "ritmoExplicacionHabito": "Se pone al día al acabar cada día (cada semana, si es semanal). Sube deprisa cuando cumples y baja despacio si fallas.",
   "detLoQueLlevas": "Lo que llevas",
   "detAyudaRitmoEtiqueta": "Qué es el ritmo",
-  "habExtraSemanal": "Si completas el objetivo de la semana, te llevas un 20 % más de puntos.",
+  "habExtraSemanal": "Si completas el objetivo de la semana, te llevas un 20 % más de monedas.",
   "logroRitmoBueno": "Coge el paso",
   "logroRitmoFuerte": "A buen paso",
   "logroRitmoImparable": "Paso firme",
@@ -474,7 +474,7 @@
   "logroDescRitmoGeneralFuerte": "Lleva tu ritmo general a «Gran ritmo»",
   "logroDescRitmoTodos": "Ten tres hábitos o más, todos en «Buen ritmo» o por encima",
   "logroDescRitmoVuelta": "Sube un hábito de «Retomando» a «Buen ritmo» en una semana",
-  "dashExtraSemana": "{n, plural, =1{+1 punto por completar la semana} other{+{n} puntos por completar la semana}}",
+  "dashExtraSemana": "{n, plural, =1{+1 moneda por completar la semana} other{+{n} monedas por completar la semana}}",
   "@dashExtraSemana": {
     "placeholders": {
       "n": {
@@ -484,7 +484,7 @@
   },
   "pistaEstaSemana": "Tus semanales, para cuando te venga bien antes del domingo.",
   "pistaSemanaCerrada": "Ha acabado la semana: tu ritmo se ha puesto al día.",
-  "pistaExtraSemana": "¡Semana completa! Un 20 % más de puntos.",
+  "pistaExtraSemana": "¡Semana completa! Un 20 % más de monedas.",
   "pistaCerrar": "Cerrar la nota",
   "pausaProducto": "Pausa",
   "pausaProductoDesc": "Pausa un hábito sin perder su ritmo: no sale en Hoy ni te avisa hasta que lo reanudes. Se usa con «Pausar», en Hábitos o en el detalle de un hábito.",
@@ -953,7 +953,7 @@
   "@actualizacionObligatoriaTexto": {
     "description": "Pantalla de actualización obligatoria del core: explicación (TextosApp.actualizacionObligatoria)"
   },
-  "eliminarCuentaCuerpo": "Se borrarán para siempre todos tus hábitos, registros, rachas, logros y puntos.\n\nEsta acción no se puede deshacer.",
+  "eliminarCuentaCuerpo": "Se borrarán para siempre todos tus hábitos, registros, rachas, logros y monedas.\n\nEsta acción no se puede deshacer.",
   "@eliminarCuentaCuerpo": {
     "description": "Perfil del core: primera confirmación de borrado de cuenta (TextosApp.eliminarCuenta)"
   },
@@ -975,7 +975,7 @@
   "comoFuncionaDiariosCuerpo": "Un diario toca cada día. Un semanal, unas veces por semana, de lunes a domingo. Si le marcas días, sale esos días en Hoy; si no, va en \"Esta semana\", y lo haces cuando quieras. Lo que cuenta es llegar al objetivo de la semana.",
   "comoFuncionaRitmoTitulo": "El ritmo",
   "comoFuncionaRitmoCuerpo": "Tu ritmo dice cómo de constante eres, de \"Retomando\" a \"Imparable\". Se pone al día al acabar cada día (cada semana, en los semanales). Sube deprisa cuando cumples y baja despacio si fallas: un mal día no borra lo que llevas.",
-  "comoFuncionaPuntosTitulo": "Puntos",
+  "comoFuncionaPuntosTitulo": "Monedas",
   "comoFuncionaPuntosCuerpo": "Ganas 25 por cada hábito cumplido, un 20 % más si completas la semana de un semanal, y premios al llevar 3, 7, 30, 100 y 365 días hechos con un hábito. Se gastan en la tienda.",
   "comoFuncionaNoriTitulo": "Nori",
   "comoFuncionaNoriCuerpo": "Nori crece con tu experiencia: 5 por cada hábito cumplido y 15 por cada comida, hasta 3 al día. Es cría en el nivel 3 y adulto en el 11. Está contento cuando avanzas y te espera si llevas días sin pasar.",

@@ -15,20 +15,20 @@ void main() {
     pt = await AppLocalizations.delegate.load(const Locale('pt'));
   });
 
-  group('el extra de la semana dice que son puntos', () {
+  group('el extra de la semana dice que son monedas', () {
     test('en español', () {
-      expect(es.dashExtraSemana(20), '+20 puntos por completar la semana');
-      expect(es.dashExtraSemana(1), '+1 punto por completar la semana');
+      expect(es.dashExtraSemana(20), '+20 monedas por completar la semana');
+      expect(es.dashExtraSemana(1), '+1 moneda por completar la semana');
     });
 
     test('en inglés', () {
-      expect(en.dashExtraSemana(20), '+20 points for completing the week');
-      expect(en.dashExtraSemana(1), '+1 point for completing the week');
+      expect(en.dashExtraSemana(20), '+20 coins for completing the week');
+      expect(en.dashExtraSemana(1), '+1 coin for completing the week');
     });
 
     test('en portugués', () {
-      expect(pt.dashExtraSemana(20), '+20 pontos por completares a semana');
-      expect(pt.dashExtraSemana(1), '+1 ponto por completares a semana');
+      expect(pt.dashExtraSemana(20), '+20 moedas por completares a semana');
+      expect(pt.dashExtraSemana(1), '+1 moeda por completares a semana');
     });
   });
   group('el selector de objetivo dice la unidad', () {
