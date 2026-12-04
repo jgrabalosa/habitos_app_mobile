@@ -134,7 +134,7 @@ void main() {
       'Tus semanales, para cuando te venga bien antes del '
       'domingo.';
   const textoCerrada = 'Ha acabado la semana: tu ritmo se ha puesto al día.';
-  const textoExtra = '¡Semana completa! Un 20 % más de puntos.';
+  const textoExtra = '¡Semana completa! Un 20 % más de monedas.';
 
   testWidgets('esta_semana sale la primera vez y no la segunda', (
     tester,
