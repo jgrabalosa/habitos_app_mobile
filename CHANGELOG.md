@@ -185,6 +185,7 @@ Para anunciar: nada.
 
 ### Novedades
 
+- El icono de la app es ahora Nori, también con los iconos con tema de Android.
 - Desde la pantalla de Nori se puede compartir una postal de Nori vestido en su terrario, con un texto y el enlace de invitación.
 
 ### Mejoras

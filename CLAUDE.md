@@ -85,8 +85,10 @@ aquí; los puntos de conexión están en
 
 - **Nombre**: **Norday Habits**, en todos los idiomas. **Norday** es la
   marca del ecosistema.
-- **Símbolo**: la brújula con la N. Hoy es el icono de la app y su splash
-  (`store/` y `assets/branding/`).
+- **Símbolo**: la brújula con la N, en el splash, el icono de los avisos y la
+  marca (`store/` y `assets/branding/`). **El icono de la app, desde el
+  4-dic-2026, es Nori** (marketing; `store/icono_nori_*.png`, con capa
+  monocroma).
 - **Nori** es la mascota y una funcionalidad central, y también aparece como
   presencia de marca en el login. **Si la cara de Norday es la brújula o Nori
   está por decidir**, después de la prueba cerrada con testers. Hasta
