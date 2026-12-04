@@ -275,7 +275,15 @@ párrafo de este fichero.
 - `store/` — los gráficos de la ficha de Play: icono, icono adaptativo,
   banner, gráfico de funciones, logo horizontal y símbolos. El icono de la
   app y el splash salen de aquí (`flutter_launcher_icons` y
-  `flutter_native_splash`, en el `pubspec.yaml`).
+  `flutter_native_splash`, en el `pubspec.yaml`). **El icono de la app es
+  Nori desde el 4-dic-2026** (marketing, versión A): tres capas de 1024 =
+  108 dp tal cual y sin margen (`icono_nori_frente.png`, `_fondo.png` y
+  `_monocromo.png`, para los iconos con tema); para Android 7, el cuadrado
+  (`icono_nori_legado_512.png`, los 72 dp centrales) y el redondo
+  (`mipmap-*/ic_launcher_round.png` y `mipmap-anydpi-v26/ic_launcher_round.xml`,
+  a mano: `flutter_launcher_icons` no los genera). Para pasar a la versión
+  B: sustituir los tres PNG, rehacer el cuadrado y el redondo y
+  `dart run flutter_launcher_icons`. El splash sigue con la brújula.
 
 También `lib/widgets/identidad_ui.dart` (tarjeta de hábito, chip de frecuencia,
 celda del heatmap y tema de la barra inferior) y `lib/widgets/estados_hoy.dart`
