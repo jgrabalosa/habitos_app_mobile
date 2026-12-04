@@ -134,7 +134,14 @@ class TiraSemana extends StatelessWidget {
                           desvioCifra(id, estiloNumero?.fontSize ?? 0),
                           0,
                         ),
-                        child: Text('${fecha.day}', style: estiloNumero),
+                        // Con letra muy grande se encoge para caber en el
+                        // cuadro; con letra normal no cambia nada.
+                        // Con letra muy grande se encoge para caber en el
+                        // cuadro; con letra normal no cambia nada.
+                        child: FittedBox(
+                          fit: BoxFit.scaleDown,
+                          child: Text('${fecha.day}', style: estiloNumero),
+                        ),
                       ),
                     ),
                     const SizedBox(height: 6),

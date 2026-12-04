@@ -261,6 +261,10 @@ relleno vertical de 2,5; y la separación entre tarjetas, de 8 **solo en Hoy**
 (`margen` de `TarjetaIdentidad`; las demás pantallas conservan 12). El check
 no cambia (44, área 56). `FiguraDelDiaHoy` (letrero y ramo) mide
 `altoPara(alto de la pantalla)`: el 24 % del alto, entre 160 y 220.
+La tarjeta del ritmo (`_tarjetaRitmo`) lleva relleno vertical 12 (antes 14), y
+el número del día de la tira de la semana va en un
+`FittedBox(fit: BoxFit.scaleDown)`: con letra muy grande se encoge para caber
+en su cuadro de 32; con letra normal no cambia.
 
 ## «Cómo funciona»
 

@@ -1256,7 +1256,7 @@ class _DashboardScreenState extends State<DashboardScreen>
         child: TarjetaIdentidad(
           onTap: _abrirPanelRitmo,
           child: Padding(
-            padding: const EdgeInsets.fromLTRB(16, 14, 16, 14),
+            padding: const EdgeInsets.fromLTRB(16, 12, 16, 12),
             child: Row(
               children: [
                 // La palabra en el color de los puntos, el mismo de las
