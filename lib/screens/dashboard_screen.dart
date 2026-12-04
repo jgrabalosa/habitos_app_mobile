@@ -1342,7 +1342,7 @@ class _DashboardScreenState extends State<DashboardScreen>
         child: TarjetaIdentidad(
           onTap: _abrirPanelRitmo,
           child: Padding(
-            padding: const EdgeInsets.fromLTRB(16, 14, 16, 14),
+            padding: const EdgeInsets.fromLTRB(16, 12, 16, 12),
             child: Row(
               children: [
                 // La palabra en el color de los puntos, el mismo de las
@@ -1457,6 +1457,9 @@ class _DashboardScreenState extends State<DashboardScreen>
           : const Duration(milliseconds: 400),
       opacity: hecho ? 0.80 : 1.0,
       child: TarjetaIdentidad(
+        // En Hoy las tarjetas van más juntas (8) para que quepan más hábitos
+        // sin desplazar; las demás pantallas conservan el valor por defecto.
+        margen: const EdgeInsets.only(bottom: 8),
         // En Neotokyo+ el filo dice el estado: late mientras está pendiente,
         // se queda encendido al hacerlo. En un día que no se puede marcar
         // (futuro o de una semana anterior), fijo: no late lo que no se
@@ -1521,7 +1524,7 @@ class _DashboardScreenState extends State<DashboardScreen>
                         ),
                       ],
                     ),
-                    const SizedBox(height: 6),
+                    const SizedBox(height: 4),
                     // Como en la maqueta: debajo del nombre, la frecuencia
                     // con lo que lleva y el dibujo de su ritmo.
                     Row(
@@ -1542,7 +1545,7 @@ class _DashboardScreenState extends State<DashboardScreen>
                         ),
                       ],
                     ),
-                    const SizedBox(height: 8),
+                    const SizedBox(height: 4),
                     Row(
                       children: [
                         _miniHeatmap(f, t),

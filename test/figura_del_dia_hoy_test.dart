@@ -58,10 +58,31 @@ void main() {
       await tester.pump();
       expect(find.byType(LetreroDelDia), findsOneWidget);
       expect(find.byType(RamoDelDia), findsNothing);
+      final pantalla = tester.view.physicalSize / tester.view.devicePixelRatio;
       expect(
         tester.getSize(find.byType(LetreroDelDia)).height,
-        FiguraDelDiaHoy.alto,
+        FiguraDelDiaHoy.altoPara(pantalla.height),
       );
+    });
+
+    test('altoPara: el 24 % del alto de la pantalla, entre 160 y 220', () {
+      expect(FiguraDelDiaHoy.altoPara(914), closeTo(219.36, 1e-9));
+      expect(FiguraDelDiaHoy.altoPara(1000), 220);
+      expect(FiguraDelDiaHoy.altoPara(640), 160);
+      expect(FiguraDelDiaHoy.altoPara(500), 160);
+    });
+
+    testWidgets('en una pantalla de 360×640 el letrero mide 160', (
+      tester,
+    ) async {
+      tester.view.physicalSize = const Size(360, 640);
+      tester.view.devicePixelRatio = 1;
+      addTearDown(tester.view.reset);
+      aplicarIdentidadEquipada('TEMA_NEOTOKYO_PLUS');
+      publicarProgresoDia(hechos: 1, total: 3, fecha: DateTime(2026, 11, 20));
+      await tester.pumpWidget(montar(const FiguraDelDiaHoy(total: 3)));
+      await tester.pump();
+      expect(tester.getSize(find.byType(LetreroDelDia)).height, 160);
     });
 
     testWidgets('en Dulce, el ramo en su sitio', (tester) async {

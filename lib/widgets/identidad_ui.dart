@@ -71,7 +71,7 @@ class ChipIdentidad extends StatelessWidget {
     final relleno = acento.withValues(alpha: 0.12);
 
     return Container(
-      padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 3),
+      padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 2.5),
       decoration: ShapeDecoration(
         // En Dulce el chip va a lápiz y sin relleno: el filo lleva el color.
         color: id.forma == FormaIdentidad.pill ? null : relleno,

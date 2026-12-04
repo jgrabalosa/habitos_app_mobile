@@ -297,6 +297,17 @@ Dulce (core v0.43.0) el chip, las celdas, la barra de avance y la pestaña de la
 barra van a lápiz de color: borde con `BordeLapiz` y lo hecho a rayas. Al
 añadir una pieza nueva a Hoy, seguirlo en vez de escribir números sueltos.
 
+**Medidas de Hoy (T-120b):** la tarjeta de hábito mide ~84 dp (antes ~92): los
+huecos bajo el nombre y sobre el mini mapa, de 4; el chip de frecuencia con
+relleno vertical de 2,5; y la separación entre tarjetas, de 8 **solo en Hoy**
+(`margen` de `TarjetaIdentidad`; las demás pantallas conservan 12). El check
+no cambia (44, área 56). `FiguraDelDiaHoy` (letrero y ramo) mide
+`altoPara(alto de la pantalla)`: el 24 % del alto, entre 160 y 220.
+La tarjeta del ritmo (`_tarjetaRitmo`) lleva relleno vertical 12 (antes 14), y
+el número del día de la tira de la semana va en un
+`FittedBox(fit: BoxFit.scaleDown)`: con letra muy grande se encoge para caber
+en su cuadro de 32; con letra normal no cambia.
+
 ## «Cómo funciona»
 
 `screens/como_funciona_screen.dart`, abierta desde el Menú
