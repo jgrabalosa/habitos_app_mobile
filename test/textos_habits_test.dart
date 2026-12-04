@@ -43,7 +43,7 @@ void main() {
           'progreso se quedan tal cual.',
       eliminar:
           'Se borrarán para siempre todos tus hábitos, registros, rachas, '
-          'logros y puntos.\n\nEsta acción no se puede deshacer.',
+          'logros y monedas.\n\nEsta acción no se puede deshacer.',
     ),
     'en': (
       nombre: 'Norday Habits',
@@ -52,7 +52,7 @@ void main() {
           'To keep using Norday, update the app. Your habits and progress '
           'stay just as they are.',
       eliminar:
-          'All your habits, entries, streaks, achievements and points will '
+          'All your habits, entries, streaks, achievements and coins will '
           "be gone for good.\n\nThis can't be undone.",
     ),
     'pt': (
@@ -62,7 +62,7 @@ void main() {
           'Para continuares a usar o Norday, atualiza a app. Os teus hábitos '
           'e o teu progresso ficam tal como estão.',
       eliminar:
-          'Todos os teus hábitos, registos, sequências, conquistas e pontos '
+          'Todos os teus hábitos, registos, sequências, conquistas e moedas '
           'serão apagados para sempre.\n\nEsta ação não pode ser anulada.',
     ),
   };
