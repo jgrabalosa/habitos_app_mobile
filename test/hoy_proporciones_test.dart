@@ -81,7 +81,7 @@ void main() {
             {'fecha': '2026-11-${d.toString().padLeft(2, '0')}', 'avance': 0.0},
         ],
         'avance': 0.0,
-        'ritmoNivel': null,
+        'ritmoNivel': 2,
         'delDia': {
           'hechos': 0,
           'total': 1,
@@ -130,6 +130,27 @@ void main() {
         ),
       );
       expect(tarjeta.margen, const EdgeInsets.only(bottom: 8));
+    });
+
+    testWidgets('la tarjeta del ritmo lleva relleno vertical de 12 (T-122b)', (
+      tester,
+    ) async {
+      aplicarIdentidadEquipada('TEMA_PROFUNDIDAD');
+      tester.view.physicalSize = const Size(1080, 4000);
+      addTearDown(tester.view.reset);
+      await tester.pumpWidget(app(const Scaffold(body: DashboardScreen())));
+      for (var i = 0; i < 5; i++) {
+        await tester.pump(const Duration(milliseconds: 500));
+      }
+      final relleno = tester.widget<Padding>(
+        find
+            .ancestor(
+              of: find.byType(IndicadorNivel),
+              matching: find.byType(Padding),
+            )
+            .first,
+      );
+      expect(relleno.padding, const EdgeInsets.fromLTRB(16, 12, 16, 12));
     });
 
     testWidgets('en la pestaña Hábitos, la tarjeta sigue con 12', (
