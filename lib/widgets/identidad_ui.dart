@@ -164,6 +164,8 @@ NavigationBarThemeData barraNavegacionIdentidad(
     ),
     labelTextStyle: WidgetStateProperty.resolveWith(
       (estados) => (estiloEtiqueta ?? const TextStyle()).copyWith(
+        // Un nombre de Nori de 12 caracteres no rompe la barra.
+        overflow: TextOverflow.ellipsis,
         fontWeight: estados.contains(WidgetState.selected)
             ? FontWeight.w700
             : FontWeight.w500,
