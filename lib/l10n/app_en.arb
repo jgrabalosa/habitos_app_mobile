@@ -193,6 +193,10 @@
   "shellPulsaAtras": "Press back again to exit",
   "shellCerrarSesion": "Log out",
   "menuGuardaANori": "Keep Nori safe",
+  "menuWidgetNori": "Nori widget",
+  "@menuWidgetNori": {
+    "description": "Entrada del Menú que abre la hoja del widget de Nori"
+  },
   "dashSinConexion": "No connection. Please try again.",
   "dashErrorTitulo": "We couldn't load your habits",
   "dashErrorCuerpo": "It may be the connection. Your data is safe — nothing was lost.",

@@ -327,7 +327,8 @@ sale. **Nunca nombra lo que faltó** (D-70): solo hechos, días completos
 
 ## Dónde se ofrece el widget de Nori (T-009g)
 
-La hoja «Nori en tu pantalla de inicio» (`HojaWidgetNori`) y la comprobación de
+La hoja «Nori en tu pantalla de inicio» (`HojaWidgetNori`; su entrada del Menú
+dice «Widget de Nori», `menuWidgetNori`) y la comprobación de
 anclaje son del core. Lo que decide esta app es **dónde y cuándo** sale, en
 `lib/services/oferta_widget_nori.dart` (`OfertaWidgetNori`):
 

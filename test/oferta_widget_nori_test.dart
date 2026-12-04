@@ -137,10 +137,55 @@ void main() {
     await tester.tap(find.text('menú'));
     await tester.pump(const Duration(milliseconds: 300));
 
-    await tester.tap(find.text(c.hojaWidgetTitulo));
+    await tester.tap(find.text('Widget de Nori'));
     await tester.pump(const Duration(milliseconds: 300));
 
     expect(hojas, [(origen: 'menu', conAhoraNo: false)]);
+  });
+
+  testWidgets('el Menú dice «Widget de Nori», no el título largo de la hoja', (
+    tester,
+  ) async {
+    await tester.pumpWidget(
+      MaterialApp(
+        theme: AppTheme.deTema(temaEquipadoNotifier.value),
+        locale: const Locale('es'),
+        localizationsDelegates: [
+          ...AppLocalizations.localizationsDelegates,
+          ...NordayCoreLocalizations.localizationsDelegates,
+        ],
+        supportedLocales: AppLocalizations.supportedLocales,
+        home: Builder(
+          builder: (context) => Scaffold(
+            body: Center(
+              child: TextButton(
+                onPressed: () => mostrarMenuShell(
+                  context,
+                  usuarioId: 1,
+                  alCerrarSesion: () {},
+                  esInvitado: false,
+                ),
+                child: const Text('menú'),
+              ),
+            ),
+          ),
+        ),
+      ),
+    );
+    await tester.tap(find.text('menú'));
+    await tester.pump(const Duration(milliseconds: 300));
+
+    expect(find.text('Widget de Nori'), findsOneWidget);
+    expect(find.text(c.hojaWidgetTitulo), findsNothing);
+  });
+
+  test('menuWidgetNori en los tres idiomas', () async {
+    final es = await AppLocalizations.delegate.load(const Locale('es'));
+    final en = await AppLocalizations.delegate.load(const Locale('en'));
+    final pt = await AppLocalizations.delegate.load(const Locale('pt'));
+    expect(es.menuWidgetNori, 'Widget de Nori');
+    expect(en.menuWidgetNori, 'Nori widget');
+    expect(pt.menuWidgetNori, 'Widget do Nori');
   });
 
   // ── Tras el primer cierre del día ───────────────────────
