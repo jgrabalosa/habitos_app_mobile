@@ -650,11 +650,6 @@ void mostrarMenuShell(
                       () => abrir((_) => ColeccionScreen(usuarioId: usuarioId)),
                     ),
                   entrada(
-                    LucideIcons.medal,
-                    l.logrosTitulo,
-                    () => abrir((_) => LogrosScreen(usuarioId: usuarioId)),
-                  ),
-                  entrada(
                     LucideIcons.store,
                     // El título sale del paquete, que es de quien es la
                     // pantalla: aquí no se duplica la clave.
@@ -669,6 +664,11 @@ void mostrarMenuShell(
                         alIrANori: alIrANori,
                       ),
                     ),
+                  ),
+                  entrada(
+                    LucideIcons.medal,
+                    l.logrosTitulo,
+                    () => abrir((_) => LogrosScreen(usuarioId: usuarioId)),
                   ),
                   filo,
                   entrada(
