@@ -74,3 +74,8 @@ puntos:
     cierre la que salga (gorro, permiso de avisos o «Así fue tu semana»). El seam
     `HomeShell.comprobarActualizacion` (`@visibleForTesting`) lo sustituye en
     los tests (`test/home_shell_actualizacion_test.dart`).
+12. **`CelebracionService.alVerLogros`** (core, T-123d) — `HomeShell` lo pone
+    en cuanto conoce al usuario (`_abrirLogros`, que abre `LogrosScreen`
+    encima de lo que haya con `nordayNavigatorKey`) y lo quita en `dispose`
+    solo si sigue siendo el suyo. Con él puesto, la celebración de un logro
+    enseña «Ver mis logros».
