@@ -21,6 +21,11 @@ class AnclasRecorrido {
     debugLabel: 'recorrido: pestaña de Nori',
   );
 
+  /// La pestaña Hábitos: el paso 1 de la pista cuando aún no hay hábitos.
+  static final GlobalKey pestanaHabitos = GlobalKey(
+    debugLabel: 'recorrido: pestaña Hábitos',
+  );
+
   static final GlobalKey menu = GlobalKey(
     debugLabel: 'recorrido: botón del Menú',
   );

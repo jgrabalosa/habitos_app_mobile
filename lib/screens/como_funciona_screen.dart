@@ -79,9 +79,10 @@ class ComoFuncionaScreen extends StatefulWidget {
   /// El apartado que arranca desplegado, o `null` para ninguno.
   final ApartadoComoFunciona? abierto;
 
-  /// Vuelve a Hoy y lanza la pista del primer hábito. Sin él, o sin hábitos,
-  /// el botón no sale. Lo llama la pantalla después de cerrarse.
-  final VoidCallback? alVerPista;
+  /// Vuelve a Hoy y lanza la pista; el `bool` es «hay hábitos» (si no se sabe,
+  /// `true`). Sin él, el botón no sale. Lo llama la pantalla después de
+  /// cerrarse.
+  final ValueChanged<bool>? alVerPista;
 
   final CargarHayHabitos cargarHayHabitos;
 
@@ -103,7 +104,9 @@ class ComoFuncionaScreen extends StatefulWidget {
 
 class _ComoFuncionaScreenState extends State<ComoFuncionaScreen> {
   ApartadoComoFunciona? _abierto;
-  bool _hayHabitos = false;
+
+  /// `null` = no se sabe (cargando o sin red).
+  bool? _hayHabitos;
 
   @override
   void initState() {
@@ -113,14 +116,14 @@ class _ComoFuncionaScreenState extends State<ComoFuncionaScreen> {
   }
 
   Future<void> _comprobarHabitos() async {
-    var hay = false;
     try {
-      hay = await widget.cargarHayHabitos(widget.usuarioId);
+      final hay = await widget.cargarHayHabitos(widget.usuarioId);
+      if (mounted) setState(() => _hayHabitos = hay);
     } catch (e) {
-      // Sin red no se sabe: mejor sin botón que una pista sin hábito.
+      // Sin red no se sabe: se queda en null y la pista sale con el círculo
+      // (si no aparece, el recorrido saca su botón para seguir).
       debugPrint('Cómo funciona: no se pudo saber si hay hábitos: $e');
     }
-    if (mounted && hay) setState(() => _hayHabitos = true);
   }
 
   void _alternar(ApartadoComoFunciona a) {
@@ -141,10 +144,11 @@ class _ComoFuncionaScreenState extends State<ComoFuncionaScreen> {
 
   void _verPista() {
     final alVerPista = widget.alVerPista;
+    final hay = _hayHabitos ?? true;
     Navigator.pop(context);
     if (alVerPista != null) {
       // Cuando Hoy ya está a la vista.
-      WidgetsBinding.instance.addPostFrameCallback((_) => alVerPista());
+      WidgetsBinding.instance.addPostFrameCallback((_) => alVerPista(hay));
     }
   }
 
@@ -182,7 +186,7 @@ class _ComoFuncionaScreenState extends State<ComoFuncionaScreen> {
                       alPulsar: () => _alternar(a),
                     ),
                   ),
-                if (widget.alVerPista != null && _hayHabitos) ...[
+                if (widget.alVerPista != null) ...[
                   const SizedBox(height: AppSpacing.md),
                   SizedBox(
                     width: double.infinity,
