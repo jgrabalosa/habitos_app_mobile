@@ -23,7 +23,8 @@ párrafo de este fichero.
   `test/postal_exportar_test.dart`, que solo corre con
   `--dart-define=EXPORTAR_POSTAL=true` y deja los PNG en `build/postal/`). El panel del menú es la función suelta
   `mostrarMenuShell`, para poder probar sus entradas sin montar las
-  pestañas. El alta
+  pestañas. Primer grupo: Apariencia (o Colección), Tienda y Mis logros
+  (D-93: la entrada principal a Logros será la copa del cuarto). El alta
   nueva arranca en `HomeShell`: la bienvenida de una
   tarjeta (`widgets/bienvenida.dart`), el formulario real del primer hábito y,
   si se guarda, una pista sobre su círculo en Hoy. Nada de esto sale a quien
