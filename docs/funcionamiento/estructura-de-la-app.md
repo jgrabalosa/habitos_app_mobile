@@ -26,14 +26,18 @@ párrafo de este fichero.
   pestañas. El alta
   nueva arranca en `HomeShell`: la bienvenida de una
   tarjeta (`widgets/bienvenida.dart`), el formulario real del primer hábito y,
-  si se guarda, una pista sobre su círculo en Hoy. Nada de esto sale a quien
-  no es alta nueva.
+  si se guarda, la pista de tres pasos (T-125a, `services/pasos_pista.dart`,
+  `pasosPista`) sin cambiar de pestaña: el círculo del hábito, la pestaña de
+  Nori y el botón Menú (anclas `checkHabito`, `pestanaNori` y `menu`), con
+  puntitos y «Saltar» en todos y «Siguiente», «Siguiente», «Listo». Nada de esto
+  sale a quien no es alta nueva.
 - **«Cómo funciona»** (T-053, `screens/como_funciona_screen.dart`): entrada del
   Menú entre «Mi cuenta» y «Cerrar sesión» (icono `circleQuestionMark`). Nori
   pequeño arriba y seis apartados (`ApartadoComoFunciona`) que se despliegan de
   uno en uno; `abierto` arranca con uno desplegado. «Ver otra vez la pista»
   solo sale si `mostrarMenuShell` recibe `alVerPista` (`HomeShell` lo pasa: va
-  a Hoy y llama a `_iniciarPista`) y el usuario tiene hábitos
+  a Hoy y llama a `_iniciarPista`, que repite los tres pasos sin la
+  bienvenida) y el usuario tiene hábitos
   (`getResumenHabitos` no vacío; si falla, sin botón). La pantalla se cierra y
   llama al callback tras el siguiente frame. Medición:
   `AnalyticsCore.ayudaAbierta('como_funciona_<id>')`. Seams: `cargarHayHabitos`
