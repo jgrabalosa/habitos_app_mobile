@@ -216,8 +216,18 @@ class _HomeShellState extends State<HomeShell> with WidgetsBindingObserver {
     }
   }
 
+  /// «Ver mis logros» de la celebración: abre Logros encima de lo que haya.
+  void _abrirLogros() {
+    nordayNavigatorKey.currentState?.push(
+      MaterialPageRoute(builder: (_) => LogrosScreen(usuarioId: _usuarioId)),
+    );
+  }
+
   @override
   void dispose() {
+    if (CelebracionService.alVerLogros == _abrirLogros) {
+      CelebracionService.alVerLogros = null;
+    }
     WidgetsBinding.instance.removeObserver(this);
     _recorrido.removeListener(_alCambiarPaso);
     _pageController.dispose();
@@ -233,6 +243,7 @@ class _HomeShellState extends State<HomeShell> with WidgetsBindingObserver {
     });
     if (_usuarioId > 0) {
       unawaited(CrashlyticsService.identificarUsuario(_usuarioId));
+      CelebracionService.alVerLogros = _abrirLogros;
     }
 
     if (widget.mostrarOnboarding) {
