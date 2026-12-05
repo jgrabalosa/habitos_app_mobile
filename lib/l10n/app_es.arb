@@ -540,6 +540,42 @@
   "regaloGorroBoton": "¡Lo quiero ya!",
   "pistaCheckTitulo": "Aquí lo marcarás",
   "pistaCheckCuerpo": "Cada día que lo cumplas, tocarás este círculo. Con cada uno crece Nori.",
+  "pistaNoriTitulo": "Aquí vive Nori",
+  "@pistaNoriTitulo": {
+    "description": "Pista del alta, paso 2: título sobre la pestaña de Nori de la barra inferior."
+  },
+  "pistaNoriCuerpo": "Cada hábito le hace crecer y te da monedas para su cuarto.",
+  "@pistaNoriCuerpo": {
+    "description": "Pista del alta, paso 2: cuerpo sobre la pestaña de Nori."
+  },
+  "pistaMenuTitulo": "Cuando lo necesites",
+  "@pistaMenuTitulo": {
+    "description": "Pista del alta, paso 3: título sobre el botón Menú de la barra inferior."
+  },
+  "pistaMenuCuerpo": "En Cómo funciona está todo, y puedes repetir esta guía.",
+  "@pistaMenuCuerpo": {
+    "description": "Pista del alta, paso 3: cuerpo sobre el botón Menú."
+  },
+  "pistaCrearTitulo": "Aquí crearás tu primer hábito",
+  "@pistaCrearTitulo": {
+    "description": "Pista sin hábitos, paso 1: título sobre la pestaña Hábitos de la barra inferior."
+  },
+  "pistaCrearCuerpo": "En Hábitos, con el +. Cuando lo cumplas, lo marcarás en Hoy.",
+  "@pistaCrearCuerpo": {
+    "description": "Pista sin hábitos, paso 1: cuerpo sobre la pestaña Hábitos."
+  },
+  "recSiguiente": "Siguiente",
+  "@recSiguiente": {
+    "description": "Botón que pasa al siguiente paso de la pista."
+  },
+  "recListo": "Listo",
+  "@recListo": {
+    "description": "Botón del último paso de la pista."
+  },
+  "recSaltar": "Saltar",
+  "@recSaltar": {
+    "description": "Botón que abandona la pista en cualquier paso."
+  },
   "permisoTitulo": "¿Te aviso a tu hora?",
   "permisoCuerpo": "Para recordártelo a la hora que elijas, Norday necesita permiso para enviarte notificaciones.",
   "permisoPermitir": "Permitir",

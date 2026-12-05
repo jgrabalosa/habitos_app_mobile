@@ -10,6 +10,7 @@ import '../services/anclas_recorrido.dart';
 import '../services/crashlytics_service.dart';
 import '../services/medir_widget_nori.dart';
 import '../services/oferta_widget_nori.dart';
+import '../services/pasos_pista.dart';
 import '../services/postal_nori.dart';
 import '../services/recorrido_onboarding.dart';
 import '../widgets/bienvenida.dart';
@@ -155,23 +156,18 @@ class _HomeShellState extends State<HomeShell> with WidgetsBindingObserver {
     );
   }
 
-  /// La pista de Hoy tras guardar el primer hábito: una sola, sobre el círculo
-  /// del hábito. Sin «Saltar»: mientras está abierta el círculo no responde, y
-  /// se cierra solo con «Entendido».
-  void _iniciarPista() {
+  /// La pista de Hoy tras guardar el primer hábito: tres pasos sin cambiar de
+  /// pestaña (el círculo del hábito, la pestaña de Nori y el Menú), con
+  /// puntitos y «Saltar» en todos. Son de explicación: el hueco no deja pasar
+  /// los toques. Ver [pasosPista].
+  void _iniciarPista({bool hayHabitos = true}) {
     if (!mounted) return;
     final l = AppLocalizations.of(context)!;
     _recorrido.iniciar(
       context,
-      pasos: [
-        PasoRecorrido(
-          ancla: AnclasRecorrido.checkHabito,
-          titulo: l.pistaCheckTitulo,
-          cuerpo: l.pistaCheckCuerpo,
-          textoBoton: l.recFin,
-        ),
-      ],
-      textoContinuar: l.recFin,
+      pasos: pasosPista(l, hayHabitos: hayHabitos),
+      textoSaltar: l.recSaltar,
+      textoContinuar: l.recSiguiente,
     );
   }
 
@@ -350,11 +346,12 @@ class _HomeShellState extends State<HomeShell> with WidgetsBindingObserver {
     }
   }
 
-  /// «Ver otra vez la pista» de «Cómo funciona»: Hoy y la pista del alta.
-  void _verOtraVezLaPista() {
+  /// «Ver otra vez la pista» de «Cómo funciona»: Hoy y la pista. Sin hábitos,
+  /// el primer paso señala la pestaña Hábitos.
+  void _verOtraVezLaPista(bool hayHabitos) {
     if (!mounted) return;
     _irAPestana(0);
-    _iniciarPista();
+    _iniciarPista(hayHabitos: hayHabitos);
   }
 
   void _abrirMenu() => mostrarMenuShell(
@@ -528,17 +525,30 @@ class _HomeShellState extends State<HomeShell> with WidgetsBindingObserver {
                           icon: const Icon(LucideIcons.house),
                           label: etiquetas[0],
                         ),
-                        NavigationDestination(
-                          icon: const Icon(LucideIcons.pawPrint),
-                          label: etiquetas[1],
+                        KeyedSubtree(
+                          key: _recorrido.activo
+                              ? AnclasRecorrido.pestanaNori
+                              : null,
+                          child: NavigationDestination(
+                            icon: const Icon(LucideIcons.pawPrint),
+                            label: etiquetas[1],
+                          ),
                         ),
-                        NavigationDestination(
-                          icon: const Icon(LucideIcons.listChecks),
-                          label: etiquetas[2],
+                        KeyedSubtree(
+                          key: _recorrido.activo
+                              ? AnclasRecorrido.pestanaHabitos
+                              : null,
+                          child: NavigationDestination(
+                            icon: const Icon(LucideIcons.listChecks),
+                            label: etiquetas[2],
+                          ),
                         ),
-                        NavigationDestination(
-                          icon: const Icon(LucideIcons.menu),
-                          label: etiquetas[3],
+                        KeyedSubtree(
+                          key: _recorrido.activo ? AnclasRecorrido.menu : null,
+                          child: NavigationDestination(
+                            icon: const Icon(LucideIcons.menu),
+                            label: etiquetas[3],
+                          ),
                         ),
                       ],
                     );
@@ -589,7 +599,7 @@ void mostrarMenuShell(
   BuildContext context, {
   required int usuarioId,
   required VoidCallback alCerrarSesion,
-  VoidCallback? alVerPista,
+  ValueChanged<bool>? alVerPista,
 
   /// Cómo volver a la pantalla de Nori desde la tienda (T-069b). Con esto, la
   /// tienda del Menú es el escaparate; sin esto, la de hoy.
