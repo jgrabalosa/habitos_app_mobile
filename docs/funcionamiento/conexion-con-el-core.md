@@ -78,3 +78,8 @@ puntos:
     `nombreMascotaNotifier` (core, T-115b) o, si es `null` o está en blanco, con
     «Nori» (`navMascota`). Escucha el aviso con un `ValueListenableBuilder`; no
     pide la mascota a la red (`test/pestana_nori_test.dart`).
+13. **`CelebracionService.alVerLogros`** (core, T-123d) — `HomeShell` lo pone
+    en cuanto conoce al usuario (`_abrirLogros`, que abre `LogrosScreen`
+    encima de lo que haya con `nordayNavigatorKey`) y lo quita en `dispose`
+    solo si sigue siendo el suyo. Con él puesto, la celebración de un logro
+    enseña «Ver mis logros».
