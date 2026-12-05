@@ -8,6 +8,7 @@ import 'package:lucide_icons_flutter/lucide_icons.dart';
 import '../widgets/identidad_ui.dart';
 import '../services/anclas_recorrido.dart';
 import '../services/crashlytics_service.dart';
+import '../services/pasos_pista.dart';
 import '../services/postal_nori.dart';
 import '../services/recorrido_onboarding.dart';
 import '../widgets/bienvenida.dart';
@@ -140,23 +141,18 @@ class _HomeShellState extends State<HomeShell> with WidgetsBindingObserver {
     );
   }
 
-  /// La pista de Hoy tras guardar el primer hábito: una sola, sobre el círculo
-  /// del hábito. Sin «Saltar»: mientras está abierta el círculo no responde, y
-  /// se cierra solo con «Entendido».
+  /// La pista de Hoy tras guardar el primer hábito: tres pasos sin cambiar de
+  /// pestaña (el círculo del hábito, la pestaña de Nori y el Menú), con
+  /// puntitos y «Saltar» en todos. Son de explicación: el hueco no deja pasar
+  /// los toques. Ver [pasosPista].
   void _iniciarPista() {
     if (!mounted) return;
     final l = AppLocalizations.of(context)!;
     _recorrido.iniciar(
       context,
-      pasos: [
-        PasoRecorrido(
-          ancla: AnclasRecorrido.checkHabito,
-          titulo: l.pistaCheckTitulo,
-          cuerpo: l.pistaCheckCuerpo,
-          textoBoton: l.recFin,
-        ),
-      ],
-      textoContinuar: l.recFin,
+      pasos: pasosPista(l),
+      textoSaltar: l.recSaltar,
+      textoContinuar: l.recSiguiente,
     );
   }
 
@@ -484,17 +480,25 @@ class _HomeShellState extends State<HomeShell> with WidgetsBindingObserver {
                       icon: const Icon(LucideIcons.house),
                       label: etiquetas[0],
                     ),
-                    NavigationDestination(
-                      icon: const Icon(LucideIcons.pawPrint),
-                      label: etiquetas[1],
+                    KeyedSubtree(
+                      key: _recorrido.activo
+                          ? AnclasRecorrido.pestanaNori
+                          : null,
+                      child: NavigationDestination(
+                        icon: const Icon(LucideIcons.pawPrint),
+                        label: etiquetas[1],
+                      ),
                     ),
                     NavigationDestination(
                       icon: const Icon(LucideIcons.listChecks),
                       label: etiquetas[2],
                     ),
-                    NavigationDestination(
-                      icon: const Icon(LucideIcons.menu),
-                      label: etiquetas[3],
+                    KeyedSubtree(
+                      key: _recorrido.activo ? AnclasRecorrido.menu : null,
+                      child: NavigationDestination(
+                        icon: const Icon(LucideIcons.menu),
+                        label: etiquetas[3],
+                      ),
                     ),
                   ],
                 ),
