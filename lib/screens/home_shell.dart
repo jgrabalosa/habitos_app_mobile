@@ -145,12 +145,12 @@ class _HomeShellState extends State<HomeShell> with WidgetsBindingObserver {
   /// pestaña (el círculo del hábito, la pestaña de Nori y el Menú), con
   /// puntitos y «Saltar» en todos. Son de explicación: el hueco no deja pasar
   /// los toques. Ver [pasosPista].
-  void _iniciarPista() {
+  void _iniciarPista({bool hayHabitos = true}) {
     if (!mounted) return;
     final l = AppLocalizations.of(context)!;
     _recorrido.iniciar(
       context,
-      pasos: pasosPista(l),
+      pasos: pasosPista(l, hayHabitos: hayHabitos),
       textoSaltar: l.recSaltar,
       textoContinuar: l.recSiguiente,
     );
@@ -316,11 +316,12 @@ class _HomeShellState extends State<HomeShell> with WidgetsBindingObserver {
     }
   }
 
-  /// «Ver otra vez la pista» de «Cómo funciona»: Hoy y la pista del alta.
-  void _verOtraVezLaPista() {
+  /// «Ver otra vez la pista» de «Cómo funciona»: Hoy y la pista. Sin hábitos,
+  /// el primer paso señala la pestaña Hábitos.
+  void _verOtraVezLaPista(bool hayHabitos) {
     if (!mounted) return;
     _irAPestana(0);
-    _iniciarPista();
+    _iniciarPista(hayHabitos: hayHabitos);
   }
 
   void _abrirMenu() => mostrarMenuShell(
@@ -489,9 +490,14 @@ class _HomeShellState extends State<HomeShell> with WidgetsBindingObserver {
                         label: etiquetas[1],
                       ),
                     ),
-                    NavigationDestination(
-                      icon: const Icon(LucideIcons.listChecks),
-                      label: etiquetas[2],
+                    KeyedSubtree(
+                      key: _recorrido.activo
+                          ? AnclasRecorrido.pestanaHabitos
+                          : null,
+                      child: NavigationDestination(
+                        icon: const Icon(LucideIcons.listChecks),
+                        label: etiquetas[2],
+                      ),
                     ),
                     KeyedSubtree(
                       key: _recorrido.activo ? AnclasRecorrido.menu : null,
@@ -547,7 +553,7 @@ void mostrarMenuShell(
   BuildContext context, {
   required int usuarioId,
   required VoidCallback alCerrarSesion,
-  VoidCallback? alVerPista,
+  ValueChanged<bool>? alVerPista,
 
   /// Cómo volver a la pantalla de Nori desde la tienda (T-069b). Con esto, la
   /// tienda del Menú es el escaparate; sin esto, la de hoy.

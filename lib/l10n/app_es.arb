@@ -548,6 +548,14 @@
   "@pistaMenuCuerpo": {
     "description": "Pista del alta, paso 3: cuerpo sobre el botón Menú."
   },
+  "pistaCrearTitulo": "Aquí crearás tu primer hábito",
+  "@pistaCrearTitulo": {
+    "description": "Pista sin hábitos, paso 1: título sobre la pestaña Hábitos de la barra inferior."
+  },
+  "pistaCrearCuerpo": "En Hábitos, con el +. Cuando lo cumplas, lo marcarás en Hoy.",
+  "@pistaCrearCuerpo": {
+    "description": "Pista sin hábitos, paso 1: cuerpo sobre la pestaña Hábitos."
+  },
   "recSiguiente": "Siguiente",
   "@recSiguiente": {
     "description": "Botón que pasa al siguiente paso de la pista."

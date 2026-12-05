@@ -42,6 +42,25 @@ void main() {
     expect(pasos[2].titulo, l.pistaMenuTitulo);
   });
 
+  test('con hayHabitos en false, el paso 1 señala la pestaña Hábitos', () {
+    final pasos = pasosPista(l, hayHabitos: false);
+    expect(pasos, hasLength(3));
+    expect(pasos[0].ancla, same(AnclasRecorrido.pestanaHabitos));
+    expect(pasos[0].titulo, l.pistaCrearTitulo);
+    expect(pasos[0].cuerpo, l.pistaCrearCuerpo);
+    expect(pasos[0].textoBoton, l.recSiguiente);
+    expect(pasos[1].ancla, same(AnclasRecorrido.pestanaNori));
+    expect(pasos[2].ancla, same(AnclasRecorrido.menu));
+  });
+
+  test('con hayHabitos en true, o sin decirlo, el paso 1 es el círculo', () {
+    expect(
+      pasosPista(l, hayHabitos: true)[0].ancla,
+      same(AnclasRecorrido.checkHabito),
+    );
+    expect(pasosPista(l)[0].ancla, same(AnclasRecorrido.checkHabito));
+  });
+
   Future<void> abrir(WidgetTester tester) async {
     late BuildContext contexto;
     await tester.pumpWidget(

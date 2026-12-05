@@ -35,11 +35,13 @@ párrafo de este fichero.
   Menú entre «Mi cuenta» y «Cerrar sesión» (icono `circleQuestionMark`). Nori
   pequeño arriba y seis apartados (`ApartadoComoFunciona`) que se despliegan de
   uno en uno; `abierto` arranca con uno desplegado. «Ver otra vez la pista»
-  solo sale si `mostrarMenuShell` recibe `alVerPista` (`HomeShell` lo pasa: va
-  a Hoy y llama a `_iniciarPista`, que repite los tres pasos sin la
-  bienvenida) y el usuario tiene hábitos
-  (`getResumenHabitos` no vacío; si falla, sin botón). La pantalla se cierra y
-  llama al callback tras el siguiente frame. Medición:
+  sale siempre que `mostrarMenuShell` reciba `alVerPista` (`HomeShell` lo
+  pasa: va a Hoy y llama a `_iniciarPista`, que repite los tres pasos sin la
+  bienvenida). El callback es `ValueChanged<bool>`: «hay hábitos»
+  (`getResumenHabitos` no vacío; si aún no se sabe o falla, `true`). Sin
+  hábitos, el paso 1 señala la pestaña Hábitos (`pasosPista(hayHabitos:
+  false)`) en vez del círculo. La pantalla se cierra y llama al callback tras
+  el siguiente frame. Medición:
   `AnalyticsCore.ayudaAbierta('como_funciona_<id>')`. Seams: `cargarHayHabitos`
   y `medir`.
 - **El regalo del gorro de Papá Noel** (T-057, `widgets/regalo_gorro.dart`) es

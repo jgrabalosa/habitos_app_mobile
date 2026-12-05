@@ -34,7 +34,7 @@ void main() {
     WidgetTester tester, {
     Locale locale = const Locale('es'),
     ApartadoComoFunciona? abierto,
-    VoidCallback? alVerPista,
+    ValueChanged<bool>? alVerPista,
     Future<bool> Function(int)? hayHabitos,
     List<String>? medidos,
   }) async {
@@ -176,31 +176,17 @@ void main() {
   });
 
   group('«Ver otra vez la pista»', () {
-    testWidgets('sin hábitos no sale', (tester) async {
-      await pantalla(tester, alVerPista: () {}, hayHabitos: (_) async => false);
-      expect(find.text('Ver otra vez la pista'), findsNothing);
-    });
-
-    testWidgets('si no se falla al saber si hay hábitos, tampoco sale', (
-      tester,
-    ) async {
-      await pantalla(
-        tester,
-        alVerPista: () {},
-        hayHabitos: (_) async => throw Exception('sin red'),
-      );
-      expect(find.text('Ver otra vez la pista'), findsNothing);
-    });
-
     testWidgets('sin quien la lance no sale', (tester) async {
       await pantalla(tester);
       expect(find.text('Ver otra vez la pista'), findsNothing);
     });
 
-    testWidgets('con hábitos sale, cierra la pantalla y lanza la pista', (
-      tester,
+    /// Abre la pantalla, toca el botón y devuelve lo que recibió `alVerPista`.
+    Future<List<bool>> tocarBoton(
+      WidgetTester tester,
+      Future<bool> Function(int) hayHabitos,
     ) async {
-      var lanzada = 0;
+      final recibidos = <bool>[];
       await tester.pumpWidget(
         app(
           Builder(
@@ -211,8 +197,8 @@ void main() {
                   MaterialPageRoute(
                     builder: (_) => ComoFuncionaScreen(
                       usuarioId: 1,
-                      alVerPista: () => lanzada++,
-                      cargarHayHabitos: (_) async => true,
+                      alVerPista: recibidos.add,
+                      cargarHayHabitos: hayHabitos,
                       medir: (_) async {},
                     ),
                   ),
@@ -230,7 +216,26 @@ void main() {
       await tester.tap(find.text('Ver otra vez la pista'));
       await tester.pumpAndSettle();
       expect(find.byType(ComoFuncionaScreen), findsNothing);
-      expect(lanzada, 1);
+      return recibidos;
+    }
+
+    testWidgets('con hábitos sale, cierra y lanza la pista con true', (
+      tester,
+    ) async {
+      expect(await tocarBoton(tester, (_) async => true), [true]);
+    });
+
+    testWidgets('sin hábitos sale y la pista recibe false', (tester) async {
+      expect(await tocarBoton(tester, (_) async => false), [false]);
+    });
+
+    testWidgets('si falla saber si hay hábitos, sale y recibe true', (
+      tester,
+    ) async {
+      expect(
+        await tocarBoton(tester, (_) async => throw Exception('sin red')),
+        [true],
+      );
     });
   });
 
