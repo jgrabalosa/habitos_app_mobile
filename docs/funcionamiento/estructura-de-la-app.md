@@ -160,9 +160,9 @@ párrafo de este fichero.
   transparente; antes era la brújula. Está declarado en el
   `AndroidManifest.xml` como `default_notification_icon` de FCM, con
   `notificacion_acento` (Verde Esmeralda) de color. Android lo pinta solo con
-  su transparencia: sin él salía un cuadrado. Se regenera con
-  `python3 tool/icono_notificacion.py` (Pillow); lo vigila
-  `test/android_manifest_test.dart`.
+  su transparencia: sin él salía un cuadrado. **No se genera:** se cambia
+  pidiéndole a marketing los cinco PNG (el original de 1024 está en su zip). Lo
+  vigila `test/android_manifest_test.dart`.
 - **Categorías propias** (T-031b): se crean, renombran (nombre y emoji) y
   borran desde la app. La hoja de crear y cambiar es una sola
   (`widgets/hoja_categoria.dart`, `mostrarHojaCategoria`): nombre de 2 a 30
