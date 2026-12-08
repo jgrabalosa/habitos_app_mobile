@@ -51,7 +51,7 @@
         <!-- El icono pequeño de las notificaciones (FCM: recordatorios, avisos
              de la app y campañas): blanco sobre transparente, porque Android
              lo pinta solo con su transparencia; con el de la app salía un
-             cuadrado. Lo genera tool/icono_notificacion.py. -->
+             cuadrado. Es Nori, el PNG de marketing tal cual (D-175); no se genera. -->
         <meta-data
             android:name="com.google.firebase.messaging.default_notification_icon"
             android:resource="@drawable/ic_stat_norday" />
