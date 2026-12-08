@@ -154,8 +154,10 @@ párrafo de este fichero.
   el `CLAUDE.md`. Evento `pista_vista` (parámetro `pista`) con
   `AnalyticsCore.pistaVista`, del core. Seams de test:
   `PistasNori.preferencias`, `ahora` y `registrarVista`.
-- **El icono pequeño de las notificaciones** es `ic_stat_norday` (la brújula sin
-  las marcas del aro, blanca sobre transparente), declarado en el
+- **El icono pequeño de las notificaciones** es `ic_stat_norday`: desde el
+  8-dic-2026, **Nori** (la cabeza con el brote y la pantalla hueca, sin cara;
+  PNG de marketing, D-175, tal cual, con el nombre de siempre), blanco sobre
+  transparente; antes era la brújula. Está declarado en el
   `AndroidManifest.xml` como `default_notification_icon` de FCM, con
   `notificacion_acento` (Verde Esmeralda) de color. Android lo pinta solo con
   su transparencia: sin él salía un cuadrado. Se regenera con
