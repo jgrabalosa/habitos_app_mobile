@@ -242,6 +242,14 @@ párrafo de este fichero.
   a mano: `flutter_launcher_icons` no los genera). Para pasar a la versión
   B: sustituir los tres PNG, rehacer el cuadrado y el redondo y
   `dart run flutter_launcher_icons`. El splash sigue con la brújula.
+  **Hasta el 7-ene-2027, con el gorro de Papá Noel** (marketing, D-180):
+  `icono_noel_frente.png` e `icono_noel_legado_512.png` en el `pubspec.yaml`;
+  el fondo y el monocromo (sin gorro, a propósito) son los de la A. El
+  redondo se saca del legado de 512 reducido con Lanczos y una máscara
+  circular dibujada a 4× y reducida igual (así salió el de la A). **Para
+  volver a la A:** las dos líneas del `pubspec.yaml` a `icono_nori_*`,
+  `dart run flutter_launcher_icons` y rehacer el redondo desde
+  `icono_nori_legado_512.png`.
 
 También `lib/widgets/identidad_ui.dart` (tarjeta de hábito, chip de frecuencia,
 celda del heatmap y tema de la barra inferior) y `lib/widgets/estados_hoy.dart`

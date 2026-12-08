@@ -186,6 +186,8 @@ Para anunciar: nada.
 ### Novedades
 
 - El icono de la app es ahora Nori, también con los iconos con tema de Android.
+- Hasta el 7 de enero, Nori lleva en el icono el gorro de Papá Noel (con los
+  iconos con tema, la silueta de siempre).
 - Desde la pantalla de Nori se puede compartir una postal de Nori vestido en su terrario, con un texto y el enlace de invitación.
 
 ### Mejoras
