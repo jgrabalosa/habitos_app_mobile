@@ -59,8 +59,13 @@ flutter_launcher_icons:
   # 1024 = 108 dp, tal cual: el lanzador enseña los 72 dp centrales y los
   # recorta con su forma (círculo, squircle o lo que use el fabricante). Para
   # pasar a la versión B basta con sustituir los tres PNG y regenerar.
+  # **Hasta el 7-ene-2027, con el gorro de Papá Noel** (marketing, D-180;
+  # encargos/PEDIDO_APP_2026-12-08_icono-noel.md): solo cambian el frente y el
+  # legado. Para volver a la A, `icono_nori_frente.png` e
+  # `icono_nori_legado_512.png` en las dos líneas, rehacer el redondo y
+  # regenerar.
   adaptive_icon_background: store/icono_nori_fondo.png
-  adaptive_icon_foreground: store/icono_nori_frente.png
+  adaptive_icon_foreground: store/icono_noel_frente.png
   # La silueta para los iconos con tema (Android 13 o posterior). Sin ella,
   # desde Android 16 QPR2 el móvil se inventa una.
   adaptive_icon_monochrome: store/icono_nori_monocromo.png
@@ -70,7 +75,7 @@ flutter_launcher_icons:
   # Respaldo para Android 7, que no entiende iconos adaptativos: fondo y
   # figura juntos, los 72 dp centrales, en cuadrado. El redondo
   # (mipmap-*/ic_launcher_round.png) sale de lo mismo, recortado en círculo.
-  image_path: store/icono_nori_legado_512.png
+  image_path: store/icono_noel_legado_512.png
   min_sdk_android: 24
 
 flutter_native_splash:
