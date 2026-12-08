@@ -26,7 +26,7 @@ void main() {
   group('icono de las notificaciones', () {
     // Android pinta el icono pequeño de una notificación solo con su
     // transparencia: sin uno propio usa el de la app, que es opaco, y sale un
-    // cuadrado. Lo genera `tool/icono_notificacion.py`.
+    // cuadrado. Es Nori, el PNG de marketing tal cual (D-175); no se genera.
     test('el manifiesto lo declara, con su color, dentro de <application>', () {
       final aplicacion = manifiesto.substring(
         manifiesto.indexOf('<application'),
