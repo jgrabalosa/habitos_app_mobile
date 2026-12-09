@@ -292,7 +292,14 @@ párrafo de este fichero.
   (`mipmap-*/ic_launcher_round.png` y `mipmap-anydpi-v26/ic_launcher_round.xml`,
   a mano: `flutter_launcher_icons` no los genera). Para pasar a la versión
   B: sustituir los tres PNG, rehacer el cuadrado y el redondo y
-  `dart run flutter_launcher_icons`. El splash sigue con la brújula.
+  `dart run flutter_launcher_icons`. **El arranque (T-145, marketing
+  8-dic-2026)**: Nori en el centro y la brújula con «Norday» abajo, sobre
+  `#0A1628`, igual en claro y oscuro: `store/arranque_android12.png` (Android
+  12+, 1152 px), `assets/branding/arranque_centro.png` (Android 7-11 y
+  `SplashGenerico`, a 288 dp) y `assets/branding/arranque_marca.png` (200 × 80
+  dp, a 60 dp del borde: `branding_bottom_padding` y `margenInferiorMarca`).
+  Si se toca uno, el otro: la del sistema y la de carga deben verse igual.
+  Se regenera con `dart run flutter_native_splash:create`.
   **Hasta el 7-ene-2027, con el gorro de Papá Noel** (marketing, D-180):
   `icono_noel_frente.png` e `icono_noel_legado_512.png` en el `pubspec.yaml`;
   el fondo y el monocromo (sin gorro, a propósito) son los de la A. El

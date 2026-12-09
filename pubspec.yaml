@@ -17,8 +17,8 @@ dependencies:
   norday_flutter_core:
     git:
       url: https://github.com/jgrabalosa/norday_flutter_core.git
-      # PROVISIONAL (prueba 4-dic): rama wip-prueba-4dic del core (la prueba del 3-dic, los 7 PR del core del 4-dic, Logros, T-123a a T-123d, la tienda, T-126 a T-130, T-131, el paso 6 de la tienda, T-132a a T-132c, y T-142). No mergear a main con esto.
-      ref: a315cfb19e4d1c9436f3a8e12d6d47a523e7e519
+      # PROVISIONAL (prueba 4-dic): rama wip-t145-splash-marca del core, que es wip-prueba-4dic (la prueba del 3-dic, los 7 PR del core del 4-dic, Logros, T-123a a T-123d, la tienda, T-126 a T-130, T-131, el paso 6 de la tienda, T-132a a T-132c, y T-142) más T-145 (la marca abajo en SplashGenerico). No mergear a main con esto.
+      ref: 31ec6a4ececffe4693e7e91d0fd6100e4fc8b317
   intl: any
   cupertino_icons: ^1.0.8
   shared_preferences: ^2.5.5
@@ -78,12 +78,28 @@ flutter_launcher_icons:
   image_path: store/icono_noel_legado_512.png
   min_sdk_android: 24
 
+# La pantalla de arranque: Nori en el centro y la brújula con «Norday» abajo
+# (marketing, 8-dic-2026; encargos/PEDIDO_APP_2026-12-08_arranque.md, T-145).
+# Los PNG van tal cual. `SplashGenerico` (lib/main.dart) pinta lo mismo para
+# que al pasar a la pantalla de carga no salte nada: si se cambia algo aquí,
+# se cambia allí.
 flutter_native_splash:
   color: "0A1628"
-  image: assets/branding/simbolo_negativo.png
+  # El oscuro, igual que el claro. Las imágenes no llevan `_dark`: Android
+  # toma las de siempre cuando no hay versión de noche.
+  color_dark: "0A1628"
+  # Android 7-11: Nori ya recortado en el círculo central (683 px de 1024).
+  image: assets/branding/arranque_centro.png
+  # La marca abajo, 800x320 = 200x80 dp. A 60 dp del borde, como la pone el
+  # sistema en Android 12+ (que no lee este margen), para que se vea igual en
+  # todos.
+  branding: assets/branding/arranque_marca.png
+  branding_bottom_padding: 60
   android_12:
     color: "0A1628"
+    color_dark: "0A1628"
     # Android 12+ ignora `image` y dibuja el icono del launcher salvo que se
-    # le dé uno propio. Este va a 1152x1152 con el símbolo en los 768 px
+    # le dé uno propio. Este va a 1152x1152 con Nori en los 768 px
     # centrales: el sistema recorta el tercio exterior del lienzo.
-    image: store/simbolo_android12.png
+    image: store/arranque_android12.png
+    branding: assets/branding/arranque_marca.png
