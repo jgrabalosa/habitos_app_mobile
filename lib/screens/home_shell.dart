@@ -400,7 +400,6 @@ class _HomeShellState extends State<HomeShell> with WidgetsBindingObserver {
         embebida: true,
         activa: _tabIndex == 1,
         disenoZona: HomeShell.pantallaNoriZona,
-        alVerHabitos: HomeShell.pantallaNoriZona ? () => _irAPestana(0) : null,
         alCompartir: (datos) => PostalNori.compartir(context, datos),
         // Los textos los pone la app: el core no puede nombrar hábitos.
         ayudaAnimo: AyudaCampo(

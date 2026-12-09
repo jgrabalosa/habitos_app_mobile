@@ -665,8 +665,8 @@ packages:
     dependency: "direct main"
     description:
       path: "."
-      ref: "7e79d7289d8eecb7212c5ecb38c857ca0886f578"
-      resolved-ref: "7e79d7289d8eecb7212c5ecb38c857ca0886f578"
+      ref: "a315cfb19e4d1c9436f3a8e12d6d47a523e7e519"
+      resolved-ref: "a315cfb19e4d1c9436f3a8e12d6d47a523e7e519"
       url: "https://github.com/jgrabalosa/norday_flutter_core.git"
     source: git
     version: "0.65.0"

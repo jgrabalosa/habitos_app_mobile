@@ -104,7 +104,6 @@ void main() {
 
       final mascota = tester.widget<MascotaScreen>(find.byType(MascotaScreen));
       expect(mascota.disenoZona, isTrue);
-      expect(mascota.alVerHabitos, isNotNull);
       expect(find.byType(CapaProgresoIdentidad), findsNothing);
       await desmontar(tester);
     });
@@ -112,20 +111,6 @@ void main() {
     testWidgets('en Hoy, la constelación sigue', (tester) async {
       await montar(tester);
       expect(find.byType(CapaProgresoIdentidad), findsOneWidget);
-      await desmontar(tester);
-    });
-
-    testWidgets('alVerHabitos lleva a la pestaña Hoy', (tester) async {
-      final l = await textos();
-      await montar(tester);
-      await irANori(tester, l);
-
-      final mascota = tester.widget<MascotaScreen>(find.byType(MascotaScreen));
-      mascota.alVerHabitos!();
-      await asentar(tester);
-
-      final paginas = tester.widget<PageView>(find.byType(PageView));
-      expect(paginas.controller!.page, 0);
       await desmontar(tester);
     });
   });
