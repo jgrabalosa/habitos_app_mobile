@@ -21,13 +21,13 @@ Many habit apps count streaks: miss a day and you're back to zero. Norday doesn'
 Create as many habits as you want and organize them by category. Choose how they fit into your daily routine: every day, a few times a week, or on the specific days you decide. Not sure where to start? We suggest seven ideas. Check them off with a tap and watch your day and your week take shape.
 
 🐣 Nori, your habit buddy
-Every habit you complete helps Nori grow, from egg to hatchling to adult. Feed him with your points so he gains experience.
+Every habit you complete helps Nori grow, from egg to hatchling to adult. Feed him with your coins so he gains experience.
 
 ✨ An app your way
-Three visual identities change the colors, typography, shapes and background of the whole app: Profundidad, a journey among constellations; Neotokyo+, neon on black; and Dulce, drawn in pencil. You pick one when you start; the others are yours to get with points in the shop. When you complete your day, a constellation lights up in Profundidad and a bouquet of flowers is completed in Dulce.
+Three visual identities change the colors, typography, shapes and background of the whole app: Profundidad, a journey among constellations; Neotokyo+, neon on black; and Dulce, drawn in pencil. You pick one when you start; the others are yours to get with coins in the shop. When you complete your day, a constellation lights up in Profundidad and a bouquet of flowers is completed in Dulce.
 
-🏆 Points, achievements and rewards
-Every habit you complete earns points that you can trade in the shop for identities, food for Nori and pauses. Unlock achievements for your days done and for your rhythm.
+🏆 Coins, achievements and rewards
+Every habit you complete earns coins that you can trade in the shop for identities, food for Nori and pauses. Unlock achievements for your days done and for your rhythm.
 
 🔔 Reminders at your time
 Choose when you want to be reminded of each habit and organize your day without relying on memory.
