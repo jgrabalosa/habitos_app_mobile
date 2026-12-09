@@ -21,13 +21,13 @@ Muchas apps de hábitos cuentan rachas: fallas un día y vuelves a cero. Norday 
 Crea todos los hábitos que quieras y organízalos por categorías. Elige cómo encajan en tu rutina diaria: cada día, unas veces por semana o los días concretos que tú decidas. ¿No sabes por dónde empezar? Te proponemos siete ideas. Márcalos con un toque y mira cómo avanzan tu día y tu semana.
 
 🐣 Nori, tu compañero de hábitos
-Cada hábito que cumples hace crecer a Nori, que evoluciona de huevo a cría y a adulto. Aliméntalo con tus puntos para que gane experiencia.
+Cada hábito que cumples hace crecer a Nori, que evoluciona de huevo a cría y a adulto. Aliméntalo con tus monedas para que gane experiencia.
 
 ✨ Una app a tu manera
-Tres identidades visuales cambian los colores, la letra, las formas y el fondo de toda la app: Profundidad, un viaje entre constelaciones; Neotokyo+, neón sobre negro; y Dulce, dibujada a lápiz. Al empezar eliges una; las demás se consiguen con puntos en la tienda. Cuando completas el día, en Profundidad se ilumina una constelación y en Dulce se completa un ramo de flores.
+Tres identidades visuales cambian los colores, la letra, las formas y el fondo de toda la app: Profundidad, un viaje entre constelaciones; Neotokyo+, neón sobre negro; y Dulce, dibujada a lápiz. Al empezar eliges una; las demás se consiguen con monedas en la tienda. Cuando completas el día, en Profundidad se ilumina una constelación y en Dulce se completa un ramo de flores.
 
-🏆 Puntos, logros y recompensas
-Cada hábito cumplido suma puntos que canjeas en la tienda por identidades, comida para Nori y pausas. Desbloquea logros por tus días hechos y por tu ritmo.
+🏆 Monedas, logros y recompensas
+Cada hábito cumplido suma monedas que canjeas en la tienda por identidades, comida para Nori y pausas. Desbloquea logros por tus días hechos y por tu ritmo.
 
 🔔 Recordatorios a tu hora
 Elige a qué hora quieres que te recuerde cada hábito y organiza tu día sin depender de la memoria.
