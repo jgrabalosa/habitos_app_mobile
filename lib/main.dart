@@ -288,12 +288,19 @@ class SplashScreen extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return SplashGenerico<_Sesion>(
-      // Asset de esta app, no del paquete: el branding no se comparte.
-      rutaImagen: 'assets/branding/simbolo_negativo.png',
+      // Assets de esta app, no del paquete: el branding no se comparte.
+      // Igual que la pantalla del sistema (`flutter_native_splash` en el
+      // pubspec, T-145): Nori a 288 dp, como el de Android 12+ (que se ve en
+      // un círculo de 192 dp), y la marca abajo a 200 x 80 dp y a 60 dp del
+      // borde, como la pone Android 12+ (y `branding_bottom_padding` en 7-11).
+      // Sin wordmark: el «Norday» ya va en la marca.
+      rutaImagen: 'assets/branding/arranque_centro.png',
       colorFondo: const Color(0xFF0A1628),
-      wordmark: 'Norday',
-      anchoImagen: 220,
-      tamanoWordmark: 32,
+      anchoImagen: 288,
+      rutaMarca: 'assets/branding/arranque_marca.png',
+      anchoMarca: 200,
+      altoMarca: 80,
+      margenInferiorMarca: 60,
       tarea: _checkSession,
       onListo: (context, sesion) {
         if (sesion.actualizar) {
