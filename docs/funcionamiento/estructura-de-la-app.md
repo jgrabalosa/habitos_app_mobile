@@ -260,7 +260,11 @@ párrafo de este fichero.
   El mismo interruptor decide la tienda del Menú de la barra: encendido, abre
   el escaparate (`TiendaScreen` con `escaparate: true`) y «Probar» vuelve a la
   pestaña de Nori (`alIrANori`: vuelve a la raíz y cambia a esa pestaña);
-  apagado, la tienda de hoy, sin cambios (T-069b).
+  apagado, la tienda de hoy, sin cambios (T-069b). La misma vuelta llega,
+  por parámetro, a Hoy, al detalle del hábito y a Hábitos, y de ahí a
+  `pausarHabito`: con ella, «Ir a la tienda» sin pausas abre el escaparate en
+  «Comida y pausas» (`pestanaInicial: PestanaTienda.comida`); sin ella, la
+  tienda de hoy (T-147).
   Con el mismo interruptor, el Menú cambia «Colección» por «Apariencia» (la
   pantalla del core para cambiar de identidad; T-070b): encendido, «Apariencia»
   ocupa el sitio de «Colección» y abre `AparienciaScreen`; apagado, Colección,

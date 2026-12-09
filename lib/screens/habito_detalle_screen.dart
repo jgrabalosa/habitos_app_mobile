@@ -36,6 +36,11 @@ class HabitoDetalleScreen extends StatefulWidget {
   /// Código del icono, para pintarlo desde el primer frame. Si el detalle
   /// manda el suyo, manda el del detalle.
   final String? codigoIcono;
+
+  /// Cómo volver a la pantalla de Nori; solo con la pantalla de Nori nueva
+  /// encendida. Lo usa la tienda de la pausa (T-147), como la del Menú.
+  final VoidCallback? alIrANori;
+
   const HabitoDetalleScreen({
     super.key,
     required this.habitoId,
@@ -44,6 +49,7 @@ class HabitoDetalleScreen extends StatefulWidget {
     this.descripcion,
     this.fechaInicio,
     this.codigoIcono,
+    this.alIrANori,
   });
 
   @override
@@ -170,6 +176,7 @@ class _HabitoDetalleScreenState extends State<HabitoDetalleScreen> {
       usuarioId: widget.usuarioId,
       habitoId: widget.habitoId,
       nombre: nombre,
+      alIrANori: widget.alIrANori,
     );
     if (!mounted) return;
     if (pausado) {

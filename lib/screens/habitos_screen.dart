@@ -61,7 +61,12 @@ List<({Map c, int n})> ordenarCategorias(
 
 class HabitosScreen extends StatefulWidget {
   final int usuarioId;
-  const HabitosScreen({super.key, required this.usuarioId});
+
+  /// Cómo volver a la pantalla de Nori; solo con la pantalla de Nori nueva
+  /// encendida. Lo usa la tienda de la pausa (T-147), como la del Menú.
+  final VoidCallback? alIrANori;
+
+  const HabitosScreen({super.key, required this.usuarioId, this.alIrANori});
 
   /// Seams de test: de dónde sale lo que se enseña y qué llamadas gestionan
   /// las categorías propias. En producción, la red.
@@ -154,6 +159,7 @@ class _HabitosScreenState extends State<HabitosScreen> {
         usuarioId: widget.usuarioId,
         habitoId: habito.habitoId,
         nombre: habito.nombre,
+        alIrANori: widget.alIrANori,
       );
     } finally {
       if (mounted) setState(() => _pausando = null);
