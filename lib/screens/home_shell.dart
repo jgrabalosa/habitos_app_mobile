@@ -354,6 +354,16 @@ class _HomeShellState extends State<HomeShell> with WidgetsBindingObserver {
     _iniciarPista(hayHabitos: hayHabitos);
   }
 
+  /// Con la pantalla de Nori nueva, cómo volver a su pestaña desde una tienda:
+  /// a la raíz y a la pestaña de Nori. Apagado, `null`. Con él, la tienda del
+  /// Menú (T-069b) y la de la pausa (T-147) son el escaparate.
+  VoidCallback? get _alIrANori => HomeShell.pantallaNoriZona
+      ? () {
+          Navigator.of(context).popUntil((ruta) => ruta.isFirst);
+          _irAPestana(1);
+        }
+      : null;
+
   void _abrirMenu() => mostrarMenuShell(
     context,
     usuarioId: _usuarioId,
@@ -361,12 +371,7 @@ class _HomeShellState extends State<HomeShell> with WidgetsBindingObserver {
     alVerPista: _verOtraVezLaPista,
     // Con la pantalla de Nori nueva, la tienda del Menú es el escaparate, y
     // «Probar» vuelve a la pestaña de Nori (T-069b). Apagado, la de hoy.
-    alIrANori: HomeShell.pantallaNoriZona
-        ? () {
-            Navigator.of(context).popUntil((ruta) => ruta.isFirst);
-            _irAPestana(1);
-          }
-        : null,
+    alIrANori: _alIrANori,
     esInvitado: _esInvitado,
     alGuardarCuenta: _alGuardarCuenta,
   );
@@ -392,7 +397,7 @@ class _HomeShellState extends State<HomeShell> with WidgetsBindingObserver {
     // Colección ya no es pestaña: se abre desde el icono del AppBar, con su
     // propia cabecera. Aquí solo viven las tres que se deslizan.
     final tabs = [
-      DashboardScreen(activa: _tabIndex == 0),
+      DashboardScreen(activa: _tabIndex == 0, alIrANori: _alIrANori),
       // `activa` es lo que hace que la mascota se recargue al volver a su
       // pestaña: el PageView la mantiene viva y su initState no se repite.
       MascotaScreen(
@@ -419,7 +424,7 @@ class _HomeShellState extends State<HomeShell> with WidgetsBindingObserver {
               abrirComoFunciona(context, ApartadoComoFunciona.nori),
         ),
       ),
-      HabitosScreen(usuarioId: _usuarioId),
+      HabitosScreen(usuarioId: _usuarioId, alIrANori: _alIrANori),
     ];
 
     return PopScope(

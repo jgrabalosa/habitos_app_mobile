@@ -76,7 +76,11 @@ class DashboardScreen extends StatefulWidget {
   /// Mismo mecanismo que `activa` en `MascotaScreen`.
   final bool activa;
 
-  const DashboardScreen({super.key, this.activa = true});
+  /// Cómo volver a la pantalla de Nori; solo con la pantalla de Nori nueva
+  /// encendida. Pasa al detalle del hábito, para la tienda de la pausa (T-147).
+  final VoidCallback? alIrANori;
+
+  const DashboardScreen({super.key, this.activa = true, this.alIrANori});
 
   /// Seam de test: el usuario de la sesión. En producción, el guardado.
   @visibleForTesting
@@ -1322,6 +1326,7 @@ class _DashboardScreenState extends State<DashboardScreen>
           descripcion: habito.descripcion,
           fechaInicio: habito.fechaInicio,
           codigoIcono: habito.codigoIcono,
+          alIrANori: widget.alIrANori,
         ),
       ),
     );
@@ -1478,6 +1483,7 @@ class _DashboardScreenState extends State<DashboardScreen>
                 descripcion: h.descripcion,
                 fechaInicio: h.fechaInicio,
                 codigoIcono: h.codigoIcono,
+                alIrANori: widget.alIrANori,
               ),
             ),
           );

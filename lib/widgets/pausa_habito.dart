@@ -1,4 +1,6 @@
 import 'package:flutter/material.dart';
+// El barrel del core no exporta `PestanaTienda`.
+import 'package:norday_flutter_core/models/escaparate_tienda.dart';
 import 'package:norday_flutter_core/norday_flutter_core.dart';
 
 import '../l10n/app_localizations.dart';
@@ -25,6 +27,10 @@ enum _AccionPausa { pausar, tienda }
 /// Pausa un hábito desde cualquier pantalla que lo muestre. Pausar gasta una
 /// «Pausa»: la ventana enseña cuántas quedan y, sin ninguna, lleva a la tienda.
 ///
+/// Con [alIrANori] (la pantalla de Nori nueva encendida), esa tienda es el
+/// escaparate abierto en «Comida y pausas», y su «Probar» vuelve a Nori, igual
+/// que la tienda del Menú (T-147). Sin él, la tienda de siempre.
+///
 /// Devuelve true si el hábito quedó pausado. Quien lo llama no tiene que
 /// recargar nada: la lista y Hoy se recargan por el aviso de hábitos cambiados.
 Future<bool> pausarHabito(
@@ -32,6 +38,7 @@ Future<bool> pausarHabito(
   required int usuarioId,
   required int habitoId,
   required String nombre,
+  VoidCallback? alIrANori,
 }) async {
   final l = AppLocalizations.of(context)!;
 
@@ -90,7 +97,14 @@ Future<bool> pausarHabito(
   if (accion == _AccionPausa.tienda) {
     await Navigator.push(
       context,
-      MaterialPageRoute(builder: (_) => TiendaScreen(usuarioId: usuarioId)),
+      MaterialPageRoute(
+        builder: (_) => TiendaScreen(
+          usuarioId: usuarioId,
+          escaparate: alIrANori != null,
+          alIrANori: alIrANori,
+          pestanaInicial: PestanaTienda.comida,
+        ),
+      ),
     );
     return false;
   }

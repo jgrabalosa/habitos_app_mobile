@@ -5,6 +5,8 @@ import 'package:flutter_secure_storage/flutter_secure_storage.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:google_fonts/google_fonts.dart';
 import 'package:habitos_app_mobile/l10n/app_localizations.dart';
+import 'package:habitos_app_mobile/screens/dashboard_screen.dart';
+import 'package:habitos_app_mobile/screens/habitos_screen.dart';
 import 'package:habitos_app_mobile/screens/home_shell.dart';
 import 'package:habitos_app_mobile/widgets/permiso_avisos.dart';
 import 'package:habitos_app_mobile/widgets/regalo_gorro.dart';
@@ -90,6 +92,24 @@ void main() {
       expect(find.byType(CapaProgresoIdentidad), findsOneWidget);
       await desmontar(tester);
     });
+
+    testWidgets('Hoy y Hábitos no reciben la vuelta a Nori', (tester) async {
+      final l = await textos();
+      await montar(tester);
+      // El PageView solo monta Hábitos al llegar a ella.
+      await tester.tap(find.text(l.navHabitos));
+      await asentar(tester);
+
+      final hoy = tester.widget<DashboardScreen>(
+        find.byType(DashboardScreen, skipOffstage: false),
+      );
+      final habitos = tester.widget<HabitosScreen>(
+        find.byType(HabitosScreen, skipOffstage: false),
+      );
+      expect(hoy.alIrANori, isNull);
+      expect(habitos.alIrANori, isNull);
+      await desmontar(tester);
+    });
   });
 
   group('interruptor encendido', () {
@@ -111,6 +131,25 @@ void main() {
     testWidgets('en Hoy, la constelación sigue', (tester) async {
       await montar(tester);
       expect(find.byType(CapaProgresoIdentidad), findsOneWidget);
+      await desmontar(tester);
+    });
+
+    testWidgets('Hoy y Hábitos reciben la vuelta a Nori, para la tienda de '
+        'la pausa', (tester) async {
+      final l = await textos();
+      await montar(tester);
+      // El PageView solo monta Hábitos al llegar a ella.
+      await tester.tap(find.text(l.navHabitos));
+      await asentar(tester);
+
+      final hoy = tester.widget<DashboardScreen>(
+        find.byType(DashboardScreen, skipOffstage: false),
+      );
+      final habitos = tester.widget<HabitosScreen>(
+        find.byType(HabitosScreen, skipOffstage: false),
+      );
+      expect(hoy.alIrANori, isNotNull);
+      expect(habitos.alIrANori, isNotNull);
       await desmontar(tester);
     });
   });
