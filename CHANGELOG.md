@@ -193,6 +193,8 @@ Para anunciar: nada.
 - La tienda, ordenada en pestañas (Nori, Casa, Identidades, Comida y pausas), con la temporada y las novedades arriba; «Probar» te lleva a Nori con la prenda o el objeto puesto.
 - La identidad se cambia en Apariencia (en el Menú), con la vista previa de cada una. Colección desaparece: la ropa y los objetos se ponen en la pantalla de Nori, y la comida, en Comer.
 
+- El widget de Nori pasa a ser tres, uno por tamaño: «Nori pequeño» (2×1), «Nori» (2×2) y «Nori y tus hábitos» (4×2). Nori sale en un rincón de su cuarto, el progreso es un anillo (con «1/3» dentro) y el 4×2 enseña los hábitos de hoy con su marca. Tocar el widget abre la app; desde él no se marca nada.
+
 ### Mejoras
 
 - Los «?» de la app enlazan con «Cómo funciona» mediante «Saber más» (frecuencia, meta, «esta semana», ritmo, ánimo y XP), y «Cómo funciona» termina con «Escríbenos», que abre el correo a hola@norday.app.

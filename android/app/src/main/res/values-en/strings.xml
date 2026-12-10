@@ -2,5 +2,12 @@
 <resources>
     <string name="widget_nori_nombre">Nori</string>
     <string name="widget_nori_descripcion">Nori and how your day is going, always in sight</string>
+    <string name="widget_nori_hoy">today</string>
+    <string name="widget_nori_habito_hecho">done</string>
+    <string name="widget_nori_habito_pendiente">to do</string>
+    <string name="widget_nori_pequeno_nombre">Little Nori</string>
+    <string name="widget_nori_pequeno_descripcion">Nori and today\'s progress, in a small strip</string>
+    <string name="widget_nori_ancho_nombre">Nori and your habits</string>
+    <string name="widget_nori_ancho_descripcion">Nori\'s room and today\'s habits, at a glance</string>
     <string name="widget_nori_sin_sesion">Sign in to see your day</string>
 </resources>

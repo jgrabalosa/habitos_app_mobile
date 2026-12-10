@@ -55,6 +55,8 @@ class QuePintarTest {
         rutasImagen: Map<String, String> = rutasVestido,
         imagenFase: String? = "CRIA",
         nombre: String? = null,
+        rutaCuarto: String? = null,
+        habitosHoy: String? = null,
     ) = DatosWidget(
         sesion = sesion,
         fecha = fecha,
@@ -71,6 +73,8 @@ class QuePintarTest {
         nombre = nombre,
         rutasImagen = rutasImagen,
         imagenFase = imagenFase,
+        rutaCuarto = rutaCuarto,
+        habitosHoy = habitosHoy,
     )
 
     private val lista7 = """
@@ -342,5 +346,131 @@ class QuePintarTest {
     fun progresoCorto_sin_cifras_cae_al_texto_de_empezar() {
         val p = QuePintar.calcular(datos(fecha = ayer.toString(), progresoFecha = ayer.toString()), hoy)
         assertEquals("Empieza cuando quieras", p.textoProgresoCorto)
+    }
+
+    // ---- T-166: el cuarto, los hábitos de hoy y el anillo ----
+
+    private val habitosJson =
+        """[{"n": "Leer 10 min", "h": true}, {"n": "Beber agua", "h": false}]"""
+
+    @Test
+    fun con_nori_imagen_cuarto_se_pinta_el_cuarto() {
+        val p = QuePintar.calcular(datos(rutaCuarto = "/data/files/widget_nori/cuarto.png"), hoy)
+        assertEquals("/data/files/widget_nori/cuarto.png", p.rutaCuarto)
+    }
+
+    @Test
+    fun sin_nori_imagen_cuarto_el_fondo_es_el_de_la_identidad() {
+        val p = QuePintar.calcular(datos(identidad = "TEMA_PROFUNDIDAD"), hoy)
+        assertNull(p.rutaCuarto)
+        assertEquals(FondoWidget.PROFUNDIDAD, p.fondo)
+    }
+
+    @Test
+    fun con_la_ruta_del_cuarto_en_blanco_no_hay_cuarto() {
+        assertNull(QuePintar.calcular(datos(rutaCuarto = "  "), hoy).rutaCuarto)
+    }
+
+    @Test
+    fun sin_sesion_no_se_pinta_el_cuarto_ni_los_habitos() {
+        val p = QuePintar.calcular(
+            datos(sesion = false, rutaCuarto = "/x/cuarto.png", habitosHoy = habitosJson),
+            hoy,
+        )
+        assertNull(p.rutaCuarto)
+        assertTrue(p.habitos.isEmpty())
+    }
+
+    @Test
+    fun con_nori_habitos_hoy_salen_los_habitos_en_orden_con_su_marca() {
+        val p = QuePintar.calcular(datos(habitosHoy = habitosJson), hoy)
+        assertEquals(
+            listOf(HabitoWidget("Leer 10 min", true), HabitoWidget("Beber agua", false)),
+            p.habitos,
+        )
+    }
+
+    @Test
+    fun sin_nori_habitos_hoy_o_con_lista_vacia_no_hay_habitos() {
+        assertTrue(QuePintar.calcular(datos(habitosHoy = null), hoy).habitos.isEmpty())
+        assertTrue(QuePintar.calcular(datos(habitosHoy = "[]"), hoy).habitos.isEmpty())
+    }
+
+    @Test
+    fun los_habitos_de_otro_dia_no_se_enseñan() {
+        val p = QuePintar.calcular(
+            datos(fecha = ayer.toString(), progresoFecha = ayer.toString(), habitosHoy = habitosJson),
+            hoy,
+        )
+        assertTrue(p.habitos.isEmpty())
+    }
+
+    @Test
+    fun como_mucho_cuatro_habitos() {
+        val seis = (1..6).joinToString(",", "[", "]") { """{"n":"H$it","h":false}""" }
+        val p = QuePintar.calcular(datos(habitosHoy = seis), hoy)
+        assertEquals(listOf("H1", "H2", "H3", "H4"), p.habitos.map { it.nombre })
+    }
+
+    @Test
+    fun el_nombre_con_comillas_y_unicode_se_lee_bien() {
+        val json = """[{"n":"Leer \"Dune\" á","h":true}]"""
+        assertEquals("Leer \"Dune\" á", QuePintar.calcular(datos(habitosHoy = json), hoy).habitos.single().nombre)
+    }
+
+    @Test
+    fun un_json_roto_no_da_habitos_ni_falla() {
+        assertTrue(QuePintar.calcular(datos(habitosHoy = "[{\"n\":"), hoy).habitos.isEmpty())
+    }
+
+    @Test
+    fun talkback_en_4x2_lee_la_frase_y_los_habitos() {
+        val p = QuePintar.calcular(datos(habitosHoy = habitosJson), hoy)
+        assertEquals(
+            "Estoy feliz. 2 de 4. Leer 10 min: hecho. Beber agua: pendiente",
+            p.descripcionConHabitos("hecho", "pendiente"),
+        )
+    }
+
+    @Test
+    fun talkback_sin_habitos_es_solo_el_texto_accesible() {
+        val p = QuePintar.calcular(datos(), hoy)
+        assertEquals("Estoy feliz. 2 de 4.", p.descripcionConHabitos("hecho", "pendiente"))
+    }
+
+    @Test
+    fun anillo_a_un_tercio_barre_120_grados() {
+        val p = QuePintar.calcular(datos(hechos = 1, total = 3, avance = 1.0 / 3), hoy)
+        assertEquals(120f, p.barridoAnillo, 0.01f)
+        assertEquals("1/3", p.cifras)
+        assertEquals("1 / 3", p.cifrasEspaciadas)
+    }
+
+    @Test
+    fun anillo_a_tres_de_tres_es_el_circulo_entero() {
+        val p = QuePintar.calcular(datos(hechos = 3, total = 3, avance = 1.0), hoy)
+        assertEquals(360f, p.barridoAnillo, 0.01f)
+        assertEquals("3/3", p.cifras)
+    }
+
+    @Test
+    fun anillo_a_0_de_0_no_barre_nada_y_no_hay_cifras() {
+        val p = QuePintar.calcular(datos(hechos = 0, total = 0, avance = 0.0), hoy)
+        assertEquals(0f, p.barridoAnillo, 0f)
+        assertNull(p.cifras)
+        assertNull(p.cifrasEspaciadas)
+    }
+
+    @Test
+    fun anillo_en_un_dia_nuevo_no_barre_nada() {
+        val p = QuePintar.calcular(datos(fecha = ayer.toString(), progresoFecha = ayer.toString()), hoy)
+        assertEquals(0f, p.barridoAnillo, 0f)
+        assertNull(p.cifras)
+    }
+
+    @Test
+    fun el_resto_del_anillo_es_el_texto_suave_al_30_por_ciento() {
+        assertEquals(0x4D, Anillo.conOpacidad(0xFFAAB4C3.toInt(), Anillo.ALFA_RESTO) ushr 24)
+        assertEquals(0xAAB4C3, Anillo.conOpacidad(0xFFAAB4C3.toInt(), Anillo.ALFA_RESTO) and 0xFFFFFF)
     }
 }
