@@ -93,6 +93,14 @@ class HomeShell extends StatefulWidget {
 
 class _HomeShellState extends State<HomeShell> with WidgetsBindingObserver {
   int _tabIndex = 0;
+
+  /// Comer, Vestir o Decorar abierta en la pantalla de Nori (T-161).
+  bool _hojaNoriAbierta = false;
+
+  /// Con una hoja abierta en la pestaña de Nori, las pestañas se esconden. Con
+  /// el recorrido en marcha no: sus anclas están en las pestañas.
+  bool get _sinPestanas =>
+      _hojaNoriAbierta && _tabIndex == 1 && !_recorrido.activo;
   int _usuarioId = 0;
   bool _loading = true;
 
@@ -405,6 +413,10 @@ class _HomeShellState extends State<HomeShell> with WidgetsBindingObserver {
         embebida: true,
         activa: _tabIndex == 1,
         disenoZona: HomeShell.pantallaNoriZona,
+        alCambiarHojaAbierta: (abierta) {
+          if (!mounted) return;
+          setState(() => _hojaNoriAbierta = abierta);
+        },
         alCompartir: (datos) => PostalNori.compartir(context, datos),
         // Los textos los pone la app: el core no puede nombrar hábitos.
         ayudaAnimo: AyudaCampo(
@@ -468,6 +480,11 @@ class _HomeShellState extends State<HomeShell> with WidgetsBindingObserver {
               child: OcultoAlLectorDuranteCierre(
                 child: PageView(
                   controller: _pageController,
+                  // Con una hoja abierta, deslizar de lado mueve la bandeja
+                  // de la hoja, no cambia de pestaña.
+                  physics: _sinPestanas
+                      ? const NeverScrollableScrollPhysics()
+                      : null,
                   onPageChanged: (i) {
                     setState(() => _tabIndex = i);
                   },
@@ -498,72 +515,108 @@ class _HomeShellState extends State<HomeShell> with WidgetsBindingObserver {
         // con su propia pieza, que además impide cambiar de pestaña a media
         // ceremonia. Y OcultoAlLectorDuranteCierre la esconde al lector de
         // pantalla mientras tanto, como a las páginas.
-        bottomNavigationBar: Stack(
-          children: [
-            OcultoAlLectorDuranteCierre(
-              child: NavigationBarTheme(
-                data: barraNavegacionIdentidad(
-                  identidad(context),
-                  t,
-                  Theme.of(context).textTheme.labelMedium,
-                ),
-                // Se repinta sola cuando cambia el nombre de Nori.
-                child: ValueListenableBuilder<String?>(
-                  valueListenable: nombreMascotaNotifier,
-                  builder: (context, nombreMascota, _) {
-                    final etiquetas = _etiquetasNav(l, nombreMascota);
-                    return NavigationBar(
-                      // `selectedIndex` sigue valiendo 0, 1 o 2: el menú es el cuarto
-                      // destino pero nunca queda seleccionado, porque no es una página.
-                      // Al volver de la hoja, la pestaña marcada es la que ya estaba.
-                      selectedIndex: _tabIndex,
-                      onDestinationSelected: (i) {
-                        if (i == indiceMenu) {
-                          _abrirMenu();
-                          return;
-                        }
-                        _irAPestana(i);
-                      },
-                      destinations: [
-                        NavigationDestination(
-                          icon: const Icon(LucideIcons.house),
-                          label: etiquetas[0],
-                        ),
-                        KeyedSubtree(
-                          key: _recorrido.activo
-                              ? AnclasRecorrido.pestanaNori
-                              : null,
-                          child: NavigationDestination(
-                            icon: const Icon(LucideIcons.pawPrint),
-                            label: etiquetas[1],
+        bottomNavigationBar: _barraEscondible(
+          sinPestanas: _sinPestanas,
+          barra: Stack(
+            children: [
+              OcultoAlLectorDuranteCierre(
+                child: NavigationBarTheme(
+                  data: barraNavegacionIdentidad(
+                    identidad(context),
+                    t,
+                    Theme.of(context).textTheme.labelMedium,
+                  ),
+                  // Se repinta sola cuando cambia el nombre de Nori.
+                  child: ValueListenableBuilder<String?>(
+                    valueListenable: nombreMascotaNotifier,
+                    builder: (context, nombreMascota, _) {
+                      final etiquetas = _etiquetasNav(l, nombreMascota);
+                      return NavigationBar(
+                        // `selectedIndex` sigue valiendo 0, 1 o 2: el menú es el cuarto
+                        // destino pero nunca queda seleccionado, porque no es una página.
+                        // Al volver de la hoja, la pestaña marcada es la que ya estaba.
+                        selectedIndex: _tabIndex,
+                        onDestinationSelected: (i) {
+                          if (i == indiceMenu) {
+                            _abrirMenu();
+                            return;
+                          }
+                          _irAPestana(i);
+                        },
+                        destinations: [
+                          NavigationDestination(
+                            icon: const Icon(LucideIcons.house),
+                            label: etiquetas[0],
                           ),
-                        ),
-                        KeyedSubtree(
-                          key: _recorrido.activo
-                              ? AnclasRecorrido.pestanaHabitos
-                              : null,
-                          child: NavigationDestination(
-                            icon: const Icon(LucideIcons.listChecks),
-                            label: etiquetas[2],
+                          KeyedSubtree(
+                            key: _recorrido.activo
+                                ? AnclasRecorrido.pestanaNori
+                                : null,
+                            child: NavigationDestination(
+                              icon: const Icon(LucideIcons.pawPrint),
+                              label: etiquetas[1],
+                            ),
                           ),
-                        ),
-                        KeyedSubtree(
-                          key: _recorrido.activo ? AnclasRecorrido.menu : null,
-                          child: NavigationDestination(
-                            icon: const Icon(LucideIcons.menu),
-                            label: etiquetas[3],
+                          KeyedSubtree(
+                            key: _recorrido.activo
+                                ? AnclasRecorrido.pestanaHabitos
+                                : null,
+                            child: NavigationDestination(
+                              icon: const Icon(LucideIcons.listChecks),
+                              label: etiquetas[2],
+                            ),
                           ),
-                        ),
-                      ],
-                    );
-                  },
+                          KeyedSubtree(
+                            key: _recorrido.activo
+                                ? AnclasRecorrido.menu
+                                : null,
+                            child: NavigationDestination(
+                              icon: const Icon(LucideIcons.menu),
+                              label: etiquetas[3],
+                            ),
+                          ),
+                        ],
+                      );
+                    },
+                  ),
                 ),
               ),
-            ),
-            const Positioned.fill(child: VeloBarraCierreDelDia()),
-          ],
+              const Positioned.fill(child: VeloBarraCierreDelDia()),
+            ],
+          ),
         ),
       ),
+    );
+  }
+
+  /// Esconde la barra hacia abajo (200 ms; sin animación con «reducir
+  /// movimiento»). Escondida no ocupa alto, no está en el árbol y el lector de
+  /// pantalla no la lee.
+  Widget _barraEscondible({required bool sinPestanas, required Widget barra}) {
+    const oculta = SizedBox(width: double.infinity);
+    if (MediaQuery.disableAnimationsOf(context)) {
+      return sinPestanas ? oculta : barra;
+    }
+    return TweenAnimationBuilder<double>(
+      tween: Tween<double>(end: sinPestanas ? 0 : 1),
+      duration: const Duration(milliseconds: 200),
+      curve: Curves.easeOut,
+      builder: (context, visible, _) {
+        if (visible == 0) return oculta;
+        return ExcludeSemantics(
+          excluding: sinPestanas,
+          child: IgnorePointer(
+            ignoring: sinPestanas,
+            child: ClipRect(
+              child: Align(
+                alignment: Alignment.topCenter,
+                heightFactor: visible,
+                child: barra,
+              ),
+            ),
+          ),
+        );
+      },
     );
   }
 }

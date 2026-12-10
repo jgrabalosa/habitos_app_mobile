@@ -1,9 +1,16 @@
+import 'dart:convert';
+
 import 'package:flutter/material.dart';
 // Dependencia del core, no de la app: sólo se usa para simular el token.
 // ignore: depend_on_referenced_packages
 import 'package:flutter_secure_storage/flutter_secure_storage.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:google_fonts/google_fonts.dart';
+// Dependencia del core, no de la app: sólo se usa para el cliente falso.
+// ignore: depend_on_referenced_packages
+import 'package:http/http.dart' as http;
+// ignore: depend_on_referenced_packages
+import 'package:http/testing.dart';
 import 'package:habitos_app_mobile/l10n/app_localizations.dart';
 import 'package:habitos_app_mobile/screens/dashboard_screen.dart';
 import 'package:habitos_app_mobile/screens/habitos_screen.dart';
@@ -20,6 +27,20 @@ void main() {
   GoogleFonts.config.allowRuntimeFetching = false;
 
   final llamadaOriginal = HomeShell.comprobarActualizacion;
+
+  // Sin red real: la pantalla de Nori pide su mascota y sus listas. El cliente
+  // del core se crea la primera vez que se toca, dentro de la zona con el falso.
+  final falso = MockClient((p) async {
+    final cuerpo = p.url.path.contains('mascota')
+        ? {'nombre': 'Nori', 'fase': 'HUEVO'}
+        : [];
+    return http.Response(
+      jsonEncode(cuerpo),
+      200,
+      headers: {'content-type': 'application/json; charset=utf-8'},
+    );
+  });
+  http.runWithClient(() => ApiServiceCore.cliente, () => falso);
 
   setUp(() {
     SharedPreferences.setMockInitialValues({'usuarioId': 7});
@@ -68,6 +89,27 @@ void main() {
   Future<void> irANori(WidgetTester tester, AppLocalizations l) async {
     await tester.tap(find.text(l.navMascota));
     await asentar(tester);
+  }
+
+  /// Deja acabar la animación de la barra: el aviso del core llega al acabar el
+  /// fotograma y la animación empieza en el siguiente.
+  Future<void> asentarBarra(WidgetTester tester) async {
+    await asentar(tester);
+    await tester.pump(const Duration(milliseconds: 300));
+    await tester.pump(const Duration(milliseconds: 300));
+  }
+
+  /// Va a Nori y espera, con tiempo real, a que el cuarto (sus casillas se
+  /// leen de los assets) enseñe los botones.
+  Future<void> irANoriConCuarto(WidgetTester tester, AppLocalizations l) async {
+    await irANori(tester, l);
+    final comer = lookupNordayCoreLocalizations(const Locale('es')).casaComer;
+    for (var i = 0; i < 50 && find.text(comer).evaluate().isEmpty; i++) {
+      await tester.runAsync(
+        () => Future<void>.delayed(const Duration(milliseconds: 50)),
+      );
+      await tester.pump(const Duration(milliseconds: 100));
+    }
   }
 
   /// Desmonta y deja pasar los timers pendientes del core.
@@ -150,6 +192,82 @@ void main() {
       );
       expect(hoy.alIrANori, isNotNull);
       expect(habitos.alIrANori, isNotNull);
+      await desmontar(tester);
+    });
+  });
+
+  /// Con una hoja abierta en la pantalla de Nori, las pestañas se esconden
+  /// (T-161).
+  group('hoja de Nori abierta: sin pestañas', () {
+    setUp(() => HomeShell.pantallaNoriZona = true);
+
+    final hojas = <String, String Function(NordayCoreLocalizations)>{
+      'Comer': (c) => c.casaComer,
+      'Vestir': (c) => c.casaVestir,
+      'Decorar': (c) => c.casaDecorar,
+    };
+
+    for (final hoja in hojas.entries) {
+      testWidgets('${hoja.key}: la barra se va y vuelve al cerrar', (
+        tester,
+      ) async {
+        final l = await textos();
+        final core = lookupNordayCoreLocalizations(const Locale('es'));
+        await montar(tester);
+        await irANoriConCuarto(tester, l);
+        expect(find.byType(NavigationBar), findsOneWidget);
+
+        await tester.tap(find.text(hoja.value(core)));
+        await asentarBarra(tester);
+        expect(find.byType(NavigationBar), findsNothing);
+
+        await tester.tap(find.byKey(const ValueKey('hoja_cerrar')));
+        await asentarBarra(tester);
+        expect(find.byType(NavigationBar), findsOneWidget);
+        await desmontar(tester);
+      });
+    }
+
+    testWidgets('deslizar de lado no cambia de pestaña', (tester) async {
+      final l = await textos();
+      final core = lookupNordayCoreLocalizations(const Locale('es'));
+      await montar(tester);
+      await irANoriConCuarto(tester, l);
+      await tester.tap(find.text(core.casaComer));
+      await asentarBarra(tester);
+
+      await tester.drag(find.byType(PageView), const Offset(-500, 0));
+      await asentarBarra(tester);
+      final paginas = tester.widget<PageView>(find.byType(PageView));
+      expect(paginas.controller!.page, 1);
+
+      await tester.tap(find.byKey(const ValueKey('hoja_cerrar')));
+      await asentarBarra(tester);
+      final barra = tester.widget<NavigationBar>(find.byType(NavigationBar));
+      expect(barra.selectedIndex, 1);
+      await desmontar(tester);
+    });
+
+    testWidgets('con «reducir movimiento», la barra se va en el primer pump', (
+      tester,
+    ) async {
+      final l = await textos();
+      final core = lookupNordayCoreLocalizations(const Locale('es'));
+      tester.platformDispatcher.accessibilityFeaturesTestValue =
+          const FakeAccessibilityFeatures(disableAnimations: true);
+      addTearDown(
+        tester.platformDispatcher.clearAccessibilityFeaturesTestValue,
+      );
+      await montar(tester);
+      await irANoriConCuarto(tester, l);
+
+      await tester.tap(find.text(core.casaComer));
+      await tester.runAsync(() => Future<void>.delayed(Duration.zero));
+      // El aviso del core llega al acabar el fotograma: uno para él y otro
+      // para el setState de la app.
+      await tester.pump();
+      await tester.pump();
+      expect(find.byType(NavigationBar), findsNothing);
       await desmontar(tester);
     });
   });
