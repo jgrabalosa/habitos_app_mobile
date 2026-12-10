@@ -6,7 +6,6 @@ import android.graphics.BitmapFactory
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.unit.Dp
-import androidx.compose.ui.unit.DpSize
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.glance.ColorFilter
@@ -28,6 +27,7 @@ import androidx.glance.layout.Column
 import androidx.glance.layout.ContentScale
 import androidx.glance.layout.Row
 import androidx.glance.layout.Spacer
+import androidx.glance.layout.defaultWeight
 import androidx.glance.layout.fillMaxHeight
 import androidx.glance.layout.fillMaxSize
 import androidx.glance.layout.fillMaxWidth
@@ -51,33 +51,31 @@ import io.flutter.FlutterInjector
 import java.time.LocalDate
 
 /**
- * El widget de Nori (T-009a; tamaños y Nori vestida en T-009c). No calcula nada:
- * lee las claves que deja `WidgetNori` del core (docs/funcionamiento/widget-nori.md,
- * en el paquete). Qué se pinta lo decide [QuePintar]; aquí solo se dibuja.
+ * El widget de Nori (T-009a). No calcula nada: lee las claves que deja
+ * `WidgetNori` del core (docs/funcionamiento/widget-nori.md, en el paquete). Qué
+ * se pinta lo decide [QuePintar]; aquí solo se dibuja.
  *
- * Tres tamaños (SizeMode.Responsive), cada uno con su disposición:
- *  - 2×1: Nori a la izquierda y el progreso corto («3 de 5») a la derecha.
- *  - 2×2 (por defecto): Nori grande en el centro; debajo, la barra y el progreso.
- *  - 4×2: Nori a la izquierda; a la derecha, su nombre, la frase y la barra.
+ * Desde T-166 hay **tres widgets, uno por tamaño**, cada uno con su receptor y
+ * su disposición ([Diseno]); esta clase es la misma y se instancia con el
+ * diseño que le toca:
+ *  - 2×1 («Nori pequeño»): Nori a la izquierda y «1 / 3» grande a la derecha.
+ *  - 2×2 («Nori», el de siempre): Nori de pie abajo a la izquierda y, abajo a la
+ *    derecha, el anillo con «1/3».
+ *  - 4×2 («Nori y tus hábitos»): a la izquierda, el rincón del cuarto con Nori;
+ *    a la derecha, «1 de 3» y hasta 4 hábitos de hoy con su marca.
  *
- * Sin sesión, el huevo dormido y un texto propio. Tocar en cualquier parte abre la app.
+ * Fondo: el PNG del cuarto (`nori_imagen_cuarto`) recortado, con un velo del color
+ * de la identidad al 55 % abajo; sin él, el de siempre (color y estrellas).
+ * Sin sesión, el huevo dormido y un texto propio. Tocar en cualquier parte abre
+ * la app; desde el widget no se marca nada.
  */
-class NoriWidget : GlanceAppWidget() {
+class NoriWidget(private val diseno: Diseno = Diseno.DOS_DOS) : GlanceAppWidget() {
 
     /** Hace falta para leer el estado que escribe Dart con home_widget. */
     override val stateDefinition = HomeWidgetGlanceStateDefinition()
 
-    /**
-     * Los tres tamaños son los mínimos de cada uno (ver nori_widget_info.xml):
-     * 2×1 = 110×40 dp, 2×2 = 110×110 dp, 4×2 = 250×110 dp.
-     */
-    override val sizeMode = SizeMode.Responsive(
-        setOf(
-            DpSize(110.dp, 40.dp),
-            DpSize(110.dp, 110.dp),
-            DpSize(250.dp, 110.dp),
-        ),
-    )
+    /** Cada widget tiene un solo diseño: lo que mida es lo que se le da. */
+    override val sizeMode = SizeMode.Exact
 
     override suspend fun provideGlance(context: Context, id: GlanceId) {
         iniciarFlutter(context)
@@ -92,24 +90,27 @@ class NoriWidget : GlanceAppWidget() {
         val colorFondo = prefs.entero(CLAVE_COLOR_FONDO) ?: COLOR_FONDO_POR_DEFECTO
         val colorTexto = prefs.entero(CLAVE_COLOR_TEXTO) ?: COLOR_TEXTO_POR_DEFECTO
         val colorAcento = prefs.entero(CLAVE_COLOR_ACENTO) ?: COLOR_ACENTO_POR_DEFECTO
-        val colorSuperficie = prefs.entero(CLAVE_COLOR_SUPERFICIE) ?: COLOR_SUPERFICIE_POR_DEFECTO
         val colorTextoSuave = prefs.entero(CLAVE_COLOR_TEXTO_SUAVE) ?: COLOR_TEXTO_SUAVE_POR_DEFECTO
 
         val dibujo = leerDibujo(context, pintado)
+        val cuarto = pintado.rutaCuarto?.let { BitmapFactory.decodeFile(it) }
         val sinSesion = pintado.estado == EstadoWidget.SIN_SESION
         val textoSinSesion = context.getString(R.string.widget_nori_sin_sesion)
-        val textoPrincipal = if (sinSesion) textoSinSesion else pintado.textoProgreso
-        // Lo que lee TalkBack de todo el widget.
+        // Lo que lee TalkBack de todo el widget: en 4×2, también los hábitos.
         val descripcion = when {
             sinSesion -> textoSinSesion
+            diseno == Diseno.CUATRO_DOS -> pintado.descripcionConHabitos(
+                hecho = context.getString(R.string.widget_nori_habito_hecho),
+                pendiente = context.getString(R.string.widget_nori_habito_pendiente),
+            )
             else -> pintado.textoAccesible ?: pintado.frase
         }
 
         val tamano = LocalSize.current
-        val diseno = Diseno.de(tamano)
         val margen = if (diseno == Diseno.DOS_DOS) MARGEN_GRANDE else MARGEN_FINO
-        val anchoDisponible = tamano.width - margen * 2
-        val lado = tamano.height - margen * 2
+        val alto = tamano.height - margen * 2
+        // Un texto en lugar de las cifras: sin sesión, o un día nuevo («Empieza cuando quieras»).
+        val textoSinCifras = if (sinSesion) textoSinSesion else pintado.textoProgreso
 
         // El fondo va debajo de todo; el contenido, encima. Todo el conjunto es
         // tocable y abre la app.
@@ -121,193 +122,340 @@ class NoriWidget : GlanceAppWidget() {
                 .clickable(onClick = actionStartActivity<MainActivity>(context))
                 .semantics { contentDescription = descripcion ?: "" },
         ) {
-            when (pintado.fondo) {
-                FondoWidget.LISO -> Unit
-                FondoWidget.PROFUNDIDAD -> Estrellas(colorTexto)
-                FondoWidget.NEOTOKYO -> MarcoNeon(colorAcento)
-                FondoWidget.DULCE -> Image(
-                    provider = ImageProvider(R.drawable.fondo_dulce_lapiz),
-                    contentDescription = null,
-                    modifier = GlanceModifier.fillMaxSize(),
-                    colorFilter = ColorFilter.tint(ColorProvider(Color(colorTextoSuave))),
+            // En 4×2 el cuarto es solo el rincón de la izquierda; en los otros, todo el fondo.
+            if (cuarto != null && !sinSesion && diseno != Diseno.CUATRO_DOS) {
+                FondoCuarto(cuarto, colorFondo, todoElAlto = diseno == Diseno.DOS_UNO)
+            } else {
+                FondoIdentidad(pintado.fondo, colorTexto, colorAcento, colorTextoSuave)
+            }
+            when (diseno) {
+                Diseno.DOS_UNO -> DisenoDosUno(
+                    dibujo = dibujo,
+                    lado = alto,
+                    margen = margen,
+                    cifras = if (sinSesion) null else pintado.cifrasEspaciadas,
+                    textoHoy = context.getString(R.string.widget_nori_hoy),
+                    textoSinCifras = textoSinCifras,
+                    colorTexto = colorTexto,
+                    colorTextoSuave = colorTextoSuave,
+                )
+                Diseno.DOS_DOS -> DisenoDosDos(
+                    context = context,
+                    dibujo = dibujo,
+                    lado = alto,
+                    margen = margen,
+                    pintado = pintado,
+                    textoSinCifras = textoSinCifras,
+                    sinSesion = sinSesion,
+                    colorTexto = colorTexto,
+                    colorAcento = colorAcento,
+                    colorTextoSuave = colorTextoSuave,
+                )
+                Diseno.CUATRO_DOS -> DisenoCuatroDos(
+                    dibujo = dibujo,
+                    cuarto = if (sinSesion) null else cuarto,
+                    ancho = tamano.width,
+                    colorFondo = colorFondo,
+                    pintado = pintado,
+                    sinSesion = sinSesion,
+                    textoSinSesion = textoSinSesion,
+                    margen = margen,
+                    colorTexto = colorTexto,
+                    colorTextoSuave = colorTextoSuave,
+                    colorAcento = colorAcento,
                 )
             }
-            Box(modifier = GlanceModifier.fillMaxSize().padding(margen)) {
-                when (diseno) {
-                    Diseno.DOS_UNO -> DisenoDosUno(
-                        dibujo = dibujo,
-                        lado = lado,
-                        anchoTexto = anchoDisponible - lado - ESPACIO,
-                        texto = if (sinSesion) textoSinSesion else pintado.textoProgresoCorto,
-                        colorTexto = colorTexto,
+        }
+    }
+
+    /**
+     * El cuarto como fondo, recortado (`Crop`) a todo el widget y con las
+     * esquinas de siempre. Abajo, un velo del color de fondo de la identidad al
+     * 55 % para que se lea el texto: en la mitad de abajo, o en todo el alto en
+     * 2×1, donde el texto está a la derecha y no hay "abajo".
+     */
+    @Composable
+    private fun FondoCuarto(cuarto: Bitmap, colorFondo: Int, todoElAlto: Boolean) {
+        Image(
+            provider = ImageProvider(cuarto),
+            contentDescription = null,
+            modifier = GlanceModifier
+                .fillMaxSize()
+                .cornerRadius(android.R.dimen.system_app_widget_background_radius),
+            contentScale = ContentScale.Crop,
+        )
+        Box(
+            modifier = GlanceModifier.fillMaxSize(),
+            contentAlignment = Alignment.BottomStart,
+        ) {
+            val velo = Color(colorFondo).copy(alpha = ALFA_VELO)
+            Box(
+                modifier = GlanceModifier
+                    .fillMaxWidth()
+                    .let { if (todoElAlto) it.fillMaxHeight() else it.height(VELO_ALTO) }
+                    .background(velo),
+            ) {}
+        }
+    }
+
+    /** El fondo de siempre: el color de la identidad con lo suyo (estrellas, neón, lápiz). */
+    @Composable
+    private fun FondoIdentidad(fondo: FondoWidget, colorTexto: Int, colorAcento: Int, colorTextoSuave: Int) {
+        when (fondo) {
+            FondoWidget.LISO -> Unit
+            FondoWidget.PROFUNDIDAD -> Estrellas(colorTexto)
+            FondoWidget.NEOTOKYO -> MarcoNeon(colorAcento)
+            FondoWidget.DULCE -> Image(
+                provider = ImageProvider(R.drawable.fondo_dulce_lapiz),
+                contentDescription = null,
+                modifier = GlanceModifier.fillMaxSize(),
+                colorFilter = ColorFilter.tint(ColorProvider(Color(colorTextoSuave))),
+            )
+        }
+    }
+
+    /** 2×1: Nori a la izquierda; «1 / 3» grande a la derecha, con «hoy» debajo. Sin barra. */
+    @Composable
+    private fun DisenoDosUno(
+        dibujo: Bitmap?,
+        lado: Dp,
+        margen: Dp,
+        cifras: String?,
+        textoHoy: String,
+        textoSinCifras: String?,
+        colorTexto: Int,
+        colorTextoSuave: Int,
+    ) {
+        Row(
+            modifier = GlanceModifier.fillMaxSize().padding(margen),
+            verticalAlignment = Alignment.CenterVertically,
+        ) {
+            Nori(dibujo, GlanceModifier.size(lado))
+            Spacer(modifier = GlanceModifier.width(ESPACIO))
+            if (cifras != null) {
+                Column(verticalAlignment = Alignment.CenterVertically) {
+                    Text(
+                        text = cifras,
+                        style = TextStyle(
+                            color = ColorProvider(Color(colorTexto)),
+                            fontSize = 20.sp,
+                            fontWeight = FontWeight.Bold,
+                        ),
+                        maxLines = 1,
                     )
-                    Diseno.DOS_DOS -> DisenoDosDos(
-                        dibujo = dibujo,
-                        lado = lado,
-                        texto = textoPrincipal,
-                        ancho = anchoDisponible,
-                        mostrarBarra = pintado.hayCifras,
-                        avance = pintado.avance,
-                        colorTexto = colorTexto,
-                        colorAcento = colorAcento,
-                        colorSuperficie = colorSuperficie,
+                    Text(
+                        text = textoHoy,
+                        style = TextStyle(color = ColorProvider(Color(colorTextoSuave)), fontSize = 11.sp),
+                        maxLines = 1,
                     )
-                    Diseno.CUATRO_DOS -> DisenoCuatroDos(
-                        dibujo = dibujo,
-                        lado = lado,
-                        anchoColumna = anchoDisponible - lado - ESPACIO,
-                        nombre = if (sinSesion) null else pintado.nombre,
-                        frase = if (sinSesion) null else pintado.frase,
-                        texto = textoPrincipal,
-                        mostrarBarra = pintado.hayCifras,
-                        avance = pintado.avance,
-                        colorTexto = colorTexto,
-                        colorTextoSuave = colorTextoSuave,
-                        colorAcento = colorAcento,
-                        colorSuperficie = colorSuperficie,
+                }
+            } else {
+                textoSinCifras?.let {
+                    Text(
+                        text = it,
+                        modifier = GlanceModifier.fillMaxWidth(),
+                        style = TextStyle(
+                            color = ColorProvider(Color(colorTexto)),
+                            fontSize = 12.sp,
+                            fontWeight = FontWeight.Medium,
+                            textAlign = TextAlign.Start,
+                        ),
+                        maxLines = 2,
                     )
                 }
             }
         }
     }
 
-    /** 2×1: Nori a la izquierda, el progreso corto a la derecha. La letra no crece con el widget. */
-    @Composable
-    private fun DisenoDosUno(dibujo: Bitmap?, lado: Dp, anchoTexto: Dp, texto: String?, colorTexto: Int) {
-        Row(
-            modifier = GlanceModifier.fillMaxSize(),
-            verticalAlignment = Alignment.CenterVertically,
-        ) {
-            Nori(dibujo, GlanceModifier.size(lado))
-            Spacer(modifier = GlanceModifier.width(ESPACIO))
-            texto?.let {
-                Text(
-                    text = it,
-                    modifier = GlanceModifier.width(anchoTexto),
-                    style = TextStyle(
-                        color = ColorProvider(Color(colorTexto)),
-                        fontSize = 14.sp,
-                        fontWeight = FontWeight.Medium,
-                        textAlign = TextAlign.Start,
-                    ),
-                    maxLines = 2,
-                )
-            }
-        }
-    }
-
     /**
-     * 2×2 (por defecto): Nori grande en el centro, que ocupa lo que dejan la barra
-     * y el progreso (al menos el 60 % del alto del widget); debajo, la barra.
+     * 2×2: Nori grande abajo a la izquierda, de pie en el suelo del cuarto; abajo
+     * a la derecha, el anillo con «1/3» dentro. Sin cifras (sin sesión o día
+     * nuevo), en lugar del anillo, el texto que toque.
      */
     @Composable
     private fun DisenoDosDos(
+        context: Context,
         dibujo: Bitmap?,
         lado: Dp,
-        texto: String?,
-        ancho: Dp,
-        mostrarBarra: Boolean,
-        avance: Float,
+        margen: Dp,
+        pintado: Pintado,
+        textoSinCifras: String?,
+        sinSesion: Boolean,
         colorTexto: Int,
         colorAcento: Int,
-        colorSuperficie: Int,
+        colorTextoSuave: Int,
     ) {
-        // Nori se lleva el alto que dejan el texto y la barra: el 60 % o más del widget.
-        val altoNori = lado - (if (texto != null) ALTO_LINEA else 0.dp) -
-            (if (mostrarBarra) ALTO_BARRA + ESPACIO_BARRA else 0.dp)
-        Column(
-            modifier = GlanceModifier.fillMaxSize(),
-            verticalAlignment = Alignment.CenterVertically,
-            horizontalAlignment = Alignment.CenterHorizontally,
-        ) {
-            Box(modifier = GlanceModifier.fillMaxWidth().height(altoNori.coerceAtLeast(0.dp))) {
-                Nori(dibujo, GlanceModifier.fillMaxSize())
+        val cifras = if (sinSesion) null else pintado.cifras
+        Box(modifier = GlanceModifier.fillMaxSize().padding(margen)) {
+            Box(modifier = GlanceModifier.fillMaxSize(), contentAlignment = Alignment.BottomStart) {
+                Nori(dibujo, GlanceModifier.size(if (cifras != null) lado * FRACCION_NORI_CON_ANILLO else lado))
             }
-            texto?.let {
-                Text(
-                    text = it,
-                    style = TextStyle(
-                        color = ColorProvider(Color(colorTexto)),
-                        fontSize = 12.sp,
-                        textAlign = TextAlign.Center,
-                    ),
-                    maxLines = 2,
-                )
-            }
-            if (mostrarBarra) {
-                Spacer(modifier = GlanceModifier.height(4.dp))
-                Barra(ancho, avance, colorAcento, colorSuperficie)
+            Box(modifier = GlanceModifier.fillMaxSize(), contentAlignment = Alignment.BottomEnd) {
+                if (cifras != null) {
+                    Box(
+                        modifier = GlanceModifier.size(Anillo.DIAMETRO_DP.dp),
+                        contentAlignment = Alignment.Center,
+                    ) {
+                        Image(
+                            provider = ImageProvider(
+                                Anillo.dibujar(context, pintado.barridoAnillo, colorAcento, colorTextoSuave),
+                            ),
+                            contentDescription = null,
+                            modifier = GlanceModifier.size(Anillo.DIAMETRO_DP.dp),
+                        )
+                        Text(
+                            text = cifras,
+                            style = TextStyle(
+                                color = ColorProvider(Color(colorTexto)),
+                                fontSize = 16.sp,
+                                fontWeight = FontWeight.Bold,
+                                textAlign = TextAlign.Center,
+                            ),
+                            maxLines = 1,
+                        )
+                    }
+                } else {
+                    textoSinCifras?.let {
+                        Text(
+                            text = it,
+                            modifier = GlanceModifier.width(ANCHO_TEXTO_SIN_CIFRAS),
+                            style = TextStyle(
+                                color = ColorProvider(Color(colorTexto)),
+                                fontSize = 12.sp,
+                                textAlign = TextAlign.End,
+                            ),
+                            maxLines = 3,
+                        )
+                    }
+                }
             }
         }
     }
 
     /**
-     * 4×2: Nori a la izquierda, a su altura; a la derecha, el nombre, la frase de
-     * su ánimo y la barra con el texto de progreso.
+     * 4×2: a la izquierda, el rincón del cuarto (el 42 % del ancho) con Nori; a
+     * la derecha, «1 de 3» y hasta 4 hábitos de hoy, cada uno con su casilla (✓ si
+     * está hecho) y su nombre en una línea. Sin hábitos, la frase de hoy.
      */
     @Composable
     private fun DisenoCuatroDos(
         dibujo: Bitmap?,
-        lado: Dp,
-        anchoColumna: Dp,
-        nombre: String?,
-        frase: String?,
-        texto: String?,
-        mostrarBarra: Boolean,
-        avance: Float,
+        cuarto: Bitmap?,
+        ancho: Dp,
+        colorFondo: Int,
+        pintado: Pintado,
+        sinSesion: Boolean,
+        textoSinSesion: String,
+        margen: Dp,
         colorTexto: Int,
         colorTextoSuave: Int,
         colorAcento: Int,
-        colorSuperficie: Int,
     ) {
-        Row(
-            modifier = GlanceModifier.fillMaxSize(),
-            verticalAlignment = Alignment.CenterVertically,
-        ) {
-            Nori(dibujo, GlanceModifier.size(lado))
-            Spacer(modifier = GlanceModifier.width(ESPACIO))
+        val anchoRincon = ancho * FRACCION_RINCON
+        Row(modifier = GlanceModifier.fillMaxSize()) {
+            Box(
+                modifier = GlanceModifier.width(anchoRincon).fillMaxHeight(),
+                contentAlignment = Alignment.BottomCenter,
+            ) {
+                cuarto?.let {
+                    Image(
+                        provider = ImageProvider(it),
+                        contentDescription = null,
+                        modifier = GlanceModifier
+                            .fillMaxSize()
+                            .cornerRadius(android.R.dimen.system_app_widget_background_radius),
+                        contentScale = ContentScale.Crop,
+                    )
+                }
+                Box(
+                    modifier = GlanceModifier.fillMaxSize().padding(margen),
+                    contentAlignment = Alignment.BottomCenter,
+                ) {
+                    Nori(dibujo, GlanceModifier.fillMaxHeight().width(anchoRincon - margen * 2))
+                }
+            }
             Column(
-                modifier = GlanceModifier.width(anchoColumna).fillMaxHeight(),
+                modifier = GlanceModifier.defaultWeight().fillMaxHeight().padding(
+                    start = ESPACIO,
+                    end = ESPACIO,
+                    top = margen * 2,
+                    bottom = margen * 2,
+                ),
                 verticalAlignment = Alignment.CenterVertically,
                 horizontalAlignment = Alignment.Start,
             ) {
-                nombre?.let {
+                if (sinSesion) {
+                    Text(
+                        text = textoSinSesion,
+                        style = TextStyle(color = ColorProvider(Color(colorTexto)), fontSize = 13.sp),
+                        maxLines = 3,
+                    )
+                    return@Column
+                }
+                pintado.textoProgresoCorto?.let {
                     Text(
                         text = it,
                         style = TextStyle(
                             color = ColorProvider(Color(colorTexto)),
-                            fontSize = 15.sp,
+                            fontSize = 16.sp,
                             fontWeight = FontWeight.Bold,
                         ),
                         maxLines = 1,
                     )
                 }
-                frase?.let {
-                    Text(
-                        text = it,
-                        style = TextStyle(
-                            color = ColorProvider(Color(colorTextoSuave)),
-                            fontSize = 12.sp,
-                        ),
-                        maxLines = 2,
-                    )
-                }
-                texto?.let {
+                if (pintado.habitos.isEmpty()) {
+                    pintado.frase?.let {
+                        Spacer(modifier = GlanceModifier.height(4.dp))
+                        Text(
+                            text = it,
+                            style = TextStyle(color = ColorProvider(Color(colorTextoSuave)), fontSize = 12.sp),
+                            maxLines = 3,
+                        )
+                    }
+                } else {
                     Spacer(modifier = GlanceModifier.height(4.dp))
-                    Text(
-                        text = it,
-                        style = TextStyle(
-                            color = ColorProvider(Color(colorTexto)),
-                            fontSize = 13.sp,
-                        ),
-                        maxLines = 2,
-                    )
-                }
-                if (mostrarBarra) {
-                    Spacer(modifier = GlanceModifier.height(4.dp))
-                    Barra(anchoColumna, avance, colorAcento, colorSuperficie)
+                    pintado.habitos.forEach { h ->
+                        FilaHabito(h, colorFondo, colorTexto, colorTextoSuave, colorAcento)
+                    }
                 }
             }
+        }
+    }
+
+    /** Un hábito: la casilla (✓ si está hecho) y su nombre en una línea, con puntos suspensivos. */
+    @Composable
+    private fun FilaHabito(h: HabitoWidget, colorFondo: Int, colorTexto: Int, colorTextoSuave: Int, colorAcento: Int) {
+        Row(
+            modifier = GlanceModifier.fillMaxWidth().padding(vertical = 2.dp),
+            verticalAlignment = Alignment.CenterVertically,
+        ) {
+            val fondoCasilla = if (h.hecho) Color(colorAcento) else Color(Anillo.conOpacidad(colorTextoSuave, 0.3f))
+            Box(
+                modifier = GlanceModifier.size(TAMANO_CASILLA).background(fondoCasilla).cornerRadius(4.dp),
+                contentAlignment = Alignment.Center,
+            ) {
+                if (h.hecho) {
+                    Text(
+                        text = "✓",
+                        style = TextStyle(
+                            color = ColorProvider(Color(colorFondo)),
+                            fontSize = 11.sp,
+                            fontWeight = FontWeight.Bold,
+                            textAlign = TextAlign.Center,
+                        ),
+                    )
+                }
+            }
+            Spacer(modifier = GlanceModifier.width(6.dp))
+            Text(
+                text = h.nombre,
+                modifier = GlanceModifier.fillMaxWidth(),
+                style = TextStyle(
+                    color = ColorProvider(Color(if (h.hecho) colorTextoSuave else colorTexto)),
+                    fontSize = 12.sp,
+                ),
+                maxLines = 1,
+            )
         }
     }
 
@@ -321,21 +469,6 @@ class NoriWidget : GlanceAppWidget() {
                 modifier = modifier,
                 contentScale = ContentScale.Fit,
             )
-        }
-    }
-
-    /** La barra de progreso: el fondo vacío en `superficie` y lo hecho en `acento`. */
-    @Composable
-    private fun Barra(ancho: Dp, avance: Float, colorAcento: Int, colorSuperficie: Int) {
-        Box(modifier = GlanceModifier.width(ancho).height(ALTO_BARRA).background(Color(colorSuperficie))) {
-            if (avance > 0f) {
-                Box(
-                    modifier = GlanceModifier
-                        .width(ancho * avance)
-                        .height(ALTO_BARRA)
-                        .background(Color(colorAcento)),
-                ) {}
-            }
         }
     }
 
@@ -440,6 +573,8 @@ class NoriWidget : GlanceAppWidget() {
             nombre = prefs.getString("nori_nombre", null),
             rutasImagen = rutasImagen,
             imagenFase = prefs.getString("nori_imagen_fase", null),
+            rutaCuarto = prefs.getString(CLAVE_IMAGEN_CUARTO, null),
+            habitosHoy = prefs.getString(CLAVE_HABITOS_HOY, null),
         )
     }
 
@@ -536,27 +671,35 @@ class NoriWidget : GlanceAppWidget() {
         const val CLAVE_ANIMO = "nori_animo"
         const val CLAVE_HECHOS = "nori_hechos"
         const val CLAVE_TOTAL = "nori_total"
+        const val CLAVE_IMAGEN_CUARTO = "nori_imagen_cuarto"
+        const val CLAVE_HABITOS_HOY = "nori_habitos_hoy"
         const val CLAVE_COLOR_FONDO = "nori_color_fondo"
         const val CLAVE_COLOR_TEXTO = "nori_color_texto"
-        const val CLAVE_COLOR_SUPERFICIE = "nori_color_superficie"
         const val CLAVE_COLOR_ACENTO = "nori_color_acento"
         const val CLAVE_COLOR_TEXTO_SUAVE = "nori_color_texto_suave"
 
         // Colores de la identidad si la app aún no los ha dado: el de la marca.
         const val COLOR_FONDO_POR_DEFECTO = 0xFF0A1628.toInt()
         const val COLOR_TEXTO_POR_DEFECTO = 0xFFF5F5F5.toInt()
-        const val COLOR_SUPERFICIE_POR_DEFECTO = 0xFF23395D.toInt()
         const val COLOR_ACENTO_POR_DEFECTO = 0xFF27C76F.toInt()
         const val COLOR_TEXTO_SUAVE_POR_DEFECTO = 0xFFAAB4C3.toInt()
 
-        /** Margen de Nori y del texto en 2×1 y 4×2, y en 2×2 (donde hay barra debajo). */
+        /** Margen de Nori y del texto en 2×1 y 4×2, y en 2×2. */
         val MARGEN_FINO = 4.dp
         val MARGEN_GRANDE = 8.dp
         val ESPACIO = 12.dp
-        val ALTO_BARRA = 6.dp
-        val ESPACIO_BARRA = 4.dp
-        /** Una línea de 12 sp con su aire. */
-        val ALTO_LINEA = 16.dp
+        val TAMANO_CASILLA = 14.dp
+        val VELO_ALTO = 56.dp
+        val ANCHO_TEXTO_SIN_CIFRAS = 60.dp
+
+        /** El velo del color de fondo sobre el cuarto: el 55 %. */
+        const val ALFA_VELO = 0.55f
+
+        /** El rincón del cuarto en 4×2: el 42 % del ancho. */
+        const val FRACCION_RINCON = 0.42f
+
+        /** Con el anillo al lado, Nori ocupa esta parte del alto disponible. */
+        const val FRACCION_NORI_CON_ANILLO = 0.75f
 
         /** Alfa por encima del cual un píxel cuenta como dibujo (no como margen). */
         const val UMBRAL_ALFA = 8
@@ -566,18 +709,14 @@ class NoriWidget : GlanceAppWidget() {
     }
 }
 
-/** Los tres diseños de la tabla de tamaños de [NoriWidget]. */
-private enum class Diseno {
+/** Los tres diseños: un widget y un receptor por cada uno (T-166). */
+enum class Diseno {
+    /** 2×1 («Nori pequeño»). */
     DOS_UNO,
-    DOS_DOS,
-    CUATRO_DOS;
 
-    companion object {
-        /** Según el tamaño real del widget: 4 de ancho, 2 de alto (o más), o el de 1 de alto. */
-        fun de(tamano: DpSize): Diseno = when {
-            tamano.width >= 200.dp -> CUATRO_DOS
-            tamano.height >= 80.dp -> DOS_DOS
-            else -> DOS_UNO
-        }
-    }
+    /** 2×2 («Nori»). */
+    DOS_DOS,
+
+    /** 4×2 («Nori y tus hábitos»). */
+    CUATRO_DOS,
 }

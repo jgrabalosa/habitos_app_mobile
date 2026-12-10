@@ -380,6 +380,50 @@ sale. **Nunca nombra lo que faltó** (D-70): solo hechos, días completos
 `test/tarjeta_semana_test.dart`. Evento `semana_vista`. Detalle en
 `docs/funcionamiento/estructura-de-la-app.md`.
 
+## Los tres widgets de Nori (T-166)
+
+El widget nativo (Kotlin + Glance, `android/app/src/main/kotlin/com/norday/habitos/widget/`)
+son **tres widgets, uno por tamaño** (en los Xiaomi no se deja estirar los de
+otras apps). Una sola clase, `NoriWidget(diseno)`, con `SizeMode.Exact`; cada
+receptor le da su `Diseno`, su `xml/…_info.xml` y su `<receiver>` del manifiesto:
+
+| En la lista | Receptor | `Diseno` | `xml/` | Tamaño |
+|---|---|---|---|---|
+| «Nori» | `NoriWidgetReceiver` (**no cambiarle el nombre**: los ya puestos dependen de él) | `DOS_DOS` | `nori_widget_info.xml` | 2×2, 110 × 110 dp |
+| «Nori pequeño» | `NoriWidgetPequenoReceiver` | `DOS_UNO` | `nori_widget_pequeno_info.xml` | 2×1, 110 × 40 dp |
+| «Nori y tus hábitos» | `NoriWidgetAnchoReceiver` | `CUATRO_DOS` | `nori_widget_ancho_info.xml` | 4×2, 250 × 110 dp |
+
+Ninguno se redimensiona. Los tres nombres completos están en
+`lib/services/widget_habits.dart` (`receptoresWidgetNori`) y se pasan a
+`WidgetNori.iniciar(nombresAndroid: …)`; `anclar` usa el primero (el 2×2).
+
+**Diseño.** Fondo: si existe `nori_imagen_cuarto` y se abre, el PNG del cuarto
+recortado (`ContentScale.Crop`) a todo el widget (en 4×2, solo el rincón de la
+izquierda, el 42 % del ancho), con un velo del color de fondo de la identidad al
+55 % abajo; si no, el fondo de siempre (color de la identidad con estrellas,
+neón o lápiz). Sin sesión no hay cuarto.
+- **2×2:** Nori grande abajo a la izquierda; abajo a la derecha, el anillo (64 dp,
+  grosor 6: el arco en `nori_color_acento` y el resto en `nori_color_texto_suave`
+  al 30 %) con «1/3» dentro. El anillo es un `Bitmap` pintado con `Canvas`
+  (`Anillo.kt`): Glance no dibuja arcos.
+- **2×1:** Nori a la izquierda y «1 / 3» grande a la derecha, con «hoy» debajo.
+- **4×2:** el rincón con Nori y, a la derecha, `nori_texto_progreso_corto`
+  («1 de 3») y hasta 4 hábitos de `nori_habitos_hoy` (casilla con ✓ si `h`; el
+  nombre en una línea, con puntos suspensivos). Sin hábitos, la frase de hoy.
+- Sin sesión: el huevo dormido e «Inicia sesión para ver tu día». Un día nuevo:
+  «Empieza cuando quieras», sin cifras ni anillo. TalkBack lee
+  `nori_texto_accesible` y, en 4×2, los hábitos con «hecho»/«pendiente».
+- Desde el widget **no se marca nada**: tocar abre la app.
+
+**Claves que usa** (contrato del core, `docs/funcionamiento/widget-nori.md`):
+las de siempre más `nori_imagen_cuarto` y `nori_habitos_hoy`. Qué se pinta lo
+decide `QuePintar.kt` (función pura, con tests JVM en `QuePintarTest.kt`).
+
+**Los hábitos de hoy** los publica `DashboardScreen._publicarProgreso` con
+`publicarProgresoDia(habitos: …)`: `habitosParaElWidget` (`dashboard_logica.dart`)
+da nombre y si está hecho, con los pendientes primero y luego los hechos, como en
+la pantalla de Hoy. El core se queda con 4 y solo escribe los del día de hoy.
+
 ## Dónde se ofrece el widget de Nori (T-009g)
 
 La hoja «Nori en tu pantalla de inicio» (`HojaWidgetNori`; su entrada del Menú

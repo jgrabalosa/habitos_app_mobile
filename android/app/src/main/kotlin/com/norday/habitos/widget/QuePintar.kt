@@ -45,7 +45,37 @@ data class Pintado(
     /** El progreso corto del tamaño 2×1 («3 de 5»). Cae al progreso normal si falta. */
     val textoProgresoCorto: String?,
     val textoAccesible: String?,
-)
+    /**
+     * Ruta absoluta del PNG del cuarto (nori_imagen_cuarto, T-166), o null si no
+     * hay: entonces el fondo es el de la identidad. Quien pinta la prueba primero.
+     */
+    val rutaCuarto: String? = null,
+    /** Hasta [MAX_HABITOS] hábitos de hoy (nori_habitos_hoy). Vacío sin ellos o si no son de hoy. */
+    val habitos: List<HabitoWidget> = emptyList(),
+) {
+    /** El arco del anillo, en grados (0 a 360): lo hecho de hoy. 0 sin cifras (0/0). */
+    val barridoAnillo: Float
+        get() = if (hayCifras) avance.coerceIn(0f, 1f) * 360f else 0f
+
+    /** «1/3», dentro del anillo del 2×2. Sin idioma: son solo cifras. Null sin cifras de hoy. */
+    val cifras: String?
+        get() = if (hayCifras) "$hechos/$total" else null
+
+    /** «1 / 3», grande, en el 2×1. Null sin cifras de hoy. */
+    val cifrasEspaciadas: String?
+        get() = if (hayCifras) "$hechos / $total" else null
+
+    /** TalkBack, en 4×2: el texto accesible y, a continuación, los hábitos con su estado. */
+    fun descripcionConHabitos(hecho: String, pendiente: String): String? {
+        val base = textoAccesible ?: frase
+        if (habitos.isEmpty()) return base
+        val lista = habitos.joinToString(". ") { "${it.nombre}: ${if (it.hecho) hecho else pendiente}" }
+        return if (base.isNullOrBlank()) lista else "${base.trimEnd('.', ' ')}. $lista"
+    }
+}
+
+/** Un hábito de hoy en el widget: el nombre que se ve y si está hecho. */
+data class HabitoWidget(val nombre: String, val hecho: Boolean)
 
 /** Lo que hay en el almacén del widget, ya leído. Las claves, sin el prefijo de Android. */
 data class DatosWidget(
@@ -75,6 +105,10 @@ data class DatosWidget(
     val rutasImagen: Map<String, String> = emptyMap(),
     /** nori_imagen_fase: la fase con la que se dibujaron los PNG vestidos. */
     val imagenFase: String? = null,
+    /** nori_imagen_cuarto: ruta absoluta del PNG del cuarto, o null. */
+    val rutaCuarto: String? = null,
+    /** nori_habitos_hoy: JSON `[{"n":"Leer","h":true}, …]` tal cual. */
+    val habitosHoy: String? = null,
 )
 
 object QuePintar {
@@ -85,7 +119,10 @@ object QuePintar {
     /** El huevo dormido: lo que sale sin sesión y cuando no hay dibujo. */
     const val RUTA_HUEVO_DORMIDO = "assets/mascota/Nori_huevo_dormido.png"
 
-    private val ANIMOS = setOf("dormida", "feliz", "exultante", "triste")
+    /** Los hábitos que caben en el widget 4×2. */
+    const val MAX_HABITOS = 4
+
+    private val ANIMOS =setOf("dormida", "feliz", "exultante", "triste")
 
     /** Un elemento de nori_animos_siguientes: el ánimo que el backend dejó para un día. */
     internal data class DiaSiguiente(val fecha: LocalDate, val animo: String)
@@ -167,7 +204,53 @@ object QuePintar {
             textoProgreso = textoProgreso,
             textoProgresoCorto = textoProgresoCorto,
             textoAccesible = textoAccesible,
+            rutaCuarto = datos.rutaCuarto?.takeIf { it.isNotBlank() },
+            // Los hábitos son del día de nori_progreso_fecha: de otro día, no se enseñan.
+            habitos = if (progresoDeHoy) parsearHabitos(datos.habitosHoy) else emptyList(),
         )
+    }
+
+    /**
+     * Lee nori_habitos_hoy. Vacío si falta o está roto; las entradas que no
+     * encajan se saltan; como mucho [MAX_HABITOS].
+     */
+    internal fun parsearHabitos(json: String?): List<HabitoWidget> {
+        if (json.isNullOrBlank()) return emptyList()
+        return HABITO.findAll(json).mapNotNull { m ->
+            val nombre = desescapar(m.groupValues[1]).trim()
+            if (nombre.isEmpty()) null else HabitoWidget(nombre, m.groupValues[2] == "true")
+        }.take(MAX_HABITOS).toList()
+    }
+
+    /** Deshace los escapes de una cadena JSON (`\"`, `\\`, `\n`, `\uXXXX`…). */
+    private fun desescapar(texto: String): String {
+        if ('\\' !in texto) return texto
+        val salida = StringBuilder()
+        var i = 0
+        while (i < texto.length) {
+            val c = texto[i]
+            if (c != '\\' || i + 1 >= texto.length) {
+                salida.append(c)
+                i++
+                continue
+            }
+            when (val e = texto[i + 1]) {
+                'n', 'r', 't' -> { salida.append(' '); i += 2 }
+                'b', 'f' -> i += 2
+                'u' -> {
+                    val cod = if (i + 6 <= texto.length) texto.substring(i + 2, i + 6).toIntOrNull(16) else null
+                    if (cod != null) {
+                        salida.append(cod.toChar())
+                        i += 6
+                    } else {
+                        salida.append(e)
+                        i += 2
+                    }
+                }
+                else -> { salida.append(e); i += 2 }
+            }
+        }
+        return salida.toString()
     }
 
     /**
@@ -246,5 +329,10 @@ object QuePintar {
         "\\s*\\[\\s*(\\{[^{}]*\\}(\\s*,\\s*\\{[^{}]*\\})*)?\\s*\\]\\s*"
     )
     private val OBJETO = Regex("\\{([^{}]*)\\}")
+
+    /** Un hábito de nori_habitos_hoy: `{"n": "Leer", "h": true}` (el nombre admite `\"`). */
+    private val HABITO = Regex(
+        "\\{\\s*\"n\"\\s*:\\s*\"((?:[^\"\\\\]|\\\\.)*)\"\\s*,\\s*\"h\"\\s*:\\s*(true|false)\\s*\\}"
+    )
     private val PAR = Regex("\"(\\w+)\"\\s*:\\s*\"([^\"]*)\"")
 }

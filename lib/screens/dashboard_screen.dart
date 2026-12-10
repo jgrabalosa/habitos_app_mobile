@@ -1058,6 +1058,7 @@ class _DashboardScreenState extends State<DashboardScreen>
       total: filas.length,
       fecha: DateTime.parse(hoy.fecha),
       avance: avanceDelDia(filas) ?? 0,
+      habitos: habitosParaElWidget(filas),
     );
     if (hoy.viendoHoy) {
       _publicarCierre();

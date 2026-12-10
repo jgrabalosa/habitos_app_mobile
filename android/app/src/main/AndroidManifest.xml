@@ -35,8 +35,9 @@
                 <category android:name="android.intent.category.LAUNCHER"/>
             </intent-filter>
         </activity>
-        <!-- Widget de Nori (T-009a): 2×2 redimensionable, ver res/xml/nori_widget_info.xml.
-             El nombre que usa Dart (widget_habits.dart) es el completo de esta clase. -->
+        <!-- Widget de Nori (T-009a; uno por tamaño desde T-166). El 2×2 es el de
+             siempre y conserva su clase: ver res/xml/nori_widget_info.xml. Los
+             nombres que usa Dart (widget_habits.dart) son los completos de estas clases. -->
         <receiver
             android:name=".widget.NoriWidgetReceiver"
             android:exported="false"
@@ -47,6 +48,30 @@
             <meta-data
                 android:name="android.appwidget.provider"
                 android:resource="@xml/nori_widget_info" />
+        </receiver>
+        <!-- 2×1 -->
+        <receiver
+            android:name=".widget.NoriWidgetPequenoReceiver"
+            android:exported="false"
+            android:label="@string/widget_nori_pequeno_nombre">
+            <intent-filter>
+                <action android:name="android.appwidget.action.APPWIDGET_UPDATE" />
+            </intent-filter>
+            <meta-data
+                android:name="android.appwidget.provider"
+                android:resource="@xml/nori_widget_pequeno_info" />
+        </receiver>
+        <!-- 4×2 -->
+        <receiver
+            android:name=".widget.NoriWidgetAnchoReceiver"
+            android:exported="false"
+            android:label="@string/widget_nori_ancho_nombre">
+            <intent-filter>
+                <action android:name="android.appwidget.action.APPWIDGET_UPDATE" />
+            </intent-filter>
+            <meta-data
+                android:name="android.appwidget.provider"
+                android:resource="@xml/nori_widget_ancho_info" />
         </receiver>
         <!-- El icono pequeño de las notificaciones (FCM: recordatorios, avisos
              de la app y campañas): blanco sobre transparente, porque Android
