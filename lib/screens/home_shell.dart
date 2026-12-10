@@ -447,6 +447,11 @@ class _HomeShellState extends State<HomeShell> with WidgetsBindingObserver {
       },
       child: Scaffold(
         resizeToAvoidBottomInset: false,
+        // Sin pestañas (una hoja de Nori abierta, T-161), lo de abajo es solo
+        // el hueco de la barra del sistema: el cuarto y la hoja se pintan por
+        // detrás y reciben ese margen, así el pie de la hoja queda encima de
+        // los botones de Android (H26).
+        extendBody: _sinPestanas,
         // Sin barra superior. La tenía para el avatar y el nombre, que se
         // fueron con los avatares, y para dos iconos que el menú ya lleva.
         // Quitarla sube el contenido unos 56 px, que es lo que necesitaba la
@@ -477,6 +482,9 @@ class _HomeShellState extends State<HomeShell> with WidgetsBindingObserver {
             // arriba, así que no se puede quitar.
             SafeArea(
               key: const ValueKey('paginas'),
+              // Sin pestañas, la hoja de Nori llega hasta abajo y aparta ella
+              // su pie de la barra del sistema (H26).
+              bottom: !_sinPestanas,
               child: OcultoAlLectorDuranteCierre(
                 child: PageView(
                   controller: _pageController,
@@ -593,7 +601,13 @@ class _HomeShellState extends State<HomeShell> with WidgetsBindingObserver {
   /// movimiento»). Escondida no ocupa alto, no está en el árbol y el lector de
   /// pantalla no la lee.
   Widget _barraEscondible({required bool sinPestanas, required Widget barra}) {
-    const oculta = SizedBox(width: double.infinity);
+    // Escondida, la barra no se queda en 0: deja el hueco de la barra del
+    // sistema. Con un 0, el Scaffold le quita ese margen a la pantalla (cree
+    // que la barra lo cubre) y la hoja de Nori se metía debajo de los botones
+    // de Android (H26). El hueco es transparente: con `extendBody` el cuarto
+    // y la hoja se pintan detrás.
+    final sistema = MediaQuery.paddingOf(context).bottom;
+    final oculta = SizedBox(width: double.infinity, height: sistema);
     if (MediaQuery.disableAnimationsOf(context)) {
       return sinPestanas ? oculta : barra;
     }
@@ -603,15 +617,18 @@ class _HomeShellState extends State<HomeShell> with WidgetsBindingObserver {
       curve: Curves.easeOut,
       builder: (context, visible, _) {
         if (visible == 0) return oculta;
-        return ExcludeSemantics(
-          excluding: sinPestanas,
-          child: IgnorePointer(
-            ignoring: sinPestanas,
-            child: ClipRect(
-              child: Align(
-                alignment: Alignment.topCenter,
-                heightFactor: visible,
-                child: barra,
+        return ConstrainedBox(
+          constraints: BoxConstraints(minHeight: sistema),
+          child: ExcludeSemantics(
+            excluding: sinPestanas,
+            child: IgnorePointer(
+              ignoring: sinPestanas,
+              child: ClipRect(
+                child: Align(
+                  alignment: Alignment.topCenter,
+                  heightFactor: visible,
+                  child: barra,
+                ),
               ),
             ),
           ),
