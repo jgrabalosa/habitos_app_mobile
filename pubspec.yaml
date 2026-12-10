@@ -18,7 +18,7 @@ dependencies:
     git:
       url: https://github.com/jgrabalosa/norday_flutter_core.git
       # PROVISIONAL (prueba 4-dic): rama wip-prueba-4dic del core (la prueba del 3-dic, los 7 PR del core del 4-dic, Logros, T-123a a T-123d, la tienda, T-126 a T-130, T-131, el paso 6 de la tienda, T-132a a T-132c, T-142, T-143, T-144, T-145 la tanda de la tienda, T-138 a T-141 y T-146, el recetario, T-133, las sombras con Impeller, T-152, y los ajustes de la prueba del 9-dic, T-153a, T-154a a T-154c y T-156). No mergear a main con esto.
-      ref: df27b17b6c977bda4b8e40b0db10f898e8076f55
+      ref: 1fe6e8f7d013958603bceebbf34b678c3a292952
   intl: any
   cupertino_icons: ^1.0.8
   shared_preferences: ^2.5.5
