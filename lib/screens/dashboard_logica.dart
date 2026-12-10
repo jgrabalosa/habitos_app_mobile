@@ -134,3 +134,13 @@ bool entradaDejaDiaHecho(FilaHoy antes, int minutos) =>
     minutos > 0 &&
     !antes.diaHechoMinutos &&
     diaHechoEnMinutos(antes.minutosHechos + minutos, antes.minutosObjetivo);
+
+/// Los hábitos de hoy para el widget de Nori (`nori_habitos_hoy`), en el orden
+/// de la pantalla de Hoy: primero los pendientes y luego los hechos, cada grupo
+/// con el orden que trae `/hoy`. El core se queda con los cuatro primeros.
+List<HabitoDelDia> habitosParaElWidget(List<FilaHoy> filas) => [
+  for (final f in filas.where((f) => !f.hecho))
+    HabitoDelDia(nombre: f.habito.nombre, hecho: false),
+  for (final f in filas.where((f) => f.hecho))
+    HabitoDelDia(nombre: f.habito.nombre, hecho: true),
+];
