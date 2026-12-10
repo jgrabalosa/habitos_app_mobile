@@ -228,6 +228,46 @@ void main() {
       });
     }
 
+    // H26: sin pestañas, el pie de la hoja («Comprar comida») se quedaba
+    // debajo de la barra del sistema y no se podía tocar.
+    for (final reducir in [false, true]) {
+      testWidgets('el pie de la hoja queda encima de la barra del sistema'
+          '${reducir ? ' (reducir movimiento)' : ''}', (tester) async {
+        final l = await textos();
+        final core = lookupNordayCoreLocalizations(const Locale('es'));
+        if (reducir) {
+          tester.platformDispatcher.accessibilityFeaturesTestValue =
+              const FakeAccessibilityFeatures(disableAnimations: true);
+          addTearDown(
+            tester.platformDispatcher.clearAccessibilityFeaturesTestValue,
+          );
+        }
+        tester.view.padding = const FakeViewPadding(bottom: 48);
+        tester.view.viewPadding = const FakeViewPadding(bottom: 48);
+        await montar(tester);
+        await irANoriConCuarto(tester, l);
+
+        await tester.tap(find.text(core.casaComer));
+        await asentarBarra(tester);
+        expect(find.byType(NavigationBar), findsNothing);
+
+        final pie = find.text(core.hojaComprarComida);
+        expect(pie, findsOneWidget);
+        final altoPantalla = tester.view.physicalSize.height;
+        expect(
+          tester.getRect(pie).bottom,
+          lessThanOrEqualTo(altoPantalla - 48),
+        );
+        // Y la hoja sigue llegando abajo del todo, detrás de la barra del
+        // sistema (sin una franja de otro color).
+        expect(
+          tester.getRect(find.byKey(const ValueKey('hoja_nori'))).bottom,
+          altoPantalla,
+        );
+        await desmontar(tester);
+      });
+    }
+
     testWidgets('deslizar de lado no cambia de pestaña', (tester) async {
       final l = await textos();
       final core = lookupNordayCoreLocalizations(const Locale('es'));
