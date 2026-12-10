@@ -2,5 +2,12 @@
 <resources>
     <string name="widget_nori_nombre">Nori</string>
     <string name="widget_nori_descripcion">O Nori e como vai o teu dia, sempre à vista</string>
+    <string name="widget_nori_hoy">hoje</string>
+    <string name="widget_nori_habito_hecho">feito</string>
+    <string name="widget_nori_habito_pendiente">por fazer</string>
+    <string name="widget_nori_pequeno_nombre">Nori pequeno</string>
+    <string name="widget_nori_pequeno_descripcion">O Nori e o teu progresso de hoje, numa tira pequena</string>
+    <string name="widget_nori_ancho_nombre">Nori e os teus hábitos</string>
+    <string name="widget_nori_ancho_descripcion">O quarto do Nori e os hábitos de hoje, num relance</string>
     <string name="widget_nori_sin_sesion">Inicia sessão para veres o teu dia</string>
 </resources>

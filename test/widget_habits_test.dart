@@ -2,9 +2,10 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:habitos_app_mobile/services/widget_habits.dart';
 import 'package:norday_flutter_core/norday_flutter_core.dart';
 
-/// El arranque del widget de Nori (T-009a): tras [iniciarWidgetHabits],
-/// `WidgetNori` queda iniciado y con el nombre completo del receptor. Se usan
-/// los seams del core para no tocar la plataforma.
+/// El arranque del widget de Nori (T-009a, tres receptores en T-166): tras
+/// [iniciarWidgetHabits], `WidgetNori` queda iniciado y repinta los tres
+/// receptores con su nombre completo. Se usan los seams del core para no tocar
+/// la plataforma.
 void main() {
   TestWidgetsFlutterBinding.ensureInitialized();
 
@@ -19,28 +20,31 @@ void main() {
     expect(WidgetNori.iniciado, isFalse);
   });
 
-  test('iniciarWidgetHabits arranca WidgetNori', () async {
-    final repintados = <String>[];
-    WidgetNori.repintar = (nombre) async => repintados.add(nombre);
+  test(
+    'iniciarWidgetHabits arranca WidgetNori con los tres receptores',
+    () async {
+      final repintados = <String>[];
+      WidgetNori.repintar = (nombre) async => repintados.add(nombre);
 
-    iniciarWidgetHabits();
-    await WidgetNori.pendiente;
+      iniciarWidgetHabits();
+      await WidgetNori.pendiente;
 
-    expect(WidgetNori.iniciado, isTrue);
-    expect(repintados, [receptorWidgetNori]);
-  });
+      expect(WidgetNori.iniciado, isTrue);
+      expect(repintados, [
+        'com.norday.habitos.widget.NoriWidgetReceiver',
+        'com.norday.habitos.widget.NoriWidgetPequenoReceiver',
+        'com.norday.habitos.widget.NoriWidgetAnchoReceiver',
+      ]);
+    },
+  );
 
-  test('el receptor se pasa con su nombre completo, no el corto', () async {
-    final repintados = <String>[];
-    WidgetNori.repintar = (nombre) async => repintados.add(nombre);
-
-    iniciarWidgetHabits();
-    await WidgetNori.pendiente;
-
+  test('los receptores se pasan con su nombre completo, no el corto', () {
     expect(receptorWidgetNori, 'com.norday.habitos.widget.NoriWidgetReceiver');
-    expect(
-      WidgetNori.parametroDeRepintado(receptorWidgetNori).qualifiedAndroidName,
-      receptorWidgetNori,
-    );
+    for (final nombre in receptoresWidgetNori) {
+      expect(
+        WidgetNori.parametroDeRepintado(nombre).qualifiedAndroidName,
+        nombre,
+      );
+    }
   });
 }

@@ -1,6 +1,8 @@
 <?xml version="1.0" encoding="utf-8"?>
-<!-- 2×2 por defecto. Tamaños de Android: n celdas miden 70n − 30 dp. Por eso
-     2×1 es 110×40 dp y 4×2 es 250×110 dp. -->
+<!-- El 2×2 («Nori»), sin redimensionar. Es el receptor de siempre
+     (NoriWidgetReceiver): los widgets ya puestos siguen funcionando.
+     Tamaños de Android: n celdas miden 70n − 30 dp. Por eso 2×1 es 110×40 dp,
+     2×2 es 110×110 dp y 4×2 es 250×110 dp (T-166: un widget por tamaño). -->
 <appwidget-provider xmlns:android="http://schemas.android.com/apk/res/android"
     android:description="@string/widget_nori_descripcion"
     android:initialLayout="@layout/widget_nori_preview"
@@ -10,10 +12,6 @@
     android:minHeight="110dp"
     android:targetCellWidth="2"
     android:targetCellHeight="2"
-    android:minResizeWidth="110dp"
-    android:minResizeHeight="40dp"
-    android:maxResizeWidth="250dp"
-    android:maxResizeHeight="110dp"
-    android:resizeMode="horizontal|vertical"
+    android:resizeMode="none"
     android:updatePeriodMillis="1800000"
     android:widgetCategory="home_screen" />
