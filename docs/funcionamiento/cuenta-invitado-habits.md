@@ -1,54 +1,50 @@
 # Cuenta de invitado en Habits (T-107g)
 
-Quien abre Habits por primera vez **no ve el login**: el móvil crea una cuenta
-de invitado (`proveedorAuth` `INVITADO`) y la persona va directa a elegir
-identidad y al recorrido de siempre. Ya registrará su cuenta después con la
-hoja «Guarda a Nori». Lo de la cuenta de invitado en sí vive en el core:
-`docs/funcionamiento/cuenta-invitado.md` del paquete.
+Sin sesión, Habits **abre la bienvenida del core** (`BienvenidaScreen`, D-99,
+T-170) con «Continuar con Google», «Entrar con mi correo» y «Empezar sin
+cuenta». Solo esta última crea una cuenta de invitado (`proveedorAuth`
+`INVITADO`); la persona va a elegir identidad y al recorrido de siempre. Ya
+registrará su cuenta después con la hoja «Guarda a Nori». Lo de la cuenta de
+invitado en sí vive en el core: `docs/funcionamiento/cuenta-invitado.md` del
+paquete.
 
 ## Cómo arranca (`SplashScreen._checkSession`, `main.dart`)
 
 Primero, como siempre: versión mínima y sesión caducada. Con token, el arranque
-no cambia. Sin token y sin sesión caducada:
+no cambia. Sin token:
 
-1. **Hay un invitado guardado** (`ApiServiceCore.hayInvitadoGuardado()`) →
-   entra como invitado: vuelve a su cuenta.
-2. **Primera vez en este móvil** → entra como invitado (cuenta nueva). Es
-   primera vez si en `SharedPreferences` no está `invitado_arranque_hecho`
-   **ni** `resena_dias_uso`.
-3. **Cualquier otro caso** → `LoginScreen`, como siempre.
+1. **Sesión caducada** → `LoginScreen(sesionCaducada: true)`, con el aviso.
+2. **Hay un invitado guardado** (`ApiServiceCore.hayInvitadoGuardado()`) →
+   entra con él sin preguntar: vuelve a su cuenta. Si entrar lanza (sin red,
+   5xx) → la bienvenida.
+3. **Cualquier otro caso** → `BienvenidaScreen(destinoTrasLogin:,
+   destinoTrasInvitado: destinoConIdentidad)`. No se llama a
+   `entrarComoInvitado`.
 
 Entrar pasa por el seam `SplashScreen.entrarComoInvitado` (por defecto
 `SesionInvitado.entrarComoInvitadoEnLaApp`, del core). Con su respuesta:
-`destinoConIdentidad(ctx, esNuevo, posee, usuarioId, alTenerCuenta: …)`.
+`destinoConIdentidad(ctx, esNuevo, posee, usuarioId)`.
 
-Si entrar lanza (sin red, 5xx) → `LoginScreen` y **la marca no se guarda**, así
-que el siguiente arranque lo vuelve a intentar.
+`alCaducarSesion` (sesión que caduca con la app abierta) sigue llevando al
+login con el aviso.
 
-## La marca `invitado_arranque_hecho` y `resena_dias_uso`
+## Cerrar sesión
 
-- `invitado_arranque_hecho` (`bool`, `SharedPreferences`): se escribe **solo
-  cuando entrar como invitado ha salido bien**. Sobrevive al cierre de sesión.
-- `resena_dias_uso` (la escribe Hoy el primer día de uso, ver
-  `estructura-de-la-app.md`) también sobrevive al cierre de sesión. Se mira
-  porque las personas que ya usaban la app **antes** de que existiera el
-  invitado no tienen la marca nueva: sin esta comprobación, quien cerró sesión
-  iría a una cuenta de invitado vacía en vez de al login.
-- Las preferencias (`FlutterSharedPreferences.xml`) y el almacén seguro
-  (`FlutterSecureStorage.xml`) **no van en la copia de Android** (H1, 10-dic,
-  T-167): si volvieran al reinstalar, `resena_dias_uso` haría creer a
-  `_debeEntrarComoInvitado` que la app ya se usó y no habría forma de entrar
-  como invitado. Reglas en `android/app/src/main/res/xml/copia_android_12.xml`
-  y `copia_android_antiguo.xml`, enlazadas desde `<application>`.
+`HomeShell._logout` lleva a la **bienvenida** (con el mismo
+`destinoTrasInvitado`), no al login.
 
-## «Ya tengo cuenta»
+## Lo que ya no existe
 
-`destinoConIdentidad` acepta `VoidCallback? alTenerCuenta` y se lo pasa a
-`EleccionIdentidadScreen`. Solo lo pone el arranque del invitado. Al pulsarlo:
-`ApiServiceCore.logout()` (olvida al invitado recién creado),
-`limpiarProgresoDia()` y `pushAndRemoveUntil` a
-`LoginScreen(destinoTrasLogin: destinoTrasLogin)`. Sin `alTenerCuenta`, la
-pantalla es la de siempre.
+- La entrada automática de «la primera vez» y la marca
+  `invitado_arranque_hecho`: ya no se lee ni se escribe. `resena_dias_uso` es
+  solo de la reseña.
+- «Ya tengo cuenta» en la elección de identidad del invitado
+  (`_yaTengoCuenta` y el parámetro `alTenerCuenta` de `destinoConIdentidad`): la
+  bienvenida ya ofrece Google y el correo antes de crear nada. El parámetro de
+  `EleccionIdentidadScreen` del core se queda.
+- Las preferencias y el almacén seguro **no van en la copia de Android** (H1,
+  10-dic, T-167). Reglas en `android/app/src/main/res/xml/copia_android_12.xml`
+  y `copia_android_antiguo.xml`.
 
 ## El Menú de un invitado (`mostrarMenuShell(esInvitado: …)`)
 
@@ -66,4 +62,5 @@ pantalla es la de siempre.
 - Los avisos para guardar la cuenta (al terminar el primer día y cuando Nori
   sale del huevo) son de T-107h.
 
-Tests: `arranque_invitado_test.dart`, `menu_invitado_test.dart`.
+Tests: `arranque_invitado_test.dart`, `menu_invitado_test.dart`,
+`home_shell_cerrar_sesion_test.dart`.

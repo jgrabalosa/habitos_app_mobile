@@ -5,6 +5,10 @@ Movido tal cual del `CLAUDE.md` (sección «Qué vive aquí»). Ver también
 `habitos-de-minutos.md`. «Ver abajo» de `widgets/` se refiere al último
 párrafo de este fichero.
 
+- **El arranque (T-170, D-99):** sin sesión, el splash abre la
+  `BienvenidaScreen` del core (con un invitado guardado entra solo; con la
+  sesión caducada, el login); cerrar sesión también va a ella. Ver
+  `cuenta-invitado-habits.md`.
 - `screens/` — `HomeShell` (las pestañas Hoy, Mascota y Hábitos, y el menú),
   `DashboardScreen` (Hoy) y `dashboard_logica.dart` (sus decisiones sin
   widgets ni red, para poder probarlas), la lista de hábitos

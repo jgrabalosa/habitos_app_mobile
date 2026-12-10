@@ -16,8 +16,8 @@ import 'package:habitos_app_mobile/main.dart';
 import 'package:norday_flutter_core/norday_flutter_core.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
-/// El arranque sin sesión: la primera vez en el móvil se entra como invitado;
-/// quien ya usó la app y cerró sesión, o no puede entrar, va al login.
+/// El arranque sin sesión (D-99, T-170): con un invitado guardado se entra con
+/// él; sin él, la bienvenida; con la sesión caducada, el login.
 void main() {
   TestWidgetsFlutterBinding.ensureInitialized();
   GoogleFonts.config.allowRuntimeFetching = false;
@@ -100,34 +100,34 @@ void main() {
   Future<bool?> marca() async => (await SharedPreferences.getInstance())
       .getBool('invitado_arranque_hecho');
 
-  testWidgets('primera vez: entra como invitado, guarda la marca y abre la '
-      'elección con «Ya tengo cuenta»', (tester) async {
-    invitadoQueEntra();
-    await arrancar(tester);
-
-    expect(llamadas, 1);
-    expect(find.byType(EleccionIdentidadScreen), findsOneWidget);
-    expect(find.text('Ya tengo cuenta'), findsOneWidget);
-    expect(find.byType(LoginScreen), findsNothing);
-    expect(await marca(), isTrue);
-  });
-
-  testWidgets('con resena_dias_uso y sin invitado guardado: va al login', (
-    tester,
-  ) async {
-    SharedPreferences.setMockInitialValues({'resena_dias_uso': 3});
+  testWidgets('sin token y sin invitado guardado: la bienvenida, sin entrar '
+      'como invitado y sin escribir la marca', (tester) async {
     invitadoQueEntra();
     await arrancar(tester);
 
     expect(llamadas, 0);
-    expect(find.byType(LoginScreen), findsOneWidget);
+    expect(find.byType(BienvenidaScreen), findsOneWidget);
+    expect(find.byType(LoginScreen), findsNothing);
     expect(await marca(), isNull);
   });
 
-  testWidgets('con un invitado guardado entra aunque haya resena_dias_uso', (
+  testWidgets('con resena_dias_uso y la marca de antes: la bienvenida', (
     tester,
   ) async {
-    SharedPreferences.setMockInitialValues({'resena_dias_uso': 3});
+    SharedPreferences.setMockInitialValues({
+      'resena_dias_uso': 3,
+      'invitado_arranque_hecho': true,
+    });
+    invitadoQueEntra();
+    await arrancar(tester);
+
+    expect(llamadas, 0);
+    expect(find.byType(BienvenidaScreen), findsOneWidget);
+  });
+
+  testWidgets('con un invitado guardado entra con él, sin «Ya tengo cuenta»', (
+    tester,
+  ) async {
     FlutterSecureStorage.setMockInitialValues({
       'invitado_secreto': 'a' * 43,
       'invitado_usuario_id': '5',
@@ -136,13 +136,20 @@ void main() {
     await arrancar(tester);
 
     expect(llamadas, 1);
+    expect(find.byType(BienvenidaScreen), findsNothing);
     expect(find.byType(LoginScreen), findsNothing);
     expect(find.byType(EleccionIdentidadScreen), findsOneWidget);
+    expect(find.text('Ya tengo cuenta'), findsNothing);
+    expect(await marca(), isNull);
   });
 
-  testWidgets('si entrar como invitado lanza: login y sin marca', (
+  testWidgets('si entrar con el invitado guardado lanza: la bienvenida', (
     tester,
   ) async {
+    FlutterSecureStorage.setMockInitialValues({
+      'invitado_secreto': 'a' * 43,
+      'invitado_usuario_id': '5',
+    });
     SplashScreen.entrarComoInvitado = () async {
       llamadas++;
       throw Exception('sin red');
@@ -150,7 +157,17 @@ void main() {
     await arrancar(tester);
 
     expect(llamadas, 1);
+    expect(find.byType(BienvenidaScreen), findsOneWidget);
+  });
+
+  testWidgets('con la sesión caducada: el login con el aviso', (tester) async {
+    // Un token que no es un JWT legible cuenta como caducado.
+    FlutterSecureStorage.setMockInitialValues({'token': 'caducado'});
+    invitadoQueEntra();
+    await arrancar(tester);
+
+    expect(llamadas, 0);
     expect(find.byType(LoginScreen), findsOneWidget);
-    expect(await marca(), isNull);
+    expect(find.byType(BienvenidaScreen), findsNothing);
   });
 }

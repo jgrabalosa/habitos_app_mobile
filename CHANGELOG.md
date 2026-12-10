@@ -185,6 +185,9 @@ Para anunciar: nada.
 
 ### Novedades
 
+- Al abrir la app sin cuenta, y al cerrar sesión, ves una bienvenida con
+  «Continuar con Google», «Entrar con mi correo» y «Empezar sin cuenta». Ya no
+  se entra sola como invitado la primera vez, y desaparece «Ya tengo cuenta».
 - El icono de la app es ahora Nori, también con los iconos con tema de Android.
 - Hasta el 7 de enero, Nori lleva en el icono el gorro de Papá Noel (con los
   iconos con tema, la silueta de siempre).

@@ -46,13 +46,11 @@ Widget destinoConIdentidad(
   BuildContext context,
   bool mostrarOnboarding,
   bool? poseeIdentidad,
-  int usuarioId, {
-  VoidCallback? alTenerCuenta,
-}) {
+  int usuarioId,
+) {
   if (poseeIdentidad == false) {
     return EleccionIdentidadScreen(
       usuarioId: usuarioId,
-      alTenerCuenta: alTenerCuenta,
       alElegir: () {
         // El core deja la elegida en identidadEquipadaNotifier justo antes de
         // llamar aquí. No se espera: medir no bloquea la navegación.
@@ -348,7 +346,10 @@ class _HomeShellState extends State<HomeShell> with WidgetsBindingObserver {
       Navigator.pushReplacement(
         context,
         MaterialPageRoute(
-          builder: (_) => const LoginScreen(destinoTrasLogin: destinoTrasLogin),
+          builder: (_) => const BienvenidaScreen(
+            destinoTrasLogin: destinoTrasLogin,
+            destinoTrasInvitado: destinoConIdentidad,
+          ),
         ),
       );
     }

@@ -199,24 +199,6 @@ class _Sesion {
   });
 }
 
-/// «Ya tengo cuenta» de la elección de identidad del invitado recién creado:
-/// se olvida a ese invitado y se va al login.
-Future<void> _yaTengoCuenta(BuildContext context) async {
-  await ApiServiceCore.logout();
-  limpiarProgresoDia();
-  if (!context.mounted) return;
-  Navigator.pushAndRemoveUntil(
-    context,
-    MaterialPageRoute(
-      builder: (_) => const LoginScreen(destinoTrasLogin: destinoTrasLogin),
-    ),
-    (_) => false,
-  );
-}
-
-/// Marca de que este móvil ya arrancó una vez como invitado.
-const claveInvitadoArranqueHecho = 'invitado_arranque_hecho';
-
 class SplashScreen extends StatelessWidget {
   const SplashScreen({super.key});
 
@@ -225,17 +207,6 @@ class SplashScreen extends StatelessWidget {
   @visibleForTesting
   static Future<({Usuario usuario, bool esNuevo, bool? posee})> Function()
   entrarComoInvitado = SesionInvitado.entrarComoInvitadoEnLaApp;
-
-  /// Sin token y sin sesión caducada: ¿se entra como invitado? Sí si el móvil
-  /// guarda un invitado (vuelve a su cuenta) o si es la primera vez. Primera
-  /// vez es que no está la marca propia ni `resena_dias_uso`, que escribe Hoy
-  /// el primer día de uso y sobrevive al cierre de sesión: quien ya usó la app
-  /// y cerró sesión sigue yendo al login.
-  Future<bool> _debeEntrarComoInvitado(SharedPreferences prefs) async {
-    if (await ApiServiceCore.hayInvitadoGuardado()) return true;
-    return !prefs.containsKey(claveInvitadoArranqueHecho) &&
-        !prefs.containsKey('resena_dias_uso');
-  }
 
   Future<_Sesion> _checkSession() async {
     // Lo primero: una versión por debajo de la mínima no pasa de aquí. Si el
@@ -251,14 +222,12 @@ class SplashScreen extends StatelessWidget {
     final token = await ApiServiceCore.getToken();
     final prefs = await SharedPreferences.getInstance();
     if (token == null) {
-      if (!await _debeEntrarComoInvitado(prefs)) {
+      // Sin invitado guardado: la bienvenida (D-99), que pregunta.
+      if (!await ApiServiceCore.hayInvitadoGuardado()) {
         return const _Sesion(null, null, null);
       }
       try {
         final r = await entrarComoInvitado();
-        // Solo con la entrada buena: si falla, el siguiente arranque lo
-        // vuelve a intentar.
-        await prefs.setBool(claveInvitadoArranqueHecho, true);
         return _Sesion(
           'invitado',
           r.usuario.usuarioId,
@@ -267,7 +236,7 @@ class SplashScreen extends StatelessWidget {
           esNuevo: r.esNuevo,
         );
       } catch (_) {
-        // Sin red o 5xx: el login de siempre.
+        // Sin red o 5xx: la bienvenida.
         return const _Sesion(null, null, null);
       }
     }
@@ -316,13 +285,15 @@ class SplashScreen extends StatelessWidget {
                     sesion.esNuevo,
                     sesion.poseeIdentidad,
                     sesion.usuarioId ?? 0,
-                    alTenerCuenta: sesion.invitado
-                        ? () => unawaited(_yaTengoCuenta(ctx))
-                        : null,
                   )
-                : LoginScreen(
+                : sesion.caducada
+                ? const LoginScreen(
                     destinoTrasLogin: destinoTrasLogin,
-                    sesionCaducada: sesion.caducada,
+                    sesionCaducada: true,
+                  )
+                : const BienvenidaScreen(
+                    destinoTrasLogin: destinoTrasLogin,
+                    destinoTrasInvitado: destinoConIdentidad,
                   ),
           ),
         );
