@@ -34,6 +34,12 @@ que el siguiente arranque lo vuelve a intentar.
   porque las personas que ya usaban la app **antes** de que existiera el
   invitado no tienen la marca nueva: sin esta comprobación, quien cerró sesión
   iría a una cuenta de invitado vacía en vez de al login.
+- Las preferencias (`FlutterSharedPreferences.xml`) y el almacén seguro
+  (`FlutterSecureStorage.xml`) **no van en la copia de Android** (H1, 10-dic,
+  T-167): si volvieran al reinstalar, `resena_dias_uso` haría creer a
+  `_debeEntrarComoInvitado` que la app ya se usó y no habría forma de entrar
+  como invitado. Reglas en `android/app/src/main/res/xml/copia_android_12.xml`
+  y `copia_android_antiguo.xml`, enlazadas desde `<application>`.
 
 ## «Ya tengo cuenta»
 

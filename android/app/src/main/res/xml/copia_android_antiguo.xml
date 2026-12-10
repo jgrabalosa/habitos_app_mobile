@@ -1,0 +1,13 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Android 11 o anterior (T-167, hallazgo H1). Las preferencias de Flutter y
+     el almacén seguro no entran en la copia de Android:
+     - FlutterSharedPreferences: al reinstalar devolvían `resena_dias_uso` y
+       `_debeEntrarComoInvitado` creía que la app ya se usó: iba al login y no
+       había forma de entrar como invitado.
+     - FlutterSecureStorage: al volver de la copia no se puede leer con las
+       claves nuevas del móvil.
+     Lo demás de la app puede seguir copiándose (allowBackup no se toca). -->
+<full-backup-content>
+    <exclude domain="sharedpref" path="FlutterSharedPreferences.xml"/>
+    <exclude domain="sharedpref" path="FlutterSecureStorage.xml"/>
+</full-backup-content>
