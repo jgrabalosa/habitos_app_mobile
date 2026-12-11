@@ -17,8 +17,8 @@ dependencies:
   norday_flutter_core:
     git:
       url: https://github.com/jgrabalosa/norday_flutter_core.git
-      # PROVISIONAL (prueba 4-dic): rama wip-prueba-4dic del core (la prueba del 3-dic, los 7 PR del core del 4-dic, Logros, T-123a a T-123d, la tienda, T-126 a T-130, T-131, el paso 6 de la tienda, T-132a a T-132c, T-142, T-143, T-144, T-145 la tanda de la tienda, T-138 a T-141 y T-146, el recetario, T-133, las sombras con Impeller, T-152, y los ajustes de la prueba del 9-dic, T-153a, T-154a a T-154c y T-156;, las cinco Nori suavizadas del 10-dic, la tanda de la auditoría del 10 y 11-dic, T-168 a T-187c, y H30 a H34 del 11-dic, T-199 a T-202). No mergear a main con esto.
-      ref: 23fb03cc20916166f978f434be6550ddce4e3c9d
+      # PROVISIONAL (prueba 4-dic): rama wip-prueba-4dic del core (la prueba del 3-dic, los 7 PR del core del 4-dic, Logros, T-123a a T-123d, la tienda, T-126 a T-130, T-131, el paso 6 de la tienda, T-132a a T-132c, T-142, T-143, T-144, T-145 la tanda de la tienda, T-138 a T-141 y T-146, el recetario, T-133, las sombras con Impeller, T-152, y los ajustes de la prueba del 9-dic, T-153a, T-154a a T-154c y T-156, las cinco Nori suavizadas del 10-dic, la tanda de la auditoría del 10 y 11-dic, T-168 a T-187c, H30 a H34 del 11-dic, T-199 a T-202, y las maquetas del 11-dic, T-205 y T-207). No mergear a main con esto.
+      ref: 736c85496b136e257447fa0158e1ecd0a0c84c08
   intl: any
   cupertino_icons: ^1.0.8
   shared_preferences: ^2.5.5
