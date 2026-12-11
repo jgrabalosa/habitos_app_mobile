@@ -9,6 +9,6 @@
     android:viewportHeight="10">
     <path
         android:strokeColor="#FFFFFFFF"
-        android:strokeWidth="2"
+        android:strokeWidth="1"
         android:pathData="M0,10 L10,0" />
 </vector>

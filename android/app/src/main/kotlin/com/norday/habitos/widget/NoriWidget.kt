@@ -39,6 +39,7 @@ import androidx.glance.semantics.semantics
 import androidx.glance.text.FontWeight
 import androidx.glance.text.Text
 import androidx.glance.text.TextAlign
+import androidx.glance.text.TextDecoration
 import androidx.glance.text.TextStyle
 import androidx.glance.unit.ColorProvider
 import com.norday.habitos.MainActivity
@@ -90,6 +91,9 @@ class NoriWidget(private val diseno: Diseno = Diseno.DOS_DOS) : GlanceAppWidget(
         val colorTexto = prefs.entero(CLAVE_COLOR_TEXTO) ?: COLOR_TEXTO_POR_DEFECTO
         val colorAcento = prefs.entero(CLAVE_COLOR_ACENTO) ?: COLOR_ACENTO_POR_DEFECTO
         val colorTextoSuave = prefs.entero(CLAVE_COLOR_TEXTO_SUAVE) ?: COLOR_TEXTO_SUAVE_POR_DEFECTO
+        // Lo hecho va en `success`; si el core aún no lo manda, en el acento.
+        val colorExito = prefs.entero(CLAVE_COLOR_EXITO)
+        val colorHecho = EstiloWidget.colorHecho(colorExito, colorAcento)
 
         val dibujo = leerDibujo(context, pintado)
         val cuarto = pintado.rutaCuarto?.let { BitmapFactory.decodeFile(it) }
@@ -147,7 +151,7 @@ class NoriWidget(private val diseno: Diseno = Diseno.DOS_DOS) : GlanceAppWidget(
                     textoSinCifras = textoSinCifras,
                     sinSesion = sinSesion,
                     colorTexto = colorTexto,
-                    colorAcento = colorAcento,
+                    colorHecho = colorHecho,
                     colorTextoSuave = colorTextoSuave,
                 )
                 Diseno.CUATRO_DOS -> DisenoCuatroDos(
@@ -161,7 +165,7 @@ class NoriWidget(private val diseno: Diseno = Diseno.DOS_DOS) : GlanceAppWidget(
                     margen = margen,
                     colorTexto = colorTexto,
                     colorTextoSuave = colorTextoSuave,
-                    colorAcento = colorAcento,
+                    colorHecho = colorHecho,
                 )
             }
         }
@@ -237,14 +241,17 @@ class NoriWidget(private val diseno: Diseno = Diseno.DOS_DOS) : GlanceAppWidget(
                         text = cifras,
                         style = TextStyle(
                             color = ColorProvider(Color(colorTexto)),
-                            fontSize = 20.sp,
+                            fontSize = EstiloWidget.LETRA_GRANDE_SP.sp,
                             fontWeight = FontWeight.Bold,
                         ),
                         maxLines = 1,
                     )
                     Text(
                         text = textoHoy,
-                        style = TextStyle(color = ColorProvider(Color(colorTextoSuave)), fontSize = 11.sp),
+                        style = TextStyle(
+                            color = ColorProvider(Color(colorTextoSuave)),
+                            fontSize = EstiloWidget.LETRA_PEQUENA_SP.sp,
+                        ),
                         maxLines = 1,
                     )
                 }
@@ -255,7 +262,7 @@ class NoriWidget(private val diseno: Diseno = Diseno.DOS_DOS) : GlanceAppWidget(
                         modifier = GlanceModifier.fillMaxWidth(),
                         style = TextStyle(
                             color = ColorProvider(Color(colorTexto)),
-                            fontSize = 12.sp,
+                            fontSize = EstiloWidget.LETRA_PEQUENA_SP.sp,
                             fontWeight = FontWeight.Medium,
                             textAlign = TextAlign.Start,
                         ),
@@ -281,7 +288,7 @@ class NoriWidget(private val diseno: Diseno = Diseno.DOS_DOS) : GlanceAppWidget(
         textoSinCifras: String?,
         sinSesion: Boolean,
         colorTexto: Int,
-        colorAcento: Int,
+        colorHecho: Int,
         colorTextoSuave: Int,
     ) {
         val cifras = if (sinSesion) null else pintado.cifras
@@ -297,7 +304,7 @@ class NoriWidget(private val diseno: Diseno = Diseno.DOS_DOS) : GlanceAppWidget(
                     ) {
                         Image(
                             provider = ImageProvider(
-                                Anillo.dibujar(context, pintado.barridoAnillo, colorAcento, colorTextoSuave),
+                                Anillo.dibujar(context, pintado.barridoAnillo, colorHecho, colorTextoSuave),
                             ),
                             contentDescription = null,
                             modifier = GlanceModifier.size(Anillo.DIAMETRO_DP.dp),
@@ -306,7 +313,7 @@ class NoriWidget(private val diseno: Diseno = Diseno.DOS_DOS) : GlanceAppWidget(
                             text = cifras,
                             style = TextStyle(
                                 color = ColorProvider(Color(colorTexto)),
-                                fontSize = 16.sp,
+                                fontSize = EstiloWidget.LETRA_GRANDE_SP.sp,
                                 fontWeight = FontWeight.Bold,
                                 textAlign = TextAlign.Center,
                             ),
@@ -320,7 +327,7 @@ class NoriWidget(private val diseno: Diseno = Diseno.DOS_DOS) : GlanceAppWidget(
                             modifier = GlanceModifier.width(ANCHO_TEXTO_SIN_CIFRAS),
                             style = TextStyle(
                                 color = ColorProvider(Color(colorTexto)),
-                                fontSize = 12.sp,
+                                fontSize = EstiloWidget.LETRA_PEQUENA_SP.sp,
                                 textAlign = TextAlign.End,
                             ),
                             maxLines = 3,
@@ -348,7 +355,7 @@ class NoriWidget(private val diseno: Diseno = Diseno.DOS_DOS) : GlanceAppWidget(
         margen: Dp,
         colorTexto: Int,
         colorTextoSuave: Int,
-        colorAcento: Int,
+        colorHecho: Int,
     ) {
         val anchoRincon = ancho * FRACCION_RINCON
         Row(modifier = GlanceModifier.fillMaxSize()) {
@@ -386,7 +393,10 @@ class NoriWidget(private val diseno: Diseno = Diseno.DOS_DOS) : GlanceAppWidget(
                 if (sinSesion) {
                     Text(
                         text = textoSinSesion,
-                        style = TextStyle(color = ColorProvider(Color(colorTexto)), fontSize = 13.sp),
+                        style = TextStyle(
+                            color = ColorProvider(Color(colorTexto)),
+                            fontSize = EstiloWidget.LETRA_PEQUENA_SP.sp,
+                        ),
                         maxLines = 3,
                     )
                     return@Column
@@ -396,7 +406,7 @@ class NoriWidget(private val diseno: Diseno = Diseno.DOS_DOS) : GlanceAppWidget(
                         text = it,
                         style = TextStyle(
                             color = ColorProvider(Color(colorTexto)),
-                            fontSize = 16.sp,
+                            fontSize = EstiloWidget.LETRA_GRANDE_SP.sp,
                             fontWeight = FontWeight.Bold,
                         ),
                         maxLines = 1,
@@ -407,51 +417,68 @@ class NoriWidget(private val diseno: Diseno = Diseno.DOS_DOS) : GlanceAppWidget(
                         Spacer(modifier = GlanceModifier.height(4.dp))
                         Text(
                             text = it,
-                            style = TextStyle(color = ColorProvider(Color(colorTextoSuave)), fontSize = 12.sp),
+                            style = TextStyle(
+                                color = ColorProvider(Color(colorTextoSuave)),
+                                fontSize = EstiloWidget.LETRA_PEQUENA_SP.sp,
+                            ),
                             maxLines = 3,
                         )
                     }
                 } else {
                     Spacer(modifier = GlanceModifier.height(4.dp))
                     pintado.habitos.forEach { h ->
-                        FilaHabito(h, colorFondo, colorTexto, colorTextoSuave, colorAcento)
+                        FilaHabito(h, colorFondo, colorTexto, colorTextoSuave, colorHecho)
                     }
                 }
             }
         }
     }
 
-    /** Un hábito: la casilla (✓ si está hecho) y su nombre en una línea, con puntos suspensivos. */
+    /**
+     * Un hábito: la casilla redonda (llena en el color de lo hecho y con el check
+     * dibujado si está hecho; un aro si no) y su nombre en una línea, con puntos
+     * suspensivos. Hecho, el nombre va tachado y más suave, como en la app.
+     */
     @Composable
-    private fun FilaHabito(h: HabitoWidget, colorFondo: Int, colorTexto: Int, colorTextoSuave: Int, colorAcento: Int) {
+    private fun FilaHabito(h: HabitoWidget, colorFondo: Int, colorTexto: Int, colorTextoSuave: Int, colorHecho: Int) {
         Row(
             modifier = GlanceModifier.fillMaxWidth().padding(vertical = 2.dp),
             verticalAlignment = Alignment.CenterVertically,
         ) {
-            val fondoCasilla = if (h.hecho) Color(colorAcento) else Color(Anillo.conOpacidad(colorTextoSuave, 0.3f))
             Box(
-                modifier = GlanceModifier.size(TAMANO_CASILLA).background(fondoCasilla).cornerRadius(4.dp),
+                modifier = GlanceModifier.size(EstiloWidget.CASILLA_DP.dp),
                 contentAlignment = Alignment.Center,
             ) {
                 if (h.hecho) {
-                    Text(
-                        text = "✓",
-                        style = TextStyle(
-                            color = ColorProvider(Color(colorFondo)),
-                            fontSize = 11.sp,
-                            fontWeight = FontWeight.Bold,
-                            textAlign = TextAlign.Center,
-                        ),
+                    Image(
+                        provider = ImageProvider(R.drawable.widget_casilla_llena),
+                        contentDescription = null,
+                        modifier = GlanceModifier.fillMaxSize(),
+                        colorFilter = ColorFilter.tint(ColorProvider(Color(colorHecho))),
+                    )
+                    Image(
+                        provider = ImageProvider(R.drawable.widget_check),
+                        contentDescription = null,
+                        modifier = GlanceModifier.fillMaxSize(),
+                        colorFilter = ColorFilter.tint(ColorProvider(Color(colorFondo))),
+                    )
+                } else {
+                    Image(
+                        provider = ImageProvider(R.drawable.widget_casilla_aro),
+                        contentDescription = null,
+                        modifier = GlanceModifier.fillMaxSize(),
+                        colorFilter = ColorFilter.tint(ColorProvider(Color(colorTextoSuave))),
                     )
                 }
             }
-            Spacer(modifier = GlanceModifier.width(6.dp))
+            Spacer(modifier = GlanceModifier.width(8.dp))
             Text(
                 text = h.nombre,
                 modifier = GlanceModifier.fillMaxWidth(),
                 style = TextStyle(
                     color = ColorProvider(Color(if (h.hecho) colorTextoSuave else colorTexto)),
-                    fontSize = 12.sp,
+                    fontSize = EstiloWidget.LETRA_PEQUENA_SP.sp,
+                    textDecoration = if (h.hecho) TextDecoration.LineThrough else TextDecoration.None,
                 ),
                 maxLines = 1,
             )
@@ -504,19 +531,20 @@ class NoriWidget(private val diseno: Diseno = Diseno.DOS_DOS) : GlanceAppWidget(
     }
 
     /**
-     * Neotokyo+: un filo de neón de 2 dp en el color de acento, con las
-     * esquinas cortadas en diagonal. Los lados son franjas de 2 dp (no se
-     * estiran de grosor) y las esquinas son diagonales de tamaño fijo, así que
-     * el corte no crece con el widget.
+     * Neotokyo+: un filo de neón fino ([EstiloWidget.FILO_NEON_DP]) en el color de
+     * acento al [EstiloWidget.ALFA_FILO_NEON], con las esquinas cortadas en
+     * diagonal. Los lados son franjas (no se estiran de grosor) y las esquinas son
+     * diagonales de tamaño fijo, así que el corte no crece con el widget.
      */
     @Composable
     private fun MarcoNeon(color: Int) {
-        val acento = Color(color)
+        val acento = Color(Anillo.conOpacidad(color, EstiloWidget.ALFA_FILO_NEON))
         val tinte = ColorFilter.tint(ColorProvider(acento))
-        Franja(Alignment.TopStart, GlanceModifier.fillMaxWidth().height(2.dp).padding(horizontal = 10.dp), acento)
-        Franja(Alignment.BottomStart, GlanceModifier.fillMaxWidth().height(2.dp).padding(horizontal = 10.dp), acento)
-        Franja(Alignment.TopStart, GlanceModifier.fillMaxHeight().width(2.dp).padding(vertical = 10.dp), acento)
-        Franja(Alignment.TopEnd, GlanceModifier.fillMaxHeight().width(2.dp).padding(vertical = 10.dp), acento)
+        val filo = EstiloWidget.FILO_NEON_DP.dp
+        Franja(Alignment.TopStart, GlanceModifier.fillMaxWidth().height(filo).padding(horizontal = 10.dp), acento)
+        Franja(Alignment.BottomStart, GlanceModifier.fillMaxWidth().height(filo).padding(horizontal = 10.dp), acento)
+        Franja(Alignment.TopStart, GlanceModifier.fillMaxHeight().width(filo).padding(vertical = 10.dp), acento)
+        Franja(Alignment.TopEnd, GlanceModifier.fillMaxHeight().width(filo).padding(vertical = 10.dp), acento)
         Esquina(Alignment.TopStart, R.drawable.fondo_neon_chaflan_anti, tinte)
         Esquina(Alignment.TopEnd, R.drawable.fondo_neon_chaflan_main, tinte)
         Esquina(Alignment.BottomStart, R.drawable.fondo_neon_chaflan_main, tinte)
@@ -676,6 +704,7 @@ class NoriWidget(private val diseno: Diseno = Diseno.DOS_DOS) : GlanceAppWidget(
         const val CLAVE_COLOR_TEXTO = "nori_color_texto"
         const val CLAVE_COLOR_ACENTO = "nori_color_acento"
         const val CLAVE_COLOR_TEXTO_SUAVE = "nori_color_texto_suave"
+        const val CLAVE_COLOR_EXITO = "nori_color_exito"
 
         // Colores de la identidad si la app aún no los ha dado: el de la marca.
         const val COLOR_FONDO_POR_DEFECTO = 0xFF0A1628.toInt()
@@ -687,7 +716,6 @@ class NoriWidget(private val diseno: Diseno = Diseno.DOS_DOS) : GlanceAppWidget(
         val MARGEN_FINO = 4.dp
         val MARGEN_GRANDE = 8.dp
         val ESPACIO = 12.dp
-        val TAMANO_CASILLA = 14.dp
         val VELO_ALTO = 56.dp
         val ANCHO_TEXTO_SIN_CIFRAS = 60.dp
 

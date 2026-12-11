@@ -111,6 +111,27 @@ data class DatosWidget(
     val habitosHoy: String? = null,
 )
 
+/** Las medidas y el color de «hecho» del widget (T-196), aquí para poder probarlas sin Android. */
+object EstiloWidget {
+    /// El tamaño de letra grande: cifras, progreso del 4×2 y anillo.
+    const val LETRA_GRANDE_SP = 16f
+
+    /// El tamaño de letra pequeño: frases, nombres, «hoy» y textos sin cifras.
+    const val LETRA_PEQUENA_SP = 12f
+
+    /// El lado de la casilla redonda de cada hábito del 4×2.
+    const val CASILLA_DP = 16f
+
+    /// El grosor del filo de Neotokyo+.
+    const val FILO_NEON_DP = 1f
+
+    /// La opacidad del filo de Neotokyo+ (más suave que el color pleno).
+    const val ALFA_FILO_NEON = 0.7f
+
+    /// El color de lo hecho: `success` si el core lo manda (`nori_color_exito`); si no, el acento.
+    fun colorHecho(colorExito: Int?, colorAcento: Int): Int = colorExito ?: colorAcento
+}
+
 object QuePintar {
 
     /** El ánimo que se usa cuando no hay otro. Nunca dar por hecho que Nori está contenta. */

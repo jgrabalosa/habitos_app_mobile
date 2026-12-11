@@ -9,5 +9,5 @@
     <string name="widget_nori_pequeno_descripcion">Nori y tu progreso de hoy, en una tira pequeña</string>
     <string name="widget_nori_ancho_nombre">Nori y tus hábitos</string>
     <string name="widget_nori_ancho_descripcion">Nori en su cuarto y los hábitos de hoy, de un vistazo</string>
-    <string name="widget_nori_sin_sesion">Inicia sesión para ver tu día</string>
+    <string name="widget_nori_sin_sesion">Abre Norday y conoce a Nori</string>
 </resources>

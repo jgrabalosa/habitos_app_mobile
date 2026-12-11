@@ -2,9 +2,9 @@
 <!-- El 2×1 («Nori pequeño»): 110×40 dp, sin redimensionar (T-166). -->
 <appwidget-provider xmlns:android="http://schemas.android.com/apk/res/android"
     android:description="@string/widget_nori_pequeno_descripcion"
-    android:initialLayout="@layout/widget_nori_preview"
-    android:previewLayout="@layout/widget_nori_preview"
-    android:previewImage="@mipmap/ic_launcher"
+    android:initialLayout="@layout/widget_nori_preview_pequeno"
+    android:previewLayout="@layout/widget_nori_preview_pequeno"
+    android:previewImage="@drawable/widget_nori_muestra"
     android:minWidth="110dp"
     android:minHeight="40dp"
     android:targetCellWidth="2"
