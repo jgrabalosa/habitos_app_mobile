@@ -5,6 +5,7 @@ import 'package:habitos_app_mobile/l10n/app_localizations.dart';
 import 'package:habitos_app_mobile/screens/dashboard_screen.dart';
 import 'package:habitos_app_mobile/screens/home_shell.dart';
 import 'package:habitos_app_mobile/models/semana_pasada.dart';
+import 'package:habitos_app_mobile/services/fase_nori.dart';
 import 'package:habitos_app_mobile/services/oferta_widget_nori.dart';
 import 'package:habitos_app_mobile/widgets/panel_minutos.dart';
 import 'package:habitos_app_mobile/widgets/tarjeta_semana.dart';
@@ -80,6 +81,7 @@ void main() {
           minutosEnviados += minutos ?? 0;
           return {'logros': <String>[], 'puntosGanados': 0};
         };
+    FaseNori.leerMascota = (_) async => {'fase': 'CRIA'};
     TarjetaSemana.medir = () async {};
     TarjetaSemana.obtener = (_) async => _semanaPasada;
     TarjetaSemana.ahora = () => DateTime(2026, 11, 23);
@@ -90,6 +92,8 @@ void main() {
   });
 
   tearDown(() {
+    FaseNori.reiniciarParaTest();
+    faseMascotaNotifier.value = null;
     OfertaWidgetNori.reiniciarParaTest();
     DashboardScreen.cargarUsuario = usuarioOriginal;
     DashboardScreen.cargarHoy = hoyOriginal;

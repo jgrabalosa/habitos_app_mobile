@@ -4,7 +4,6 @@ import 'package:flutter/material.dart';
 import 'package:intl/intl.dart';
 import 'package:lucide_icons_flutter/lucide_icons.dart';
 import 'package:norday_flutter_core/norday_flutter_core.dart';
-import 'package:norday_flutter_core/widgets/nori_vestida.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
 import '../l10n/app_localizations.dart';
@@ -13,6 +12,7 @@ import '../models/iconos_habito.dart';
 import '../models/semana_pasada.dart';
 import '../services/analytics_service.dart';
 import '../services/api_service_habitos.dart';
+import '../services/fase_nori.dart';
 import '../services/oferta_widget_nori.dart';
 import '../services/recorrido_onboarding.dart';
 import 'identidad_ui.dart';
@@ -20,7 +20,7 @@ import 'panel_ritmo.dart';
 
 /// «Así fue tu semana» (T-056): la tarjeta del primer día de la semana que se
 /// abre la app. Nori, las fechas, lo que se hizo la semana pasada, los
-/// semanales logrados y el ritmo.
+/// semanales logrados y el ritmo. Es una `TarjetaNovedad` del core (T-194).
 ///
 /// **Solo cuenta lo hecho**: ni «fallaste», ni «te faltaron N», ni los días sin
 /// hacer (D-70: las pausas no guardan fechas, así que lo que faltó no se sabe
@@ -106,24 +106,15 @@ class TarjetaSemana {
       await _marcar(prefs, usuarioId, lunes);
       return false;
     }
+    await FaseNori.asegurar(usuarioId);
     if (!context.mounted || RecorridoOnboarding.instancia.activo) return false;
 
     // Se abre antes de marcar para no usar el contexto tras una espera; la
     // marca se apunta enseguida, con la tarjeta ya en camino.
-    final cierre = showGeneralDialog<void>(
-      context: context,
-      barrierDismissible: true,
-      barrierLabel: AppLocalizations.of(context)!.semanaBoton,
-      barrierColor: Colors.black54,
-      transitionDuration: const Duration(milliseconds: 300),
-      pageBuilder: (context, anim1, anim2) => TarjetaSemanaContenido(semana),
-      transitionBuilder: (context, anim, anim2, child) {
-        final curva = CurvedAnimation(parent: anim, curve: Curves.easeOutBack);
-        return FadeTransition(
-          opacity: anim,
-          child: ScaleTransition(scale: curva, child: child),
-        );
-      },
+    final cierre = TarjetaNovedad.mostrar<void>(
+      context,
+      cerrarAlTocarFuera: true,
+      constructor: (_) => TarjetaSemanaContenido(semana),
     );
     await _marcar(prefs, usuarioId, lunes);
     unawaited(medir());
@@ -158,193 +149,144 @@ class TarjetaSemanaContenido extends StatelessWidget {
       null => null,
     };
 
-    return Material(
-      type: MaterialType.transparency,
-      child: SafeArea(
-        child: Center(
-          child: Padding(
-            padding: const EdgeInsets.symmetric(horizontal: 24),
-            child: ConstrainedBox(
-              constraints: BoxConstraints(
-                maxHeight: MediaQuery.sizeOf(context).height * 0.85,
-              ),
-              child: SingleChildScrollView(
-                child: SuperficieIdentidad(
-                  protagonista: true,
-                  relleno: const EdgeInsets.all(24),
-                  child: Column(
-                    mainAxisSize: MainAxisSize.min,
-                    children: [
-                      SizedBox(
-                        width: 96,
-                        height: 96,
-                        child: NoriVestida(
-                          fase: 'CRIA',
-                          estado: 'feliz',
-                          tamano: 96,
-                          prendas: prendasEquipadasNotifier,
-                        ),
+    final contenido = Column(
+      mainAxisSize: MainAxisSize.min,
+      children: [
+        if (semana.hechos > 0)
+          Text(
+            l.semanaHiciste(semana.hechos, semana.total),
+            textAlign: TextAlign.center,
+            style: tema.headlineSmall?.copyWith(
+              color: t.points,
+              fontWeight: FontWeight.w700,
+            ),
+          ),
+        if (dias > 0) ...[
+          if (semana.hechos > 0) const SizedBox(height: 12),
+          Semantics(
+            label: l.semanaDiasCompletos(dias),
+            child: ExcludeSemantics(
+              child: Wrap(
+                alignment: WrapAlignment.center,
+                spacing: 8,
+                children: [
+                  for (var i = 0; i < dias; i++)
+                    Container(
+                      width: 20,
+                      height: 20,
+                      decoration: celdaHeatmap(
+                        id,
+                        t,
+                        color: t.success,
+                        llena: true,
+                        esHoy: false,
                       ),
-                      const SizedBox(height: 16),
-                      Text(
-                        l.semanaTitulo,
-                        textAlign: TextAlign.center,
-                        style: tema.headlineMedium?.copyWith(color: t.text),
-                      ),
-                      if (desde != null && hasta != null) ...[
-                        const SizedBox(height: 4),
-                        Text(
-                          l.semanaFechas(
-                            formato.format(desde),
-                            formato.format(hasta),
-                          ),
-                          textAlign: TextAlign.center,
-                          style: tema.bodyMedium?.copyWith(color: t.textMuted),
-                        ),
-                      ],
-                      if (semana.hechos > 0) ...[
-                        const SizedBox(height: 24),
-                        Text(
-                          l.semanaHiciste(semana.hechos, semana.total),
-                          textAlign: TextAlign.center,
-                          style: tema.headlineSmall?.copyWith(
-                            color: t.points,
-                            fontWeight: FontWeight.w700,
-                          ),
-                        ),
-                      ],
-                      if (dias > 0) ...[
-                        const SizedBox(height: 12),
-                        Semantics(
-                          label: l.semanaDiasCompletos(dias),
-                          child: ExcludeSemantics(
-                            child: Wrap(
-                              alignment: WrapAlignment.center,
-                              spacing: 8,
-                              children: [
-                                for (var i = 0; i < dias; i++)
-                                  Container(
-                                    width: 20,
-                                    height: 20,
-                                    decoration: celdaHeatmap(
-                                      id,
-                                      t,
-                                      color: t.success,
-                                      llena: true,
-                                      esHoy: false,
-                                    ),
-                                  ),
-                              ],
-                            ),
-                          ),
-                        ),
-                        const SizedBox(height: 8),
-                        Text(
-                          l.semanaDiasCompletos(dias),
-                          textAlign: TextAlign.center,
-                          style: tema.bodyMedium?.copyWith(color: t.textMuted),
-                        ),
-                      ],
-                      if (logrados.isNotEmpty) ...[
-                        const SizedBox(height: 24),
-                        Text(
-                          l.semanaSemanalesTitulo,
-                          textAlign: TextAlign.center,
-                          style: tema.titleSmall?.copyWith(color: t.textMuted),
-                        ),
-                        const SizedBox(height: 8),
-                        for (final s in logrados)
-                          Padding(
-                            padding: const EdgeInsets.symmetric(vertical: 4),
-                            child: Row(
-                              mainAxisSize: MainAxisSize.min,
-                              children: [
-                                Icon(
-                                  iconoDeHabito(s.icono),
-                                  size: 20,
-                                  color: t.textMuted,
-                                ),
-                                const SizedBox(width: 8),
-                                Flexible(
-                                  child: Text(
-                                    s.nombre,
-                                    maxLines: 1,
-                                    overflow: TextOverflow.ellipsis,
-                                    style: tema.titleSmall?.copyWith(
-                                      color: t.text,
-                                    ),
-                                  ),
-                                ),
-                              ],
-                            ),
-                          ),
-                      ],
-                      if (nivel != null) ...[
-                        const SizedBox(height: 24),
-                        Row(
-                          mainAxisAlignment: MainAxisAlignment.center,
-                          children: [
-                            Flexible(
-                              child: Text(
-                                l.semanaRitmo(palabraRitmo(l, nivel)),
-                                style: tema.titleMedium?.copyWith(
-                                  color: t.points,
-                                  fontWeight: FontWeight.w700,
-                                ),
-                              ),
-                            ),
-                            const SizedBox(width: 12),
-                            IndicadorNivel(nivel: nivel, tamano: 20),
-                          ],
-                        ),
-                        if (tendencia != null) ...[
-                          const SizedBox(height: 8),
-                          Row(
-                            mainAxisAlignment: MainAxisAlignment.center,
-                            children: [
-                              Icon(tendencia.$1, size: 18, color: t.text),
-                              const SizedBox(width: 8),
-                              Flexible(
-                                child: Text(
-                                  tendencia.$2,
-                                  style: tema.bodyMedium?.copyWith(
-                                    color: t.text,
-                                  ),
-                                ),
-                              ),
-                            ],
-                          ),
-                        ],
-                      ],
-                      if (semana.masSube case final mas?) ...[
-                        const SizedBox(height: 12),
-                        Text(
-                          l.semanaMasSube(
-                            mas.nombre,
-                            palabraRitmo(l, mas.nivelAntes),
-                            palabraRitmo(l, mas.nivelAhora),
-                          ),
-                          textAlign: TextAlign.center,
-                          style: tema.bodyMedium?.copyWith(color: t.textMuted),
-                        ),
-                      ],
-                      const _EnlaceWidgetSemana(),
-                      const SizedBox(height: 16),
-                      SizedBox(
-                        width: double.infinity,
-                        child: ElevatedButton(
-                          onPressed: () => Navigator.of(context).pop(),
-                          child: Text(l.semanaBoton),
-                        ),
-                      ),
-                    ],
-                  ),
-                ),
+                    ),
+                ],
               ),
             ),
           ),
-        ),
-      ),
+          const SizedBox(height: 8),
+          Text(
+            l.semanaDiasCompletos(dias),
+            textAlign: TextAlign.center,
+            style: tema.bodyMedium?.copyWith(color: t.textMuted),
+          ),
+        ],
+        if (logrados.isNotEmpty) ...[
+          if (semana.hechos > 0 || dias > 0) const SizedBox(height: 24),
+          Text(
+            l.semanaSemanalesTitulo,
+            textAlign: TextAlign.center,
+            style: tema.titleSmall?.copyWith(color: t.textMuted),
+          ),
+          const SizedBox(height: 8),
+          for (final s in logrados)
+            Padding(
+              padding: const EdgeInsets.symmetric(vertical: 4),
+              child: Row(
+                mainAxisSize: MainAxisSize.min,
+                children: [
+                  Icon(iconoDeHabito(s.icono), size: 20, color: t.textMuted),
+                  const SizedBox(width: 8),
+                  Flexible(
+                    child: Text(
+                      s.nombre,
+                      maxLines: 1,
+                      overflow: TextOverflow.ellipsis,
+                      style: tema.titleSmall?.copyWith(color: t.text),
+                    ),
+                  ),
+                ],
+              ),
+            ),
+        ],
+        if (nivel != null) ...[
+          if (semana.hechos > 0 || dias > 0 || logrados.isNotEmpty)
+            const SizedBox(height: 24),
+          Row(
+            mainAxisAlignment: MainAxisAlignment.center,
+            children: [
+              Flexible(
+                child: Text(
+                  l.semanaRitmo(palabraRitmo(l, nivel)),
+                  style: tema.titleMedium?.copyWith(
+                    color: t.points,
+                    fontWeight: FontWeight.w700,
+                  ),
+                ),
+              ),
+              const SizedBox(width: 12),
+              IndicadorNivel(nivel: nivel, tamano: 20),
+            ],
+          ),
+          if (tendencia != null) ...[
+            const SizedBox(height: 8),
+            Row(
+              mainAxisAlignment: MainAxisAlignment.center,
+              children: [
+                Icon(tendencia.$1, size: 18, color: t.text),
+                const SizedBox(width: 8),
+                Flexible(
+                  child: Text(
+                    tendencia.$2,
+                    style: tema.bodyMedium?.copyWith(color: t.text),
+                  ),
+                ),
+              ],
+            ),
+          ],
+        ],
+        if (semana.masSube case final mas?) ...[
+          if (semana.hechos > 0 ||
+              dias > 0 ||
+              logrados.isNotEmpty ||
+              nivel != null)
+            const SizedBox(height: 12),
+          Text(
+            l.semanaMasSube(
+              mas.nombre,
+              palabraRitmo(l, mas.nivelAntes),
+              palabraRitmo(l, mas.nivelAhora),
+            ),
+            textAlign: TextAlign.center,
+            style: tema.bodyMedium?.copyWith(color: t.textMuted),
+          ),
+        ],
+        const _EnlaceWidgetSemana(),
+      ],
+    );
+
+    return TarjetaNovedad(
+      titulo: l.semanaTitulo,
+      texto: desde != null && hasta != null
+          ? l.semanaFechas(formato.format(desde), formato.format(hasta))
+          : '',
+      textoBoton: l.semanaBoton,
+      alPulsar: () => Navigator.of(context).pop(),
+      // Su único botón ya cierra.
+      conAhoraNo: false,
+      contenido: contenido,
     );
   }
 }
@@ -375,9 +317,8 @@ class _EnlaceWidgetSemanaState extends State<_EnlaceWidgetSemana> {
 
   @override
   Widget build(BuildContext context) {
-    // Oculto, ocupa 8: con los 16 de debajo, el botón queda a los 24 de
-    // siempre del texto.
-    if (!_ensenar) return const SizedBox(height: 8);
+    // Oculto, no ocupa nada: el botón queda a los 24 de siempre del contenido.
+    if (!_ensenar) return const SizedBox.shrink();
     final t = tokens(context);
     final c = NordayCoreLocalizations.of(context)!;
     return TextButton(

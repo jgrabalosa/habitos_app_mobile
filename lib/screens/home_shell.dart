@@ -13,7 +13,7 @@ import '../services/oferta_widget_nori.dart';
 import '../services/pasos_pista.dart';
 import '../services/postal_nori.dart';
 import '../services/recorrido_onboarding.dart';
-import '../widgets/bienvenida.dart';
+import '../widgets/presentacion_nori.dart';
 import '../widgets/permiso_avisos.dart';
 import '../widgets/regalo_gorro.dart';
 import '../widgets/tarjeta_semana.dart';
@@ -328,7 +328,7 @@ class _HomeShellState extends State<HomeShell> with WidgetsBindingObserver {
   /// guardar, Hoy queda vacío y sin pista.
   Future<void> _empezarAltaNueva() async {
     if (!mounted) return;
-    await Bienvenida.mostrar(context);
+    await PresentacionNori.mostrar(context, usuarioId: _usuarioId);
     if (!mounted) return;
     final guardado = await abrirAltaHabito(
       context,
