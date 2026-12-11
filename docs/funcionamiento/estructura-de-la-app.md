@@ -265,6 +265,13 @@ párrafo de este fichero.
   core), las pestañas de abajo se esconden (200 ms, sin animación con «reducir
   movimiento»; no ocupan alto ni se leen con TalkBack) y el `PageView` no se
   desliza; no pasa con el recorrido de la pista en marcha. Al cerrar, vuelven.
+  Con una hoja abierta, el atrás lo atiende la hoja (su `PopScope`, en el
+  core) y el shell no hace nada más (H29, T-188): el core avisa del cierre al
+  acabar el fotograma, así que `_hojaNoriAbierta` aún es `true` al llegar el atrás.
+  El panel del Menú (T-188): entradas de 48, iconos neutros salvo «Guarda a
+  Nori», `SuperficieIdentidad` sin sombra, el hueco con el alto real de la barra
+  (`altoBarra`, sin `SafeArea` en el diálogo) y «Cerrar sesión» con confirmación
+  (`confirmarCerrarSesion`).
   El mismo interruptor decide la tienda del Menú de la barra: encendido, abre
   el escaparate (`TiendaScreen` con `escaparate: true`) y «Probar» vuelve a la
   pestaña de Nori (`alIrANori`: vuelve a la raíz y cambia a esa pestaña);

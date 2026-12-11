@@ -192,6 +192,8 @@
   "navMenu": "Menu",
   "shellPulsaAtras": "Press back again to exit",
   "shellCerrarSesion": "Log out",
+  "shellCerrarSesionTitulo": "Log out?",
+  "shellCerrarSesionCuerpo": "Your habits and Nori stay saved in your account. You can log back in whenever you like.",
   "menuGuardaANori": "Keep Nori safe",
   "menuWidgetNori": "Nori widget",
   "@menuWidgetNori": {

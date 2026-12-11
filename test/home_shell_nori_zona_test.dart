@@ -42,7 +42,21 @@ void main() {
   });
   http.runWithClient(() => ApiServiceCore.cliente, () => falso);
 
+  final hoyOriginal = DashboardScreen.cargarHoy;
+
   setUp(() {
+    // Un `/hoy` válido y vacío: con una lista, Hoy avisa de un error, y ese
+    // aviso, abajo, tapa los botones del cuarto con el core nuevo.
+    DashboardScreen.cargarHoy = (usuarioId, {fecha}) async => {
+      'fecha': '2026-11-15',
+      'hoy': '2026-11-15',
+      'dias': <dynamic>[],
+      'avance': 0.0,
+      'ritmoNivel': null,
+      'delDia': {'hechos': 0, 'total': 0, 'habitos': <dynamic>[]},
+      'deLaSemana': {'hechos': 0, 'total': 0, 'habitos': <dynamic>[]},
+      'logrosOtorgados': <String>[],
+    };
     SharedPreferences.setMockInitialValues({'usuarioId': 7});
     FlutterSecureStorage.setMockInitialValues({'token': 'token-de-prueba'});
     HomeShell.comprobarActualizacion = (_) async {};
@@ -53,6 +67,7 @@ void main() {
   });
 
   tearDown(() {
+    DashboardScreen.cargarHoy = hoyOriginal;
     HomeShell.pantallaNoriZona = false;
     HomeShell.comprobarActualizacion = llamadaOriginal;
     PermisoAvisos.reiniciarParaTest();
@@ -228,10 +243,10 @@ void main() {
       });
     }
 
-    // H26: sin pestañas, el pie de la hoja («Comprar comida») se quedaba
-    // debajo de la barra del sistema y no se podía tocar.
+    // H26 + T-177: la hoja es una tarjeta flotante, a 12 dp por encima del
+    // margen del sistema.
     for (final reducir in [false, true]) {
-      testWidgets('el pie de la hoja queda encima de la barra del sistema'
+      testWidgets('la hoja flota encima de la barra del sistema'
           '${reducir ? ' (reducir movimiento)' : ''}', (tester) async {
         final l = await textos();
         final core = lookupNordayCoreLocalizations(const Locale('es'));
@@ -251,22 +266,68 @@ void main() {
         await asentarBarra(tester);
         expect(find.byType(NavigationBar), findsNothing);
 
-        final pie = find.text(core.hojaComprarComida);
-        expect(pie, findsOneWidget);
         final altoPantalla = tester.view.physicalSize.height;
-        expect(
-          tester.getRect(pie).bottom,
-          lessThanOrEqualTo(altoPantalla - 48),
+        final hoja = tester.getRect(find.byKey(const ValueKey('hoja_nori')));
+        expect(hoja.bottom, closeTo(altoPantalla - 48 - 12, 0.5));
+        final cerrar = tester.getRect(
+          find.byKey(const ValueKey('hoja_cerrar')),
         );
-        // Y la hoja sigue llegando abajo del todo, detrás de la barra del
-        // sistema (sin una franja de otro color).
-        expect(
-          tester.getRect(find.byKey(const ValueKey('hoja_nori'))).bottom,
-          altoPantalla,
-        );
+        expect(hoja.contains(cerrar.center), isTrue);
         await desmontar(tester);
       });
     }
+
+    testWidgets('H29: atrás con la hoja abierta solo la cierra', (
+      tester,
+    ) async {
+      final l = await textos();
+      final core = lookupNordayCoreLocalizations(const Locale('es'));
+      await montar(tester);
+      await irANoriConCuarto(tester, l);
+      await tester.tap(find.text(core.casaComer));
+      await asentarBarra(tester);
+      expect(find.byKey(const ValueKey('hoja_nori')), findsOneWidget);
+
+      await tester.binding.handlePopRoute();
+      await asentarBarra(tester);
+
+      expect(find.byKey(const ValueKey('hoja_nori')), findsNothing);
+      final paginas = tester.widget<PageView>(find.byType(PageView));
+      expect(paginas.controller!.page, 1);
+      final barra = tester.widget<NavigationBar>(find.byType(NavigationBar));
+      expect(barra.selectedIndex, 1);
+      await desmontar(tester);
+    });
+
+    testWidgets('atrás en Nori sin hoja sigue yendo a Hoy', (tester) async {
+      final l = await textos();
+      await montar(tester);
+      await irANoriConCuarto(tester, l);
+
+      await tester.binding.handlePopRoute();
+      await asentarBarra(tester);
+
+      final barra = tester.widget<NavigationBar>(find.byType(NavigationBar));
+      expect(barra.selectedIndex, 0);
+      await desmontar(tester);
+    });
+
+    testWidgets('el Menú se apoya a AppSpacing.sm de la barra real', (
+      tester,
+    ) async {
+      final l = await textos();
+      tester.view.padding = const FakeViewPadding(bottom: 48);
+      tester.view.viewPadding = const FakeViewPadding(bottom: 48);
+      await montar(tester);
+
+      await tester.tap(find.text(l.navMenu));
+      await asentar(tester);
+
+      final panel = tester.getRect(find.byKey(const ValueKey('menu_panel')));
+      final barra = tester.getRect(find.byType(NavigationBar));
+      expect(barra.top - panel.bottom, closeTo(AppSpacing.sm, 1));
+      await desmontar(tester);
+    });
 
     testWidgets('deslizar de lado no cambia de pestaña', (tester) async {
       final l = await textos();

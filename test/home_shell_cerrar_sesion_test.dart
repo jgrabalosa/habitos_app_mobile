@@ -83,7 +83,15 @@ void main() {
     await tester.tap(find.text(l.navMenu));
     // Hoy tiene animaciones sin fin: pumpAndSettle no acabaría.
     await asentar(tester);
-    await tester.tap(find.text('Cerrar sesión'));
+    await tester.tap(find.text(l.shellCerrarSesion));
+    await asentar(tester);
+    // T-188: antes se confirma en el diálogo.
+    await tester.tap(
+      find.descendant(
+        of: find.byType(AlertDialog),
+        matching: find.text(l.shellCerrarSesion),
+      ),
+    );
     await asentar(tester);
     await asentar(tester);
 
