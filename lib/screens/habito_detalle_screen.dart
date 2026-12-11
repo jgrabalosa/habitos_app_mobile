@@ -41,6 +41,9 @@ class HabitoDetalleScreen extends StatefulWidget {
   /// encendida. Lo usa la tienda de la pausa (T-147), como la del Menú.
   final VoidCallback? alIrANori;
 
+  /// Un hábito en pausa no ofrece pausar: sin el icono de la barra.
+  final bool activo;
+
   const HabitoDetalleScreen({
     super.key,
     required this.habitoId,
@@ -50,6 +53,7 @@ class HabitoDetalleScreen extends StatefulWidget {
     this.fechaInicio,
     this.codigoIcono,
     this.alIrANori,
+    this.activo = true,
   });
 
   /// Seam de test: la carga del detalle.
@@ -64,6 +68,7 @@ class HabitoDetalleScreen extends StatefulWidget {
 class _HabitoDetalleScreenState extends State<HabitoDetalleScreen> {
   Map<String, dynamic>? _detalle;
   bool _loading = true;
+  Object? _errorCarga;
   DateTime _mesActual = DateTime(DateTime.now().year, DateTime.now().month, 1);
   Map<String, dynamic>? _diaSeleccionado; // día tocado en el heatmap (tooltip)
   bool _pausando = false;
@@ -87,6 +92,7 @@ class _HabitoDetalleScreenState extends State<HabitoDetalleScreen> {
   Future<void> _cargarDetalle() async {
     setState(() {
       _loading = true;
+      _errorCarga = null;
     });
     try {
       final mesParam =
@@ -104,7 +110,11 @@ class _HabitoDetalleScreenState extends State<HabitoDetalleScreen> {
       if (!mounted) return;
       setState(() {
         _loading = false;
+        _errorCarga = e;
       });
+      // Sin datos, el error ya se ve en pantalla (EstadoError); el aviso es
+      // solo para cuando ya había datos.
+      if (_detalle == null) return;
       ScaffoldMessenger.of(context).showSnackBar(
         SnackBar(
           content: Text(
@@ -204,6 +214,32 @@ class _HabitoDetalleScreenState extends State<HabitoDetalleScreen> {
     return _mesActual.year == hoy.year && _mesActual.month == hoy.month;
   }
 
+  /// La silueta del Detalle mientras llega por primera vez: la línea de
+  /// frecuencia, las dos cifras, el calendario y los últimos registros.
+  Widget _esqueletoDetalle() {
+    return SkeletonPulso(
+      key: const ValueKey('esqueleto_detalle'),
+      child: ListView(
+        padding: const EdgeInsets.all(AppSpacing.md),
+        children: const [
+          SkeletonBox(width: 180, height: 16),
+          SizedBox(height: AppSpacing.md),
+          Row(
+            children: [
+              Expanded(child: SkeletonBox(height: 72, radius: AppRadius.lg)),
+              SizedBox(width: AppSpacing.sm),
+              Expanded(child: SkeletonBox(height: 72, radius: AppRadius.lg)),
+            ],
+          ),
+          SizedBox(height: AppSpacing.md),
+          SkeletonBox(height: 220, radius: AppRadius.lg),
+          SizedBox(height: AppSpacing.md),
+          SkeletonBox(height: 120, radius: AppRadius.lg),
+        ],
+      ),
+    );
+  }
+
   @override
   Widget build(BuildContext context) {
     final l = AppLocalizations.of(context)!;
@@ -245,7 +281,7 @@ class _HabitoDetalleScreenState extends State<HabitoDetalleScreen> {
         ),
         elevation: 0,
         actions: [
-          if (_detalle != null)
+          if (_detalle != null && widget.activo)
             IconButton(
               icon: const Icon(LucideIcons.pause),
               tooltip: l.pausaTooltip,
@@ -266,10 +302,17 @@ class _HabitoDetalleScreenState extends State<HabitoDetalleScreen> {
         children: [
           const Positioned.fill(child: FondoIdentidad.habitacion()),
           SafeArea(
-            child: _loading
-                ? const Center(child: CircularProgressIndicator())
-                : _detalle == null
-                ? Center(child: Text(l.detErrorCargarDetalle))
+            child: _detalle == null
+                ? (_loading
+                      ? _esqueletoDetalle()
+                      : EstadoError(
+                          texto: MensajesError.de(
+                            context,
+                            _errorCarga ?? Exception(),
+                            generico: l.detErrorCargarDetalle,
+                          ),
+                          alReintentar: _cargarDetalle,
+                        ))
                 : ListView(
                     padding: const EdgeInsets.all(16),
                     children: [

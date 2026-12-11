@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:google_fonts/google_fonts.dart';
 import 'package:habitos_app_mobile/l10n/app_localizations.dart';
+import 'package:habitos_app_mobile/models/habito.dart';
 import 'package:habitos_app_mobile/screens/habitos_screen.dart';
 import 'package:habitos_app_mobile/services/api_service_habitos.dart';
 import 'package:habitos_app_mobile/widgets/hoja_categoria.dart';
@@ -38,7 +39,19 @@ void main() {
   setUp(() async {
     l = await AppLocalizations.delegate.load(const Locale('es'));
     categorias = [global, propia];
-    HabitosScreen.cargarResumen = (_) async => <Map<String, dynamic>>[];
+    // Con cero hábitos no hay filtros (T-191): un hábito para que sigan.
+    HabitosScreen.cargarResumen = (_) async => [
+      {
+        'habito': Habito.fromJson({
+          'habitoId': 1,
+          'nombre': 'Leer',
+          'frecuencia': 'DIARIO',
+          'meta': 1,
+          'activo': true,
+        }),
+        'totalCompletados': 0,
+      },
+    ];
     HabitosScreen.cargarCategorias = (_) async => categorias;
   });
 

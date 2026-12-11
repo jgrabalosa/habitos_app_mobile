@@ -272,7 +272,19 @@
   "dashProgresoCasi": "Ya casi lo tienes",
   "dashProgresoBuenRitmo": "Buen ritmo, sigue así",
   "dashVacioTitulo": "Tu primer hábito te espera",
-  "dashVacioCuerpo": "Los grandes cambios empiezan con un paso pequeño. Ve a la pestaña Hábitos para crear el primero.",
+  "dashVacioCuerpo": "Los grandes cambios empiezan con un paso pequeño.",
+  "crearPrimerHabito": "Crear mi primer hábito",
+  "@crearPrimerHabito": {
+    "description": "Botón de los estados vacíos de Hoy y Hábitos: abre el alta del primer hábito."
+  },
+  "habitosVacioTitulo": "Aún no tienes hábitos",
+  "@habitosVacioTitulo": {
+    "description": "Título de la pestaña Hábitos cuando no hay ningún hábito (ni pausado)."
+  },
+  "habitosVacioCuerpo": "Crea el primero y Nori te acompañará cada día.",
+  "@habitosVacioCuerpo": {
+    "description": "Cuerpo de la pestaña Hábitos cuando no hay ningún hábito."
+  },
   "dashChipFrecuencia": "{frecuencia} · {hechos}/{meta}",
   "@dashChipFrecuencia": {
     "placeholders": {

@@ -111,19 +111,26 @@ class _FilaSkeleton extends StatelessWidget {
 }
 
 /// Sin ningún hábito creado todavía. Lo primero que ve un usuario nuevo.
+///
+/// Es el `EstadoVacio` del core, con Nori y un botón para crear el primero.
+/// Va dentro de la lista de Hoy (alto sin límite), por eso lleva alto propio.
 class EstadoVacioHoy extends StatelessWidget {
-  const EstadoVacioHoy({super.key});
+  final VoidCallback alCrear;
+
+  const EstadoVacioHoy({super.key, required this.alCrear});
 
   @override
   Widget build(BuildContext context) {
     final l = AppLocalizations.of(context)!;
-    final t = tokens(context);
 
-    return _PanelEstado(
-      icono: LucideIcons.sprout,
-      colorIcono: t.success,
-      titulo: l.dashVacioTitulo,
-      cuerpo: l.dashVacioCuerpo,
+    return SizedBox(
+      height: 360,
+      child: EstadoVacio(
+        titulo: l.dashVacioTitulo,
+        texto: l.dashVacioCuerpo,
+        textoAccion: l.crearPrimerHabito,
+        alAccion: alCrear,
+      ),
     );
   }
 }
