@@ -44,5 +44,9 @@ cada sesión.
   filas de Hoy acompañan al check, el ciclo de 2400 ms de `ChevronDetalle` es
   un bucle y los 50 ms de `postal_nori.dart` no son una transición (T-195b,
   `test/rejilla_y_movimiento_test.dart`).
+- **Cada pantalla de Habits tiene su prueba a 2,0** (letra del sistema al
+  máximo, 360×800, las tres identidades) en `test/letra_grande_test.dart`: lo
+  que no cabe baja de línea o se corta con «…», nunca se encoge, sin
+  `FittedBox` ni `textScaler` fijo (T-197).
 - **La caja de `NoriVestida` no es Nori** (deja aire, distinto en cada fase;
   T-034): su tamaño se mide en el PNG de `test/postal_exportar_test.dart`.
