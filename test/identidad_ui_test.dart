@@ -35,6 +35,47 @@ void main() {
     }
   });
 
+  test('formaCeldaElegible: el tipo y el lado de cada identidad (T-190)', () {
+    final vistas = <FormaIdentidad>{};
+    for (final codigo in catalogoIdentidades.keys) {
+      aplicarIdentidadEquipada(codigo);
+      final id = identidadEquipadaNotifier.value;
+      final t = id.tokens;
+      final elegida = formaCeldaElegible(id, t, elegido: true);
+      final suelta = formaCeldaElegible(id, t, elegido: false);
+      vistas.add(id.forma);
+      switch (id.forma) {
+        case FormaIdentidad.glass:
+          expect(elegida, isA<RoundedRectangleBorder>(), reason: codigo);
+          expect(suelta, isA<RoundedRectangleBorder>(), reason: codigo);
+          final lado = (elegida as RoundedRectangleBorder).side;
+          expect(lado.color, t.primaryTrazo, reason: codigo);
+          expect(lado.width, 2, reason: codigo);
+          expect(
+            (suelta as RoundedRectangleBorder).side,
+            BorderSide.none,
+            reason: codigo,
+          );
+        case FormaIdentidad.chamfer:
+          expect(elegida, isA<BordeChaflan>(), reason: codigo);
+          expect(suelta, isA<BordeChaflan>(), reason: codigo);
+          expect((elegida as BordeChaflan).side.color, t.primary);
+          expect(elegida.side.width, 1);
+          expect((suelta as BordeChaflan).side.color, isNot(t.primary));
+          expect(suelta.side.width, 1);
+        case FormaIdentidad.pill:
+          expect(elegida, isA<BordeLapiz>(), reason: codigo);
+          expect(suelta, isA<BordeLapiz>(), reason: codigo);
+          expect((elegida as BordeLapiz).side.color, t.primaryTrazo);
+          expect(elegida.side.width, 1.3);
+          expect(elegida.rayas, t.primary);
+          expect((suelta as BordeLapiz).side.width, 1.3);
+          expect(suelta.rayas, isNull);
+      }
+    }
+    expect(vistas, FormaIdentidad.values.toSet());
+  });
+
   test('el icono de la pestaña activa va en primaryTrazo', () {
     for (final codigo in catalogoIdentidades.keys) {
       aplicarIdentidadEquipada(codigo);

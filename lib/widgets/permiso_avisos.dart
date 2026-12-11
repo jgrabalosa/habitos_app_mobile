@@ -79,15 +79,51 @@ class PermisoAvisos {
     await marcarOfrecido();
     unawaited(AnalyticsHabitos.permisoAvisosOfrecido(origen.name));
     if (!context.mounted) return true;
-    await showGeneralDialog<void>(
+    await _mostrarTarjeta(context, usuarioId: usuarioId);
+    return true;
+  }
+
+  /// La misma tarjeta, pedida desde el formulario de un hábito (T-190). Marca
+  /// que ya se ha preguntado y la enseña, sin comprobar nada más (el
+  /// formulario ya ha mirado el permiso) y sin el evento
+  /// `permiso_avisos_ofrecido`. Devuelve lo que dio el sistema si se tocó
+  /// «Activar» (`true` o `false`), o `null` con «Ahora no», atrás o tocando
+  /// fuera. [titulo] y [cuerpo] sustituyen a los de la tarjeta de siempre.
+  static Future<bool?> desdeFormulario(
+    BuildContext context, {
+    required int usuarioId,
+    String? titulo,
+    String? cuerpo,
+  }) async {
+    // Sin esperar la escritura: la tarjeta sale al instante, como antes con el
+    // diálogo del formulario.
+    unawaited(marcarOfrecido());
+    return _mostrarTarjeta(
+      context,
+      usuarioId: usuarioId,
+      titulo: titulo,
+      cuerpo: cuerpo,
+    );
+  }
+
+  static Future<bool?> _mostrarTarjeta(
+    BuildContext context, {
+    required int usuarioId,
+    String? titulo,
+    String? cuerpo,
+  }) {
+    return showGeneralDialog<bool>(
       context: context,
       // Aquí sí se puede salir: tocar fuera o atrás cuenta como «Ahora no».
       barrierDismissible: true,
       barrierLabel: AppLocalizations.of(context)!.permisoAvisosAhoraNo,
       barrierColor: Colors.black54,
       transitionDuration: const Duration(milliseconds: 300),
-      pageBuilder: (context, anim1, anim2) =>
-          _PermisoAvisosContenido(usuarioId: usuarioId),
+      pageBuilder: (context, anim1, anim2) => _PermisoAvisosContenido(
+        usuarioId: usuarioId,
+        titulo: titulo,
+        cuerpo: cuerpo,
+      ),
       transitionBuilder: (context, anim, anim2, child) {
         final curva = CurvedAnimation(parent: anim, curve: Curves.easeOutBack);
         return FadeTransition(
@@ -96,13 +132,18 @@ class PermisoAvisos {
         );
       },
     );
-    return true;
   }
 }
 
 class _PermisoAvisosContenido extends StatefulWidget {
   final int usuarioId;
-  const _PermisoAvisosContenido({required this.usuarioId});
+  final String? titulo;
+  final String? cuerpo;
+  const _PermisoAvisosContenido({
+    required this.usuarioId,
+    this.titulo,
+    this.cuerpo,
+  });
 
   @override
   State<_PermisoAvisosContenido> createState() =>
@@ -115,13 +156,14 @@ class _PermisoAvisosContenidoState extends State<_PermisoAvisosContenido> {
   Future<void> _activar() async {
     setState(() => _procesando = true);
     final navegador = Navigator.of(context);
+    var concedido = false;
     try {
-      final concedido = await PermisoAvisos.pedirYRegistrar(widget.usuarioId);
+      concedido = await PermisoAvisos.pedirYRegistrar(widget.usuarioId);
       await AnalyticsHabitos.permisoAvisos(concedido);
     } catch (_) {
       // Sin permiso o sin red: la tarjeta se cierra igual.
     }
-    if (navegador.mounted) navegador.pop();
+    if (navegador.mounted) navegador.pop(concedido);
   }
 
   @override
@@ -159,13 +201,13 @@ class _PermisoAvisosContenidoState extends State<_PermisoAvisosContenido> {
                       ),
                       const SizedBox(height: 16),
                       Text(
-                        l.permisoAvisosTitulo,
+                        widget.titulo ?? l.permisoAvisosTitulo,
                         textAlign: TextAlign.center,
                         style: tema.headlineMedium?.copyWith(color: t.text),
                       ),
                       const SizedBox(height: 12),
                       Text(
-                        l.permisoAvisosCuerpo,
+                        widget.cuerpo ?? l.permisoAvisosCuerpo,
                         textAlign: TextAlign.center,
                         style: tema.bodyMedium?.copyWith(color: t.textMuted),
                       ),

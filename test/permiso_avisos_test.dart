@@ -213,6 +213,101 @@ void main() {
     });
   });
 
+  group('desdeFormulario (T-190)', () {
+    // `respuesta` distingue «aún abierta» (no asignada) de `null`.
+    late bool respondido;
+    late bool? respuesta;
+
+    Future<void> abrirDesdeFormulario(WidgetTester tester) async {
+      respondido = false;
+      respuesta = null;
+      await tester.pumpWidget(
+        MaterialApp(
+          locale: const Locale('es'),
+          localizationsDelegates: [
+            ...AppLocalizations.localizationsDelegates,
+            NordayCoreLocalizations.delegate,
+          ],
+          supportedLocales: AppLocalizations.supportedLocales,
+          theme: AppTheme.deTema(temaEquipadoNotifier.value),
+          home: Scaffold(
+            body: Builder(
+              builder: (context) => ElevatedButton(
+                onPressed: () async {
+                  respuesta = await PermisoAvisos.desdeFormulario(
+                    context,
+                    usuarioId: 7,
+                    titulo: 'Título del formulario',
+                    cuerpo: 'Cuerpo del formulario',
+                  );
+                  respondido = true;
+                },
+                child: const Text('abrir'),
+              ),
+            ),
+          ),
+        ),
+      );
+      await tester.tap(find.text('abrir'));
+      await asentar(tester);
+    }
+
+    testWidgets('enseña el título y el cuerpo que se le pasan y marca', (
+      tester,
+    ) async {
+      final l = await textos();
+      await abrirDesdeFormulario(tester);
+
+      expect(find.text('Título del formulario'), findsOneWidget);
+      expect(find.text('Cuerpo del formulario'), findsOneWidget);
+      expect(find.text(l.permisoAvisosTitulo), findsNothing);
+      expect(find.text(l.permisoAvisosActivar), findsOneWidget);
+      expect(await tester.runAsync(marcado), isTrue);
+    });
+
+    testWidgets('«Ahora no» devuelve null y no pide el permiso', (
+      tester,
+    ) async {
+      final l = await textos();
+      await abrirDesdeFormulario(tester);
+
+      await tester.tap(find.text(l.permisoAvisosAhoraNo));
+      await asentar(tester);
+
+      expect(respondido, isTrue);
+      expect(respuesta, isNull);
+      expect(pedidos, isEmpty);
+    });
+
+    testWidgets('atrás devuelve null', (tester) async {
+      await abrirDesdeFormulario(tester);
+
+      await tester.binding.handlePopRoute();
+      await tester.pump();
+      await tester.pump(const Duration(milliseconds: 500));
+
+      expect(respondido, isTrue);
+      expect(respuesta, isNull);
+    });
+
+    testWidgets('«Activar» devuelve lo que dio el sistema', (tester) async {
+      final l = await textos();
+      await abrirDesdeFormulario(tester);
+      await tester.tap(find.text(l.permisoAvisosActivar));
+      await asentar(tester);
+
+      expect(pedidos, [7]);
+      expect(respuesta, isTrue);
+
+      concederAlPedir = false;
+      await abrirDesdeFormulario(tester);
+      await tester.tap(find.text(l.permisoAvisosActivar));
+      await asentar(tester);
+
+      expect(respuesta, isFalse);
+    });
+  });
+
   group('los textos', () {
     const esperados = {
       'es': (

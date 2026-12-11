@@ -1,5 +1,3 @@
-import 'dart:async';
-
 import 'package:flutter/material.dart';
 import 'package:norday_flutter_core/norday_flutter_core.dart';
 import '../l10n/app_localizations.dart';
@@ -676,31 +674,15 @@ class _HabitoScreenState extends State<HabitoScreen> {
       return;
     }
     if (!mounted) return;
-    // Ya se le pregunta: la tarjeta de Nori no vuelve a hacerlo en este móvil.
-    unawaited(PermisoAvisos.marcarOfrecido());
-    final permitir = await showDialog<bool>(
-      context: context,
-      builder: (ctx) => AlertDialog(
-        title: Text(l.permisoTitulo),
-        content: Text(l.permisoCuerpo),
-        actions: [
-          TextButton(
-            onPressed: () => Navigator.pop(ctx, false),
-            child: Text(l.permisoAhoraNo),
-          ),
-          ElevatedButton(
-            onPressed: () => Navigator.pop(ctx, true),
-            child: Text(l.permisoPermitir),
-          ),
-        ],
-      ),
+    // La tarjeta de Nori, la misma de toda la app; ya marca que se le ha
+    // preguntado (no vuelve a salir en este móvil).
+    final concedido = await PermisoAvisos.desdeFormulario(
+      context,
+      usuarioId: widget.usuarioId,
+      titulo: l.permisoTitulo,
+      cuerpo: l.permisoCuerpo,
     );
-    if (permitir != true) return;
-    final concedido = await NotificacionesService.pedirYRegistrar(
-      widget.usuarioId,
-    );
-    await AnalyticsHabitos.permisoAvisos(concedido);
-    if (!concedido &&
+    if (concedido == false &&
         mounted &&
         await NotificacionesService.bloqueadoEnAjustes()) {
       _avisoAjustes(l);

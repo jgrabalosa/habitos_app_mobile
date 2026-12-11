@@ -4,6 +4,8 @@ import 'package:norday_flutter_core/norday_flutter_core.dart';
 
 import '../l10n/app_localizations.dart';
 import '../models/iconos_habito.dart';
+import 'hoja_norday.dart';
+import 'identidad_ui.dart';
 
 /// La fila «Icono» del formulario: el dibujo elegido, su nombre y un chevron.
 /// Al tocarla se abre la rejilla con los iconos del catálogo.
@@ -65,10 +67,8 @@ Future<String?> mostrarRejillaIconos(
   BuildContext context, {
   required String? codigo,
 }) {
-  return showModalBottomSheet<String>(
-    context: context,
-    isScrollControlled: true,
-    showDragHandle: true,
+  return mostrarHojaNorday<String>(
+    context,
     builder: (_) => _RejillaIconos(codigo: codigo),
   );
 }
@@ -136,29 +136,6 @@ class _CeldaIcono extends StatelessWidget {
     required this.nombre,
   });
 
-  ShapeBorder _forma(IdentidadPaleta id, TokensContextuales t) {
-    // Sin token de borde en el core: el filo de lo no elegido es el texto
-    // secundario, muy suave.
-    final suave = t.textMuted.withValues(alpha: 0.35);
-    return switch (id.forma) {
-      FormaIdentidad.glass => RoundedRectangleBorder(
-        borderRadius: BorderRadius.circular(id.radioSecundario),
-        side: elegido
-            ? BorderSide(color: t.primaryTrazo, width: 2)
-            : BorderSide.none,
-      ),
-      FormaIdentidad.chamfer => BordeChaflan(
-        chaflan: id.chaflan,
-        side: BorderSide(color: elegido ? t.primary : suave, width: 1),
-      ),
-      FormaIdentidad.pill => BordeLapiz(
-        radio: id.radioSecundario,
-        side: BorderSide(color: elegido ? t.primaryTrazo : suave, width: 1.3),
-        rayas: elegido ? t.primary : null,
-      ),
-    };
-  }
-
   @override
   Widget build(BuildContext context) {
     final t = tokens(context);
@@ -174,14 +151,14 @@ class _CeldaIcono extends StatelessWidget {
       child: Material(
         color: Colors.transparent,
         child: InkWell(
-          customBorder: _forma(id, t),
+          customBorder: formaCeldaElegible(id, t, elegido: elegido),
           onTap: () => Navigator.pop(context, codigo),
           child: Ink(
             width: 48,
             height: 48,
             decoration: ShapeDecoration(
               color: lleno ? t.primary : t.surface2,
-              shape: _forma(id, t),
+              shape: formaCeldaElegible(id, t, elegido: elegido),
             ),
             child: Icon(
               icono,

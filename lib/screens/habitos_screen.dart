@@ -8,6 +8,7 @@ import '../l10n/catalogos.dart';
 import 'package:lucide_icons_flutter/lucide_icons.dart';
 import '../models/habito.dart';
 import '../widgets/hoja_categoria.dart';
+import '../widgets/hoja_norday.dart';
 import '../widgets/identidad_ui.dart';
 import '../widgets/pausa_habito.dart';
 import 'habito_screen.dart';
@@ -395,9 +396,8 @@ class _HabitosScreenState extends State<HabitosScreen> {
   Future<void> _gestionarCategoria(dynamic c) async {
     final l = AppLocalizations.of(context)!;
     final t = tokens(context);
-    final accion = await showModalBottomSheet<_AccionCategoria>(
-      context: context,
-      showDragHandle: true,
+    final accion = await mostrarHojaNorday<_AccionCategoria>(
+      context,
       builder: (ctx) => SafeArea(
         child: Column(
           mainAxisSize: MainAxisSize.min,

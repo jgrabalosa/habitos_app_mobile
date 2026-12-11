@@ -9,7 +9,9 @@ import 'package:habitos_app_mobile/models/iconos_habito.dart';
 import 'package:habitos_app_mobile/models/objetivo_programado.dart';
 import 'package:habitos_app_mobile/models/plantilla_habito.dart';
 import 'package:habitos_app_mobile/screens/habito_screen.dart';
+import 'package:habitos_app_mobile/widgets/permiso_avisos.dart';
 import 'package:norday_flutter_core/norday_flutter_core.dart';
+import 'package:norday_flutter_core/widgets/nori_vestida.dart';
 
 void main() {
   TestWidgetsFlutterBinding.ensureInitialized();
@@ -419,6 +421,7 @@ void main() {
     });
 
     tearDown(() {
+      PermisoAvisos.reiniciarParaTest();
       TestDefaultBinaryMessengerBinding.instance.defaultBinaryMessenger
           .setMockMethodCallHandler(canal, null);
     });
@@ -474,12 +477,40 @@ void main() {
       );
       await guardar(tester, l);
 
+      // La tarjeta de Nori, no un diálogo genérico (T-190).
       expect(find.text(l.permisoTitulo), findsOneWidget);
+      expect(find.byType(NoriVestida), findsOneWidget);
+      expect(find.byType(AlertDialog), findsNothing);
       expect(creado, isEmpty);
 
-      await tester.tap(find.text(l.permisoAhoraNo));
+      await tester.tap(find.text(l.permisoAvisosAhoraNo));
       await tester.pumpAndSettle();
 
+      expect(creado['recordatorioHora'], '22:30');
+      expect(resultado, [true]);
+    });
+
+    testWidgets('con «Activar» pide el permiso una vez y el hábito se guarda', (
+      tester,
+    ) async {
+      final l = await AppLocalizations.delegate.load(const Locale('es'));
+      var peticiones = 0;
+      PermisoAvisos.pedirYRegistrar = (_) async {
+        peticiones++;
+        return true;
+      };
+      final resultado = <bool?>[];
+      await abrirFormulario(
+        tester,
+        resultado,
+        plantilla: plantilla('diaSinAlcohol'),
+      );
+      await guardar(tester, l);
+
+      await tester.tap(find.text(l.permisoAvisosActivar));
+      await tester.pumpAndSettle();
+
+      expect(peticiones, 1);
       expect(creado['recordatorioHora'], '22:30');
       expect(resultado, [true]);
     });
@@ -1112,6 +1143,18 @@ void main() {
       await tester.ensureVisible(fila);
       await tester.tap(fila);
       await tester.pumpAndSettle();
+
+      // La hoja de Habits: forma, fondo y barrita del tema (T-190).
+      final hoja = tester.widget<BottomSheet>(find.byType(BottomSheet));
+      expect(hoja.shape, isNull);
+      // El fondo lo resuelve el tema, no la hoja.
+      expect(
+        hoja.backgroundColor,
+        Theme.of(
+          tester.element(find.byType(BottomSheet)),
+        ).bottomSheetTheme.modalBackgroundColor,
+      );
+      expect(hoja.showDragHandle, isTrue);
 
       for (final icono in iconosHabito.values) {
         expect(find.byIcon(icono), findsWidgets);

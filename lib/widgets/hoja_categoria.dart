@@ -4,6 +4,8 @@ import 'package:norday_flutter_core/norday_flutter_core.dart';
 
 import '../l10n/app_localizations.dart';
 import '../services/api_service_habitos.dart';
+import 'hoja_norday.dart';
+import 'identidad_ui.dart';
 
 /// Los emojis que se ofrecen para una categoría propia, en el orden de la
 /// rejilla. Más «sin emoji», que no es uno de ellos.
@@ -51,10 +53,8 @@ Future<Map<String, dynamic>?> mostrarHojaCategoria(
   required Future<Map<String, dynamic>> Function(String nombre, String? icono)
   guardar,
 }) {
-  return showModalBottomSheet<Map<String, dynamic>>(
-    context: context,
-    isScrollControlled: true,
-    showDragHandle: true,
+  return mostrarHojaNorday<Map<String, dynamic>>(
+    context,
     builder: (_) => _HojaCategoria(categoria: categoria, guardar: guardar),
   );
 }
@@ -221,27 +221,6 @@ class _CeldaEmoji extends StatelessWidget {
     required this.hijo,
   });
 
-  ShapeBorder _forma(IdentidadPaleta id, TokensContextuales t) {
-    final suave = t.textMuted.withValues(alpha: 0.35);
-    return switch (id.forma) {
-      FormaIdentidad.glass => RoundedRectangleBorder(
-        borderRadius: BorderRadius.circular(id.radioSecundario),
-        side: elegido
-            ? BorderSide(color: t.primaryTrazo, width: 2)
-            : BorderSide.none,
-      ),
-      FormaIdentidad.chamfer => BordeChaflan(
-        chaflan: id.chaflan,
-        side: BorderSide(color: elegido ? t.primary : suave, width: 1),
-      ),
-      FormaIdentidad.pill => BordeLapiz(
-        radio: id.radioSecundario,
-        side: BorderSide(color: elegido ? t.primaryTrazo : suave, width: 1.3),
-        rayas: elegido ? t.primary : null,
-      ),
-    };
-  }
-
   @override
   Widget build(BuildContext context) {
     final t = tokens(context);
@@ -259,14 +238,14 @@ class _CeldaEmoji extends StatelessWidget {
       child: Material(
         color: Colors.transparent,
         child: InkWell(
-          customBorder: _forma(id, t),
+          customBorder: formaCeldaElegible(id, t, elegido: elegido),
           onTap: alTocar,
           child: Ink(
             width: 48,
             height: 48,
             decoration: ShapeDecoration(
               color: lleno ? t.primary.withValues(alpha: 0.35) : t.surface2,
-              shape: _forma(id, t),
+              shape: formaCeldaElegible(id, t, elegido: elegido),
             ),
             child: Center(child: hijo),
           ),

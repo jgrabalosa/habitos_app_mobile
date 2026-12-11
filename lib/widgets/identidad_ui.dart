@@ -14,6 +14,37 @@ import 'package:norday_flutter_core/norday_flutter_core.dart';
 /// identidad ([formaIdentidad]) ya no se duplican aquí: son las del core
 /// (`superficie_identidad.dart`), que es donde vive el sistema de estratos.
 
+/// La forma de una celda elegible de 48 × 48 (la rejilla de iconos y la de
+/// emojis de categoría): pastilla redondeada en Profundidad, esquina cortada
+/// con filo en Neotokyo+ y lápiz con rayas en Dulce. La elegida lleva el
+/// primario.
+ShapeBorder formaCeldaElegible(
+  IdentidadPaleta id,
+  TokensContextuales t, {
+  required bool elegido,
+}) {
+  // Sin token de borde en el core: el filo de lo no elegido es el texto
+  // secundario, muy suave.
+  final suave = t.textMuted.withValues(alpha: 0.35);
+  return switch (id.forma) {
+    FormaIdentidad.glass => RoundedRectangleBorder(
+      borderRadius: BorderRadius.circular(id.radioSecundario),
+      side: elegido
+          ? BorderSide(color: t.primaryTrazo, width: 2)
+          : BorderSide.none,
+    ),
+    FormaIdentidad.chamfer => BordeChaflan(
+      chaflan: id.chaflan,
+      side: BorderSide(color: elegido ? t.primary : suave, width: 1),
+    ),
+    FormaIdentidad.pill => BordeLapiz(
+      radio: id.radioSecundario,
+      side: BorderSide(color: elegido ? t.primaryTrazo : suave, width: 1.3),
+      rayas: elegido ? t.primary : null,
+    ),
+  };
+}
+
 /// La tarjeta de una fila de la lista.
 ///
 /// El aspecto lo decide ahora el core —[SuperficieIdentidad]—: esta clase

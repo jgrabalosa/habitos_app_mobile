@@ -586,8 +586,6 @@
   },
   "permisoTitulo": "¿Te aviso a tu hora?",
   "permisoCuerpo": "Para recordártelo a la hora que elijas, Norday necesita permiso para enviarte notificaciones.",
-  "permisoPermitir": "Permitir",
-  "permisoAhoraNo": "Ahora no",
   "permisoBloqueado": "Las notificaciones están desactivadas. Actívalas en los ajustes del móvil para recibir el recordatorio.",
   "permisoAjustes": "Ajustes",
   "permisoAvisosTitulo": "¿Te aviso para no olvidarlo?",

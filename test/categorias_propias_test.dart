@@ -84,6 +84,42 @@ void main() {
       expect(find.text(l.catBorrar), findsOneWidget);
     });
 
+    testWidgets('las acciones de una propia salen en la hoja de Habits '
+        '(T-190)', (tester) async {
+      await montar(tester);
+      await mantener(tester, '🏠 Casa');
+
+      final hoja = tester.widget<BottomSheet>(find.byType(BottomSheet));
+      expect(hoja.shape, isNull);
+      // El fondo lo resuelve el tema, no la hoja.
+      expect(
+        hoja.backgroundColor,
+        Theme.of(
+          tester.element(find.byType(BottomSheet)),
+        ).bottomSheetTheme.modalBackgroundColor,
+      );
+      expect(hoja.showDragHandle, isTrue);
+    });
+
+    testWidgets('la hoja de categoría nueva es la de Habits (T-190)', (
+      tester,
+    ) async {
+      await montar(tester);
+      await tester.tap(find.byType(ActionChip));
+      await tester.pumpAndSettle();
+
+      final hoja = tester.widget<BottomSheet>(find.byType(BottomSheet));
+      expect(hoja.shape, isNull);
+      // El fondo lo resuelve el tema, no la hoja.
+      expect(
+        hoja.backgroundColor,
+        Theme.of(
+          tester.element(find.byType(BottomSheet)),
+        ).bottomSheetTheme.modalBackgroundColor,
+      );
+      expect(hoja.showDragHandle, isTrue);
+    });
+
     testWidgets('una global no responde al mantener pulsado', (tester) async {
       await montar(tester);
       await mantener(tester, '💪 Salud');

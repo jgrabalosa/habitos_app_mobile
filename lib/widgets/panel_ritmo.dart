@@ -6,6 +6,7 @@ import '../l10n/app_localizations.dart';
 import '../models/habito.dart';
 import '../models/hoy.dart';
 import '../models/ritmo_reciente.dart';
+import 'hoja_norday.dart';
 import 'identidad_ui.dart';
 
 /// La palabra del nivel de un ritmo, del 1 al 5.
@@ -44,16 +45,8 @@ String? causaRitmo(
 /// sin números. Devuelve el hábito que se toca, para que quien lo abre lleve
 /// a su detalle, o null si se cierra sin tocar ninguno.
 Future<Habito?> mostrarPanelRitmo(BuildContext context, HoyLeido hoy) {
-  final t = tokens(context);
-  final id = identidad(context);
-  return showModalBottomSheet<Habito>(
-    context: context,
-    isScrollControlled: true,
-    useSafeArea: true,
-    backgroundColor: t.surface,
-    shape: RoundedRectangleBorder(
-      borderRadius: BorderRadius.vertical(top: Radius.circular(id.radioHero)),
-    ),
+  return mostrarHojaNorday<Habito>(
+    context,
     builder: (context) => _PanelRitmo(hoy: hoy),
   );
 }
@@ -92,7 +85,7 @@ class _PanelRitmo extends StatelessWidget {
         // sistema, para que el último hábito no quede bajo ella.
         padding: EdgeInsets.fromLTRB(
           20,
-          12,
+          0,
           20,
           24 + MediaQuery.viewPaddingOf(context).bottom,
         ),
@@ -100,18 +93,6 @@ class _PanelRitmo extends StatelessWidget {
           mainAxisSize: MainAxisSize.min,
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
-            // El asa: dice que esto se arrastra hacia abajo para cerrarlo.
-            Center(
-              child: Container(
-                width: 36,
-                height: 4,
-                decoration: BoxDecoration(
-                  color: t.inactivo,
-                  borderRadius: BorderRadius.circular(2),
-                ),
-              ),
-            ),
-            const SizedBox(height: 16),
             Semantics(
               container: true,
               label: l.a11yRitmoGeneral(palabra, nivel),
