@@ -74,6 +74,16 @@ String? isoDeSemanaDesplazada(String? hoyIso, int offsetSemanas) {
 String _iso(DateTime fecha) => fecha.toIso8601String().split('T')[0];
 
 class DashboardScreen extends StatefulWidget {
+  /// Nori vive en esta franja de abajo (la caja de Nori más el margen de 12 de
+  /// la burbuja arriba y abajo) para no tapar filas (T-193b, deja atrás T-071).
+  /// El `padding` de abajo de la lista es igual, para que la última fila suba
+  /// por encima de ella.
+  // `tamanoNominal` es `@visibleForTesting` en el core; la tarjeta pide
+  // usarlo para que la franja siga a la caja de Nori.
+  static const double altoFranjaNori =
+      // ignore: invalid_use_of_visible_for_testing_member
+      MiniMascota.tamanoNominal + 2 * AppSpacing.ms;
+
   /// True cuando Hoy es la pestaña visible. El `PageView` la mantiene viva,
   /// así que su `initState` no se repite al volver: este es el único aviso.
   /// Mismo mecanismo que `activa` en `MascotaScreen`.
@@ -1227,7 +1237,8 @@ class _DashboardScreenState extends State<DashboardScreen>
                         16,
                         16,
                         16,
-                        96 + MediaQuery.of(context).padding.bottom,
+                        DashboardScreen.altoFranjaNori +
+                            MediaQuery.of(context).padding.bottom,
                       ),
                       children: hoy == null
                           ? [
@@ -1238,7 +1249,23 @@ class _DashboardScreenState extends State<DashboardScreen>
                     ),
                   ),
             if (!_loading && _usuarioId != 0)
-              MiniMascota(usuarioId: _usuarioId, areaSize: areaSize),
+              Positioned(
+                left: 0,
+                right: 0,
+                bottom: 0,
+                height: DashboardScreen.altoFranjaNori,
+                child: Stack(
+                  children: [
+                    MiniMascota(
+                      usuarioId: _usuarioId,
+                      areaSize: Size(
+                        areaSize.width,
+                        DashboardScreen.altoFranjaNori,
+                      ),
+                    ),
+                  ],
+                ),
+              ),
           ],
         );
       },

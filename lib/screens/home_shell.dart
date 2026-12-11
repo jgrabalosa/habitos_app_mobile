@@ -90,6 +90,9 @@ class HomeShell extends StatefulWidget {
 }
 
 class _HomeShellState extends State<HomeShell> with WidgetsBindingObserver {
+  /// Para mover la constelación de sitio (detrás/delante) sin remontarla.
+  final _claveConstelacion = GlobalKey();
+
   int _tabIndex = 0;
 
   /// Comer, Vestir o Decorar abierta en la pantalla de Nori (T-161).
@@ -469,66 +472,82 @@ class _HomeShellState extends State<HomeShell> with WidgetsBindingObserver {
         // fueron con los avatares, y para dos iconos que el menú ya lleva.
         // Quitarla sube el contenido unos 56 px, que es lo que necesitaba la
         // pantalla Hoy. El menú vive ahora en la barra inferior.
-        body: Stack(
-          // Un hijo no posicionado de Stack recibe constraints holgadas, no
-          // las ajustadas que daba body: directamente: sin esto el contenido
-          // se encogería a su tamaño mínimo.
-          fit: StackFit.expand,
-          children: [
-            const Positioned.fill(
-              key: ValueKey('fondo'),
-              child: FondoIdentidad(),
-            ),
-            // La constelación va DELANTE del contenido, no detrás: detrás la
-            // tapaban las tarjetas. Se pinta con luz aditiva, así que no puede
-            // oscurecer nada de lo que queda debajo. Lleva IgnorePointer
-            // dentro, así que no roba los toques de las tarjetas.
-            // En Mascota no hay tarjetas que tapar, y detrás es donde se ve
-            // bien detrás de Nori.
-            if (_tabIndex == 1 && !HomeShell.pantallaNoriZona)
-              const Positioned.fill(
-                key: ValueKey('constelacion'),
-                child: CapaProgresoIdentidad(),
+        body: ValueListenableBuilder<bool>(
+          valueListenable: diaCerradoNotifier,
+          builder: (context, diaCerrado, _) {
+            // La constelación (T-193b): con el día ABIERTO va DETRÁS del
+            // contenido, justo sobre el fondo: delante, la estrella fugaz y la
+            // línea cruzaban el texto (en Profundidad las filas no tienen
+            // caja). Con el día CERRADO va DELANTE de todo: el cierre la
+            // necesita por encima de su velo, y su realce oscurece lo de
+            // debajo. Se pinta con luz aditiva y lleva IgnorePointer dentro.
+            // La `GlobalKey` la mueve con su estado al cambiar de sitio: sin
+            // ella se volvería a montar y las estrellas en vuelo se perderían.
+            final constelacion = Positioned.fill(
+              key: const ValueKey('constelacion'),
+              child: CapaProgresoIdentidad(
+                key: _claveConstelacion,
+                enHoy: _tabIndex == 0,
               ),
-            // Sin AppBar, este SafeArea sólo aparta la barra de estado del
-            // sistema. Es lo único que separa el contenido del borde de
-            // arriba, así que no se puede quitar.
-            SafeArea(
-              key: const ValueKey('paginas'),
-              // Sin pestañas, la hoja de Nori llega hasta abajo y aparta ella
-              // su pie de la barra del sistema (H26).
-              bottom: !_sinPestanas,
-              child: OcultoAlLectorDuranteCierre(
-                child: PageView(
-                  controller: _pageController,
-                  // Con una hoja abierta, deslizar de lado mueve la bandeja
-                  // de la hoja, no cambia de pestaña.
-                  physics: _sinPestanas
-                      ? const NeverScrollableScrollPhysics()
-                      : null,
-                  onPageChanged: (i) {
-                    setState(() => _tabIndex = i);
-                  },
-                  // Cada pestaña se mantiene viva al salir de pantalla, como
-                  // hacía el IndexedStack: deslizar no debe recargar lo que
-                  // ya estaba cargado.
-                  children: [for (final tab in tabs) _MantenerVivo(child: tab)],
+            );
+            return Stack(
+              // Un hijo no posicionado de Stack recibe constraints holgadas,
+              // no las ajustadas que daba body: directamente: sin esto el
+              // contenido se encogería a su tamaño mínimo.
+              fit: StackFit.expand,
+              children: [
+                const Positioned.fill(
+                  key: ValueKey('fondo'),
+                  child: FondoIdentidad(),
                 ),
-              ),
-            ),
-            // El cierre del día va ENTRE las páginas y la constelación: su
-            // velo oscurece el contenido y las estrellas brillan por encima.
-            // Sin cierre en curso no pinta nada ni roba toques.
-            const Positioned.fill(
-              key: ValueKey('cierre'),
-              child: CapaCierreDelDia(),
-            ),
-            if (_tabIndex != 1)
-              Positioned.fill(
-                key: const ValueKey('constelacion'),
-                child: CapaProgresoIdentidad(enHoy: _tabIndex == 0),
-              ),
-          ],
+                if (_tabIndex != 1 && !diaCerrado) constelacion,
+                // En Mascota no hay tarjetas que tapar, y detrás es donde se
+                // ve bien detrás de Nori.
+                if (_tabIndex == 1 && !HomeShell.pantallaNoriZona)
+                  const Positioned.fill(
+                    key: ValueKey('constelacion'),
+                    child: CapaProgresoIdentidad(),
+                  ),
+                // Sin AppBar, este SafeArea sólo aparta la barra de estado del
+                // sistema. Es lo único que separa el contenido del borde de
+                // arriba, así que no se puede quitar.
+                SafeArea(
+                  key: const ValueKey('paginas'),
+                  // Sin pestañas, la hoja de Nori llega hasta abajo y aparta ella
+                  // su pie de la barra del sistema (H26).
+                  bottom: !_sinPestanas,
+                  child: OcultoAlLectorDuranteCierre(
+                    child: PageView(
+                      controller: _pageController,
+                      // Con una hoja abierta, deslizar de lado mueve la bandeja
+                      // de la hoja, no cambia de pestaña.
+                      physics: _sinPestanas
+                          ? const NeverScrollableScrollPhysics()
+                          : null,
+                      onPageChanged: (i) {
+                        setState(() => _tabIndex = i);
+                      },
+                      // Cada pestaña se mantiene viva al salir de pantalla, como
+                      // hacía el IndexedStack: deslizar no debe recargar lo que
+                      // ya estaba cargado.
+                      children: [
+                        for (final tab in tabs) _MantenerVivo(child: tab),
+                      ],
+                    ),
+                  ),
+                ),
+                // El cierre del día va ENTRE las páginas y la constelación (con
+                // el día cerrado): su velo oscurece el contenido y las estrellas
+                // brillan por encima. Sin cierre en curso no pinta nada ni roba
+                // toques.
+                const Positioned.fill(
+                  key: ValueKey('cierre'),
+                  child: CapaCierreDelDia(),
+                ),
+                if (_tabIndex != 1 && diaCerrado) constelacion,
+              ],
+            );
+          },
         ),
         // Lo único de la app que se ve en todo momento: la forma del indicador
         // y el color de lo activo salen de la identidad equipada.
