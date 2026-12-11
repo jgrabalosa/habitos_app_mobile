@@ -146,7 +146,6 @@ class _HojaCategoriaState extends State<_HojaCategoria> {
               decoration: InputDecoration(
                 labelText: l.catLabelNombre,
                 errorText: _error,
-                border: const OutlineInputBorder(),
               ),
             ),
             const SizedBox(height: AppSpacing.sm),

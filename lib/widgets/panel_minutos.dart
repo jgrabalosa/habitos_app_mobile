@@ -516,7 +516,6 @@ class _PanelMinutosVistaState extends State<_PanelMinutosVista> {
                       labelText: l.minCampoSumar,
                       errorText: _errorCampo,
                       errorMaxLines: 3,
-                      border: const OutlineInputBorder(),
                     ),
                   ),
                 ),

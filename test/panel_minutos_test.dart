@@ -247,6 +247,24 @@ void main() {
     expect(envios.single.fecha, '2026-11-12');
   });
 
+  testWidgets('el campo de sumar usa el borde del tema (T-189)', (
+    tester,
+  ) async {
+    await abrir(tester, []);
+    final borde =
+        tester
+                .widget<InputDecorator>(
+                  find.descendant(
+                    of: find.byType(TextField),
+                    matching: find.byType(InputDecorator),
+                  ),
+                )
+                .decoration
+                .border
+            as OutlineInputBorder;
+    expect(borde.borderRadius, BorderRadius.circular(AppRadius.sm));
+  });
+
   testWidgets('Sumar con cifra libre envía la cifra', (tester) async {
     await abrir(tester, []);
     await tester.enterText(find.byType(TextField), '25');

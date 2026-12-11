@@ -159,11 +159,17 @@ class _ComoFuncionaScreenState extends State<ComoFuncionaScreen> {
     // Sin backgroundColor: el papel de Dulce lo pone el Scaffold, porque su
     // fondo solo dibuja las burbujas. Transparente, se veía negro.
     return Scaffold(
-      appBar: AppBar(title: Text(l.comoFuncionaTitulo)),
+      extendBodyBehindAppBar: true,
+      appBar: AppBar(
+        backgroundColor: Colors.transparent,
+        elevation: 0,
+        scrolledUnderElevation: 0,
+        title: Text(l.comoFuncionaTitulo),
+      ),
       body: Stack(
         fit: StackFit.expand,
         children: [
-          const Positioned.fill(child: FondoIdentidad()),
+          const Positioned.fill(child: FondoIdentidad.habitacion()),
           SafeArea(
             child: ListView(
               padding: const EdgeInsets.all(AppSpacing.lg),

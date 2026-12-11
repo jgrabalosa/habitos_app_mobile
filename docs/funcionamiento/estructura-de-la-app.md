@@ -36,6 +36,13 @@ párrafo de este fichero.
   Nori y el botón Menú (anclas `checkHabito`, `pestanaNori` y `menu`), con
   puntitos y «Saltar» en todos y «Siguiente», «Siguiente», «Listo». Nada de esto
   sale a quien no es alta nueva.
+- **Las pantallas que se abren encima del shell** (Detalle, Formulario, Ideas,
+  Cómo funciona e Invitar; T-189) van con `FondoIdentidad.habitacion()` y barra
+  transparente (`extendBodyBehindAppBar`, `SafeArea` con `top`), como las del
+  core; el formulario es una `SuperficieIdentidad` (con un `Material`
+  transparente dentro, para la tinta de los `ListTile`) y los campos usan el
+  borde del tema: ningún `OutlineInputBorder` suelto en `lib/`. Seam del
+  detalle: `HabitoDetalleScreen.cargarDetalle`.
 - **«Cómo funciona»** (T-053, `screens/como_funciona_screen.dart`): entrada del
   Menú entre «Mi cuenta» y «Cerrar sesión» (icono `circleQuestionMark`). Nori
   pequeño arriba y seis apartados (`ApartadoComoFunciona`) que se despliegan de

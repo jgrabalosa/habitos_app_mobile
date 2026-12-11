@@ -954,320 +954,327 @@ class _HabitoScreenState extends State<HabitoScreen> {
   ) {
     return Scaffold(
       resizeToAvoidBottomInset: false,
+      extendBodyBehindAppBar: true,
       appBar: AppBar(
+        backgroundColor: Colors.transparent,
+        elevation: 0,
+        scrolledUnderElevation: 0,
         title: Text(_esEdicion ? l.habTituloEditar : l.habTituloNuevo),
       ),
-      // Sin AppBar abajo que lo aparte, el final del formulario —el botón de
-      // guardar— quedaba debajo de los botones de Android. Arriba ya se
-      // encarga el AppBar.
-      body: SafeArea(
-        top: false,
-        child: SingleChildScrollView(
-          padding: const EdgeInsets.all(16),
-          child: Card(
-            shape: RoundedRectangleBorder(
-              borderRadius: BorderRadius.circular(20),
-            ),
-            child: Padding(
-              padding: const EdgeInsets.all(24),
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  if (_esEdicion && programado != null)
-                    _tarjetaProgramado(l, t, programado),
-                  TextField(
-                    controller: _nombreController,
-                    textCapitalization: TextCapitalization.sentences,
-                    decoration: InputDecoration(
-                      labelText: l.habLabelNombre,
-                      border: const OutlineInputBorder(),
-                    ),
-                  ),
-                  const SizedBox(height: 12),
-                  TextField(
-                    controller: _descripcionController,
-                    textCapitalization: TextCapitalization.sentences,
-                    // Limitado para que lo que se escribe quepa donde se ve: una
-                    // línea en el listado y sin ocupar media pantalla en el
-                    // detalle. Antes no había tope y cabía un párrafo entero.
-                    maxLength: 120,
-                    maxLines: 2,
-                    decoration: InputDecoration(
-                      labelText: l.habLabelDescripcion,
-                      border: const OutlineInputBorder(),
-                    ),
-                  ),
-                  const SizedBox(height: 12),
-                  _categoriasLoading
-                      ? const Padding(
-                          padding: EdgeInsets.symmetric(vertical: 8),
-                          child: LinearProgressIndicator(),
-                        )
-                      : _categoriasError
-                      ? _filaErrorCategorias(l)
-                      : DropdownButtonFormField<int?>(
-                          key: ValueKey('categoria-$_versionDesplegable'),
-                          initialValue: _categoriaId,
-                          decoration: InputDecoration(
-                            labelText: l.habLabelCategoria,
-                            border: OutlineInputBorder(),
-                          ),
-                          items: [
-                            DropdownMenuItem<int?>(
-                              value: null,
-                              child: Text(l.habSinCategoria),
+      // El final del formulario —el botón de guardar— quedaba debajo de los
+      // botones de Android; el SafeArea (con top) también lo deja bajo la
+      // barra transparente.
+      body: Stack(
+        fit: StackFit.expand,
+        children: [
+          const Positioned.fill(child: FondoIdentidad.habitacion()),
+          SafeArea(
+            child: SingleChildScrollView(
+              padding: const EdgeInsets.all(AppSpacing.md),
+              child: SuperficieIdentidad(
+                protagonista: true,
+                relleno: const EdgeInsets.all(AppSpacing.lg),
+                // Material transparente: los ListTile de dentro pintan su tinta
+                // en el Material más cercano y la superficie los taparía.
+                child: Material(
+                  type: MaterialType.transparency,
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      if (_esEdicion && programado != null)
+                        _tarjetaProgramado(l, t, programado),
+                      TextField(
+                        controller: _nombreController,
+                        textCapitalization: TextCapitalization.sentences,
+                        decoration: InputDecoration(
+                          labelText: l.habLabelNombre,
+                        ),
+                      ),
+                      const SizedBox(height: 12),
+                      TextField(
+                        controller: _descripcionController,
+                        textCapitalization: TextCapitalization.sentences,
+                        // Limitado para que lo que se escribe quepa donde se ve: una
+                        // línea en el listado y sin ocupar media pantalla en el
+                        // detalle. Antes no había tope y cabía un párrafo entero.
+                        maxLength: 120,
+                        maxLines: 2,
+                        decoration: InputDecoration(
+                          labelText: l.habLabelDescripcion,
+                        ),
+                      ),
+                      const SizedBox(height: 12),
+                      _categoriasLoading
+                          ? const Padding(
+                              padding: EdgeInsets.symmetric(vertical: 8),
+                              child: LinearProgressIndicator(),
+                            )
+                          : _categoriasError
+                          ? _filaErrorCategorias(l)
+                          : DropdownButtonFormField<int?>(
+                              key: ValueKey('categoria-$_versionDesplegable'),
+                              initialValue: _categoriaId,
+                              decoration: InputDecoration(
+                                labelText: l.habLabelCategoria,
+                              ),
+                              items: [
+                                DropdownMenuItem<int?>(
+                                  value: null,
+                                  child: Text(l.habSinCategoria),
+                                ),
+                                ..._categorias.map(
+                                  (c) => DropdownMenuItem<int?>(
+                                    value: c['categoriaId'],
+                                    child: Text(
+                                      '${c['icono'] ?? ''} ${Catalogos.categoria(context, c['codigo'], c['nombre'])}'
+                                          .trim(),
+                                    ),
+                                  ),
+                                ),
+                                DropdownMenuItem<int?>(
+                                  value: _valorNuevaCategoria,
+                                  child: Text(l.catNueva),
+                                ),
+                              ],
+                              onChanged: (v) {
+                                if (v == _valorNuevaCategoria) {
+                                  _crearCategoria();
+                                  return;
+                                }
+                                setState(() {
+                                  _categoriaElegidaPorUsuario = true;
+                                  _categoriaId = v;
+                                });
+                              },
                             ),
-                            ..._categorias.map(
-                              (c) => DropdownMenuItem<int?>(
-                                value: c['categoriaId'],
+                      const SizedBox(height: AppSpacing.sm),
+                      FilaIconoHabito(
+                        codigo: _codigoIcono,
+                        alElegir: (c) => setState(() => _codigoIcono = c),
+                      ),
+                      const SizedBox(height: AppSpacing.sm),
+                      _selectorUnidad(l, t),
+                      const SizedBox(height: AppSpacing.md),
+                      // El título va fuera del recuadro, como «Días de la semana», y
+                      // la ayuda va pegada a él como un exponente, igual que en «Meta».
+                      Row(
+                        children: [
+                          Text(
+                            l.habLabelFrecuencia,
+                            style: Theme.of(context).textTheme.titleMedium,
+                          ),
+                          AyudaCampo(
+                            texto: l.habAyudaFrecuencia,
+                            etiquetaSemantica: l.habAyudaFrecuenciaEtiqueta,
+                            superindice: true,
+                            id: 'frecuencia',
+                            alSaberMas: () => abrirComoFunciona(
+                              context,
+                              ApartadoComoFunciona.diarios,
+                            ),
+                          ),
+                        ],
+                      ),
+                      const SizedBox(height: 8),
+                      DropdownButtonFormField<String>(
+                        initialValue: _frecuencia,
+                        decoration: const InputDecoration(),
+                        items: ['DIARIO', 'SEMANAL']
+                            .map(
+                              (f) => DropdownMenuItem(
+                                value: f,
                                 child: Text(
-                                  '${c['icono'] ?? ''} ${Catalogos.categoria(context, c['codigo'], c['nombre'])}'
-                                      .trim(),
+                                  f == 'DIARIO' ? l.frecDiario : l.frecSemanal,
                                 ),
                               ),
+                            )
+                            .toList(),
+                        onChanged: (v) => setState(() {
+                          _frecuencia = v!;
+                          _recortarMeta();
+                        }),
+                      ),
+                      if (_frecuencia == 'SEMANAL') ...[
+                        const SizedBox(height: 16),
+                        _selectorDias(t),
+                      ],
+                      const SizedBox(height: 12),
+                      if (_metaDerivada)
+                        Row(
+                          children: [
+                            // `trimRight`: el texto trae un espacio detrás de los
+                            // dos puntos, y el interrogante va pegado a ellos como
+                            // un exponente. El aire hasta lo siguiente ya lo da
+                            // su propia caja.
+                            Text(l.habMeta.trimRight()),
+                            AyudaCampo(
+                              texto: l.habAyudaMetaDias,
+                              etiquetaSemantica: l.habAyudaMetaEtiqueta,
+                              superindice: true,
+                              id: 'meta',
+                              alSaberMas: () => abrirComoFunciona(
+                                context,
+                                ApartadoComoFunciona.diarios,
+                              ),
                             ),
-                            DropdownMenuItem<int?>(
-                              value: _valorNuevaCategoria,
-                              child: Text(l.catNueva),
+                            // «3 días por semana»: si no cabe, baja de línea.
+                            Flexible(
+                              child: Text(
+                                l.habDiasSemanaMeta(_diasSeleccionados.length),
+                                style: Theme.of(context).textTheme.titleLarge,
+                              ),
                             ),
                           ],
-                          onChanged: (v) {
-                            if (v == _valorNuevaCategoria) {
-                              _crearCategoria();
-                              return;
-                            }
-                            setState(() {
-                              _categoriaElegidaPorUsuario = true;
-                              _categoriaId = v;
-                            });
-                          },
-                        ),
-                  const SizedBox(height: AppSpacing.sm),
-                  FilaIconoHabito(
-                    codigo: _codigoIcono,
-                    alElegir: (c) => setState(() => _codigoIcono = c),
-                  ),
-                  const SizedBox(height: AppSpacing.sm),
-                  _selectorUnidad(l, t),
-                  const SizedBox(height: AppSpacing.md),
-                  // El título va fuera del recuadro, como «Días de la semana», y
-                  // la ayuda va pegada a él como un exponente, igual que en «Meta».
-                  Row(
-                    children: [
-                      Text(
-                        l.habLabelFrecuencia,
-                        style: Theme.of(context).textTheme.titleMedium,
-                      ),
-                      AyudaCampo(
-                        texto: l.habAyudaFrecuencia,
-                        etiquetaSemantica: l.habAyudaFrecuenciaEtiqueta,
-                        superindice: true,
-                        id: 'frecuencia',
-                        alSaberMas: () => abrirComoFunciona(
-                          context,
-                          ApartadoComoFunciona.diarios,
-                        ),
-                      ),
-                    ],
-                  ),
-                  const SizedBox(height: 8),
-                  DropdownButtonFormField<String>(
-                    initialValue: _frecuencia,
-                    decoration: const InputDecoration(
-                      border: OutlineInputBorder(),
-                    ),
-                    items: ['DIARIO', 'SEMANAL']
-                        .map(
-                          (f) => DropdownMenuItem(
-                            value: f,
-                            child: Text(
-                              f == 'DIARIO' ? l.frecDiario : l.frecSemanal,
-                            ),
-                          ),
                         )
-                        .toList(),
-                    onChanged: (v) => setState(() {
-                      _frecuencia = v!;
-                      _recortarMeta();
-                    }),
-                  ),
-                  if (_frecuencia == 'SEMANAL') ...[
-                    const SizedBox(height: 16),
-                    _selectorDias(t),
-                  ],
-                  const SizedBox(height: 12),
-                  if (_metaDerivada)
-                    Row(
-                      children: [
-                        // `trimRight`: el texto trae un espacio detrás de los
-                        // dos puntos, y el interrogante va pegado a ellos como
-                        // un exponente. El aire hasta lo siguiente ya lo da
-                        // su propia caja.
-                        Text(l.habMeta.trimRight()),
-                        AyudaCampo(
-                          texto: l.habAyudaMetaDias,
-                          etiquetaSemantica: l.habAyudaMetaEtiqueta,
-                          superindice: true,
-                          id: 'meta',
-                          alSaberMas: () => abrirComoFunciona(
-                            context,
-                            ApartadoComoFunciona.diarios,
-                          ),
-                        ),
-                        // «3 días por semana»: si no cabe, baja de línea.
-                        Flexible(
-                          child: Text(
-                            l.habDiasSemanaMeta(_diasSeleccionados.length),
-                            style: Theme.of(context).textTheme.titleLarge,
-                          ),
-                        ),
-                      ],
-                    )
-                  // Un diario de minutos no tiene objetivo de veces: es un día
-                  // por día, y lo que se elige son los minutos.
-                  else if (!(_esMinutos && _frecuencia == 'DIARIO'))
-                    Row(
-                      children: [
-                        // `trimRight`: ver la fila de los días marcados.
-                        Text(l.habMeta.trimRight()),
-                        AyudaCampo(
-                          // Diario: veces al día. Semanal sin días marcados:
-                          // veces por semana, el día que sea. Con días
-                          // marcados no se llega aquí: es la otra fila. En
-                          // minutos, días por semana que llegan a sus minutos.
-                          texto: _esMinutos
-                              ? l.habAyudaMetaSemanalMinutos
-                              : _frecuencia == 'DIARIO'
-                              ? l.habAyudaMetaDiaria
-                              : l.habAyudaMetaSemanal,
-                          etiquetaSemantica: l.habAyudaMetaEtiqueta,
-                          superindice: true,
-                          id: 'meta',
-                          alSaberMas: () => abrirComoFunciona(
-                            context,
-                            ApartadoComoFunciona.diarios,
-                          ),
-                        ),
-                        IconButton(
-                          icon: const Icon(LucideIcons.minus),
-                          onPressed: () => setState(() {
-                            if (_meta > 1) _meta--;
-                          }),
-                        ),
-                        // La cifra con su unidad: «3 veces al día», «3 días
-                        // por semana». Si no cabe, baja de línea.
-                        Flexible(
-                          child: Text(
-                            textoMetaFormulario(
-                              l,
-                              diario: _frecuencia == 'DIARIO',
-                              meta: _meta,
+                      // Un diario de minutos no tiene objetivo de veces: es un día
+                      // por día, y lo que se elige son los minutos.
+                      else if (!(_esMinutos && _frecuencia == 'DIARIO'))
+                        Row(
+                          children: [
+                            // `trimRight`: ver la fila de los días marcados.
+                            Text(l.habMeta.trimRight()),
+                            AyudaCampo(
+                              // Diario: veces al día. Semanal sin días marcados:
+                              // veces por semana, el día que sea. Con días
+                              // marcados no se llega aquí: es la otra fila. En
+                              // minutos, días por semana que llegan a sus minutos.
+                              texto: _esMinutos
+                                  ? l.habAyudaMetaSemanalMinutos
+                                  : _frecuencia == 'DIARIO'
+                                  ? l.habAyudaMetaDiaria
+                                  : l.habAyudaMetaSemanal,
+                              etiquetaSemantica: l.habAyudaMetaEtiqueta,
+                              superindice: true,
+                              id: 'meta',
+                              alSaberMas: () => abrirComoFunciona(
+                                context,
+                                ApartadoComoFunciona.diarios,
+                              ),
                             ),
-                            textAlign: TextAlign.center,
-                            style: Theme.of(context).textTheme.titleLarge,
-                          ),
+                            IconButton(
+                              icon: const Icon(LucideIcons.minus),
+                              onPressed: () => setState(() {
+                                if (_meta > 1) _meta--;
+                              }),
+                            ),
+                            // La cifra con su unidad: «3 veces al día», «3 días
+                            // por semana». Si no cabe, baja de línea.
+                            Flexible(
+                              child: Text(
+                                textoMetaFormulario(
+                                  l,
+                                  diario: _frecuencia == 'DIARIO',
+                                  meta: _meta,
+                                ),
+                                textAlign: TextAlign.center,
+                                style: Theme.of(context).textTheme.titleLarge,
+                              ),
+                            ),
+                            IconButton(
+                              icon: const Icon(LucideIcons.plus),
+                              // En minutos, como mucho 7 días por semana.
+                              onPressed:
+                                  _esMinutos && _meta >= diasMaximosSemana
+                                  ? null
+                                  : () => setState(() {
+                                      _meta++;
+                                    }),
+                            ),
+                          ],
                         ),
-                        IconButton(
-                          icon: const Icon(LucideIcons.plus),
-                          // En minutos, como mucho 7 días por semana.
-                          onPressed: _esMinutos && _meta >= diasMaximosSemana
-                              ? null
-                              : () => setState(() {
-                                  _meta++;
-                                }),
+                      if (_esMinutos) ...[
+                        const SizedBox(height: AppSpacing.md),
+                        _selectorMinutos(l, t),
+                      ],
+                      // Un semanal cobra un 20 % más al completar la semana: se
+                      // dice aquí, que es donde se decide su objetivo.
+                      if (_frecuencia == 'SEMANAL') ...[
+                        const SizedBox(height: 4),
+                        Text(
+                          l.habExtraSemanal,
+                          style: Theme.of(context).textTheme.bodySmall
+                              ?.copyWith(color: tokens(context).textMuted),
                         ),
                       ],
-                    ),
-                  if (_esMinutos) ...[
-                    const SizedBox(height: AppSpacing.md),
-                    _selectorMinutos(l, t),
-                  ],
-                  // Un semanal cobra un 20 % más al completar la semana: se
-                  // dice aquí, que es donde se decide su objetivo.
-                  if (_frecuencia == 'SEMANAL') ...[
-                    const SizedBox(height: 4),
-                    Text(
-                      l.habExtraSemanal,
-                      style: Theme.of(context).textTheme.bodySmall?.copyWith(
-                        color: tokens(context).textMuted,
+                      const SizedBox(height: 12),
+                      SwitchListTile(
+                        contentPadding: EdgeInsets.zero,
+                        title: Text(l.habRecordatorio),
+                        subtitle: Text(
+                          _recordatorioActivo
+                              ? (_recordatorioHora != null
+                                    ? l.habALas(
+                                        _recordatorioHora!.format(context),
+                                      )
+                                    : l.habEligeHora)
+                              : l.habDesactivado,
+                        ),
+                        value: _recordatorioActivo,
+                        onChanged: (v) => setState(() {
+                          _recordatorioActivo = v;
+                        }),
                       ),
-                    ),
-                  ],
-                  const SizedBox(height: 12),
-                  SwitchListTile(
-                    contentPadding: EdgeInsets.zero,
-                    title: Text(l.habRecordatorio),
-                    subtitle: Text(
-                      _recordatorioActivo
-                          ? (_recordatorioHora != null
-                                ? l.habALas(_recordatorioHora!.format(context))
-                                : l.habEligeHora)
-                          : l.habDesactivado,
-                    ),
-                    value: _recordatorioActivo,
-                    onChanged: (v) => setState(() {
-                      _recordatorioActivo = v;
-                    }),
-                  ),
-                  if (_recordatorioActivo)
-                    Align(
-                      alignment: Alignment.centerLeft,
-                      child: TextButton.icon(
-                        onPressed: _elegirHoraRecordatorio,
-                        icon: const Icon(LucideIcons.clock),
-                        label: Text(
-                          _recordatorioHora == null
-                              ? l.habElegirHora
-                              : l.habCambiarHora(
-                                  _recordatorioHora!.format(context),
+                      if (_recordatorioActivo)
+                        Align(
+                          alignment: Alignment.centerLeft,
+                          child: TextButton.icon(
+                            onPressed: _elegirHoraRecordatorio,
+                            icon: const Icon(LucideIcons.clock),
+                            label: Text(
+                              _recordatorioHora == null
+                                  ? l.habElegirHora
+                                  : l.habCambiarHora(
+                                      _recordatorioHora!.format(context),
+                                    ),
+                            ),
+                          ),
+                        ),
+                      if (_error != null) ...[
+                        const SizedBox(height: 8),
+                        Text(
+                          _error!,
+                          style: TextStyle(color: tonoError(context).texto),
+                        ),
+                      ],
+                      const SizedBox(height: 16),
+                      SizedBox(
+                        width: double.infinity,
+                        child: ElevatedButton(
+                          onPressed: _loading ? null : _guardar,
+                          child: _loading
+                              ? CircularProgressIndicator(color: t.tinta)
+                              : Text(
+                                  _esEdicion
+                                      ? l.habBotonActualizar
+                                      : l.habBotonCrear,
                                 ),
                         ),
                       ),
-                    ),
-                  if (_error != null) ...[
-                    const SizedBox(height: 8),
-                    Text(
-                      _error!,
-                      style: TextStyle(color: tonoError(context).texto),
-                    ),
-                  ],
-                  const SizedBox(height: 16),
-                  SizedBox(
-                    width: double.infinity,
-                    child: ElevatedButton(
-                      onPressed: _loading ? null : _guardar,
-                      child: _loading
-                          ? CircularProgressIndicator(color: t.tinta)
-                          : Text(
-                              _esEdicion
-                                  ? l.habBotonActualizar
-                                  : l.habBotonCrear,
+                      if (_esEdicion) ...[
+                        const SizedBox(height: 8),
+                        SizedBox(
+                          width: double.infinity,
+                          child: OutlinedButton(
+                            onPressed: _loading ? null : _eliminar,
+                            style: OutlinedButton.styleFrom(
+                              side: BorderSide(color: tonoError(context).borde),
+                              padding: const EdgeInsets.symmetric(vertical: 14),
                             ),
-                    ),
+                            child: Text(
+                              l.habBotonEliminar,
+                              style: Theme.of(context).textTheme.labelLarge
+                                  ?.copyWith(color: tonoError(context).texto),
+                            ),
+                          ),
+                        ),
+                      ],
+                    ],
                   ),
-                  if (_esEdicion) ...[
-                    const SizedBox(height: 8),
-                    SizedBox(
-                      width: double.infinity,
-                      child: OutlinedButton(
-                        onPressed: _loading ? null : _eliminar,
-                        style: OutlinedButton.styleFrom(
-                          side: BorderSide(color: tonoError(context).borde),
-                          padding: const EdgeInsets.symmetric(vertical: 14),
-                        ),
-                        child: Text(
-                          l.habBotonEliminar,
-                          style: Theme.of(context).textTheme.labelLarge
-                              ?.copyWith(color: tonoError(context).texto),
-                        ),
-                      ),
-                    ),
-                  ],
-                ],
+                ),
               ),
             ),
           ),
-        ),
+        ],
       ),
     );
   }

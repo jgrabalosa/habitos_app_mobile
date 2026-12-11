@@ -52,6 +52,11 @@ class HabitoDetalleScreen extends StatefulWidget {
     this.alIrANori,
   });
 
+  /// Seam de test: la carga del detalle.
+  @visibleForTesting
+  static Future<Map<String, dynamic>> Function(int habitoId, {String? mes})
+  cargarDetalle = ApiServiceHabitos.getHabitoDetalle;
+
   @override
   State<HabitoDetalleScreen> createState() => _HabitoDetalleScreenState();
 }
@@ -86,7 +91,7 @@ class _HabitoDetalleScreenState extends State<HabitoDetalleScreen> {
     try {
       final mesParam =
           '${_mesActual.year}-${_mesActual.month.toString().padLeft(2, '0')}';
-      final detalle = await ApiServiceHabitos.getHabitoDetalle(
+      final detalle = await HabitoDetalleScreen.cargarDetalle(
         widget.habitoId,
         mes: mesParam,
       );
@@ -204,7 +209,10 @@ class _HabitoDetalleScreenState extends State<HabitoDetalleScreen> {
     final l = AppLocalizations.of(context)!;
     return Scaffold(
       resizeToAvoidBottomInset: false,
+      extendBodyBehindAppBar: true,
       appBar: AppBar(
+        backgroundColor: Colors.transparent,
+        scrolledUnderElevation: 0,
         // El Hero envuelve al condicional del texto
         title: Row(
           children: [
@@ -235,7 +243,7 @@ class _HabitoDetalleScreenState extends State<HabitoDetalleScreen> {
             ),
           ],
         ),
-        elevation: 1,
+        elevation: 0,
         actions: [
           if (_detalle != null)
             IconButton(
@@ -251,38 +259,42 @@ class _HabitoDetalleScreenState extends State<HabitoDetalleScreen> {
           ),
         ],
       ),
-      // Los últimos registros quedaban debajo de los botones de Android.
-      // Arriba ya se encarga el AppBar.
-      body: SafeArea(
-        top: false,
-        child: _loading
-            ? const Center(child: CircularProgressIndicator())
-            : _detalle == null
-            ? Center(child: Text(l.detErrorCargarDetalle))
-            : ListView(
-                padding: const EdgeInsets.all(16),
-                children: [
-                  if ((_descripcion ?? '').trim().isNotEmpty) ...[
-                    Text(
-                      _descripcion!.trim(),
-                      style: Theme.of(context).textTheme.bodyMedium?.copyWith(
-                        color: tokens(context).textMuted,
-                      ),
-                    ),
-                    const SizedBox(height: 12),
-                  ],
-                  _buildLineaFrecuencia(),
-                  _buildObjetivoProgramado(),
-                  _buildRitmo(),
-                  _buildStatCards(),
-                  _buildValoracionMedia(),
-                  const SizedBox(height: 16),
-                  _buildHeatmap(),
-                  const SizedBox(height: 16),
-                  _buildUltimosRegistros(),
-                  const SizedBox(height: 48),
-                ],
-              ),
+      // Los últimos registros quedaban debajo de los botones de Android;
+      // el SafeArea (con top) deja el contenido bajo la barra transparente.
+      body: Stack(
+        fit: StackFit.expand,
+        children: [
+          const Positioned.fill(child: FondoIdentidad.habitacion()),
+          SafeArea(
+            child: _loading
+                ? const Center(child: CircularProgressIndicator())
+                : _detalle == null
+                ? Center(child: Text(l.detErrorCargarDetalle))
+                : ListView(
+                    padding: const EdgeInsets.all(16),
+                    children: [
+                      if ((_descripcion ?? '').trim().isNotEmpty) ...[
+                        Text(
+                          _descripcion!.trim(),
+                          style: Theme.of(context).textTheme.bodyMedium
+                              ?.copyWith(color: tokens(context).textMuted),
+                        ),
+                        const SizedBox(height: 12),
+                      ],
+                      _buildLineaFrecuencia(),
+                      _buildObjetivoProgramado(),
+                      _buildRitmo(),
+                      _buildStatCards(),
+                      _buildValoracionMedia(),
+                      const SizedBox(height: 16),
+                      _buildHeatmap(),
+                      const SizedBox(height: 16),
+                      _buildUltimosRegistros(),
+                      const SizedBox(height: 48),
+                    ],
+                  ),
+          ),
+        ],
       ),
     );
   }
