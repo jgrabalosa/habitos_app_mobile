@@ -39,5 +39,10 @@ cada sesión.
   segundo ticker lanza un `assert` que solo salta en depuración: Hoy lo tuvo
   desde el 15-sep y cortaba `_trasCompletar` en el segundo check (T-045,
   `test/hoy_varios_checks_test.dart`).
+- **Las duraciones de las transiciones salen de `AppMovimiento`** (200/280 ms,
+  `easeOutCubic`); las que no, con su motivo: los fundidos de 400 ms de las
+  filas de Hoy acompañan al check, el ciclo de 2400 ms de `ChevronDetalle` es
+  un bucle y los 50 ms de `postal_nori.dart` no son una transición (T-195b,
+  `test/rejilla_y_movimiento_test.dart`).
 - **La caja de `NoriVestida` no es Nori** (deja aire, distinto en cada fase;
   T-034): su tamaño se mide en el PNG de `test/postal_exportar_test.dart`.

@@ -283,9 +283,7 @@ class _Apartado extends StatelessWidget {
               ),
             ),
             AnimatedSize(
-              duration: reducir
-                  ? Duration.zero
-                  : const Duration(milliseconds: 200),
+              duration: reducir ? Duration.zero : AppMovimiento.corto,
               alignment: Alignment.topCenter,
               child: abierto
                   ? Padding(

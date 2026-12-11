@@ -57,7 +57,7 @@ class SkeletonHoy extends StatelessWidget {
                       child: Column(
                         children: [
                           const SkeletonBox(width: 24, height: 12),
-                          const SizedBox(height: 6),
+                          const SizedBox(height: AppSpacing.xs),
                           SkeletonBox(
                             width: 32,
                             height: 32,
@@ -221,7 +221,7 @@ class _PanelEstado extends StatelessWidget {
         child: Column(
           children: [
             Icon(icono, size: 44, color: colorIcono),
-            const SizedBox(height: 14),
+            const SizedBox(height: AppSpacing.ms),
             Text(
               titulo,
               textAlign: TextAlign.center,
@@ -229,7 +229,7 @@ class _PanelEstado extends StatelessWidget {
                 context,
               ).textTheme.titleLarge?.copyWith(color: t.text),
             ),
-            const SizedBox(height: 6),
+            const SizedBox(height: AppSpacing.xs),
             Text(
               cuerpo,
               textAlign: TextAlign.center,
@@ -272,7 +272,10 @@ class TarjetaTodoHecho extends StatelessWidget {
     return TarjetaIdentidad(
       margen: EdgeInsets.zero,
       child: Padding(
-        padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 18),
+        padding: const EdgeInsets.symmetric(
+          horizontal: 20,
+          vertical: AppSpacing.md,
+        ),
         child: Column(
           children: [
             SizedBox(
@@ -288,7 +291,7 @@ class TarjetaTodoHecho extends StatelessWidget {
                 ],
               ),
             ),
-            const SizedBox(height: 10),
+            const SizedBox(height: AppSpacing.ms),
             Text(
               l.dashTodoHecho,
               textAlign: TextAlign.center,

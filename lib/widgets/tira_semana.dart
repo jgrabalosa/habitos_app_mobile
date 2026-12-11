@@ -112,7 +112,7 @@ class TiraSemana extends StatelessWidget {
                     AnimatedContainer(
                       duration: sinAnimacion
                           ? Duration.zero
-                          : const Duration(milliseconds: 200),
+                          : AppMovimiento.corto,
                       width: _ladoCelda,
                       height: _ladoCelda,
                       alignment: Alignment.center,

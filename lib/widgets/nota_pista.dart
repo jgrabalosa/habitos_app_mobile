@@ -36,10 +36,8 @@ class _NotaPistaState extends State<NotaPista>
     if (_iniciada) return;
     _iniciada = true;
     if (MediaQuery.maybeDisableAnimationsOf(context) ?? false) return;
-    _ctrl = AnimationController(
-      vsync: this,
-      duration: const Duration(milliseconds: 280),
-    )..forward();
+    _ctrl = AnimationController(vsync: this, duration: AppMovimiento.medio)
+      ..forward();
   }
 
   @override

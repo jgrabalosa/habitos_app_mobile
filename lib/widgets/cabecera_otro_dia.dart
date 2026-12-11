@@ -32,9 +32,7 @@ class CabeceraOtroDia extends StatelessWidget {
         : mes[0].toUpperCase() + mes.substring(1);
 
     return AnimatedSize(
-      duration: sinAnimacion
-          ? Duration.zero
-          : const Duration(milliseconds: 200),
+      duration: sinAnimacion ? Duration.zero : AppMovimiento.corto,
       alignment: Alignment.topCenter,
       child: viendoHoy
           ? const SizedBox.shrink()
