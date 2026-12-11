@@ -252,13 +252,9 @@ class _HabitoDetalleScreenState extends State<HabitoDetalleScreen> {
         // El Hero envuelve al condicional del texto
         title: Row(
           children: [
-            ExcludeSemantics(
-              child: Icon(
-                iconoDeHabito(
-                  (_detalle?['icono'] as String?) ?? widget.codigoIcono,
-                ),
-                size: 24,
-                color: tokens(context).textMuted,
+            IconoHabito(
+              iconoDeHabito(
+                (_detalle?['icono'] as String?) ?? widget.codigoIcono,
               ),
             ),
             const SizedBox(width: AppSpacing.sm),
@@ -271,7 +267,8 @@ class _HabitoDetalleScreenState extends State<HabitoDetalleScreen> {
                     _detalle != null
                         ? _detalle!['nombre']
                         : (widget.nombre ?? ''),
-                    style: Theme.of(context).textTheme.titleLarge,
+                    style: Theme.of(context).textTheme.headlineSmall,
+                    maxLines: 1,
                     overflow: TextOverflow.ellipsis,
                   ),
                 ),
@@ -494,14 +491,7 @@ class _HabitoDetalleScreenState extends State<HabitoDetalleScreen> {
             children: [
               Row(
                 children: [
-                  Text(
-                    l.detRitmoTitulo,
-                    style: texto.labelSmall?.copyWith(
-                      color: t.textMuted,
-                      fontWeight: FontWeight.w700,
-                      letterSpacing: 0.8,
-                    ),
-                  ),
+                  Antetitulo(l.detRitmoTitulo),
                   AyudaCampo(
                     texto: l.ritmoExplicacionHabito,
                     etiquetaSemantica: l.detAyudaRitmoEtiqueta,
@@ -523,7 +513,7 @@ class _HabitoDetalleScreenState extends State<HabitoDetalleScreen> {
                         child: Text(
                           palabra,
                           style: texto.titleLarge?.copyWith(
-                            color: t.points,
+                            color: t.pointsText,
                             fontWeight: FontWeight.w700,
                           ),
                         ),

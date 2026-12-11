@@ -390,6 +390,9 @@ pendiente, encendido si está hecho y fijo si el día no se puede marcar. En
 Dulce (core v0.43.0) el chip, las celdas, la barra de avance y la pestaña de la
 barra van a lápiz de color: borde con `BordeLapiz` y lo hecho a rayas. Al
 añadir una pieza nueva a Hoy, seguirlo en vez de escribir números sueltos.
+`IconoHabito` (20, `textMuted`, el mismo en Hoy, Hábitos, Detalle y la
+semana) y `Antetitulo` son las piezas comunes; el acento como texto va en
+`pointsText`/`successText`, nunca en `points`/`primary` (T-195a).
 
 **Medidas de Hoy (T-120b):** la tarjeta de hábito mide ~84 dp (antes ~92): los
 huecos bajo el nombre y sobre el mini mapa, de 4; el chip de frecuencia con

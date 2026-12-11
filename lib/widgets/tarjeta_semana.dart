@@ -157,7 +157,7 @@ class TarjetaSemanaContenido extends StatelessWidget {
             l.semanaHiciste(semana.hechos, semana.total),
             textAlign: TextAlign.center,
             style: tema.headlineSmall?.copyWith(
-              color: t.points,
+              color: t.pointsText,
               fontWeight: FontWeight.w700,
             ),
           ),
@@ -195,11 +195,7 @@ class TarjetaSemanaContenido extends StatelessWidget {
         ],
         if (logrados.isNotEmpty) ...[
           if (semana.hechos > 0 || dias > 0) const SizedBox(height: 24),
-          Text(
-            l.semanaSemanalesTitulo,
-            textAlign: TextAlign.center,
-            style: tema.titleSmall?.copyWith(color: t.textMuted),
-          ),
+          Antetitulo(l.semanaSemanalesTitulo, textAlign: TextAlign.center),
           const SizedBox(height: 8),
           for (final s in logrados)
             Padding(
@@ -207,14 +203,14 @@ class TarjetaSemanaContenido extends StatelessWidget {
               child: Row(
                 mainAxisSize: MainAxisSize.min,
                 children: [
-                  Icon(iconoDeHabito(s.icono), size: 20, color: t.textMuted),
+                  IconoHabito(iconoDeHabito(s.icono)),
                   const SizedBox(width: 8),
                   Flexible(
                     child: Text(
                       s.nombre,
                       maxLines: 1,
                       overflow: TextOverflow.ellipsis,
-                      style: tema.titleSmall?.copyWith(color: t.text),
+                      style: tema.titleMedium?.copyWith(color: t.text),
                     ),
                   ),
                 ],
@@ -231,7 +227,7 @@ class TarjetaSemanaContenido extends StatelessWidget {
                 child: Text(
                   l.semanaRitmo(palabraRitmo(l, nivel)),
                   style: tema.titleMedium?.copyWith(
-                    color: t.points,
+                    color: t.pointsText,
                     fontWeight: FontWeight.w700,
                   ),
                 ),

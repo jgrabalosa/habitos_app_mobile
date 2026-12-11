@@ -1513,7 +1513,7 @@ class _DashboardScreenState extends State<DashboardScreen>
                     maxLines: 1,
                     overflow: TextOverflow.ellipsis,
                     style: texto.titleLarge?.copyWith(
-                      color: t.points,
+                      color: t.pointsText,
                       fontWeight: FontWeight.w700,
                     ),
                   ),
@@ -1659,9 +1659,7 @@ class _DashboardScreenState extends State<DashboardScreen>
                         // El icono del hábito, en el color secundario y a 20
                         // en las tres identidades. No cambia al completarse:
                         // lo hace la fila entera (la opacidad).
-                        ExcludeSemantics(
-                          child: Icon(h.icono, size: 20, color: t.textMuted),
-                        ),
+                        IconoHabito(h.icono),
                         const SizedBox(width: AppSpacing.sm),
                         Expanded(
                           child: Hero(
