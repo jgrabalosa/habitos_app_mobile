@@ -1447,7 +1447,7 @@ class _DashboardScreenState extends State<DashboardScreen>
       children: [
         Antetitulo(titulo, color: acento ?? t.textMuted),
         ?ayuda,
-        const SizedBox(width: 10),
+        const SizedBox(width: AppSpacing.sm),
         Text(l.dashSeccionContador(hechos, total), style: estilo),
         const Spacer(),
         IconButton(
@@ -1936,7 +1936,7 @@ class _DashboardScreenState extends State<DashboardScreen>
             }
 
             return Padding(
-              padding: EdgeInsets.only(right: i < 6 ? 4 : 0),
+              padding: EdgeInsets.only(right: i < 6 ? AppSpacing.xs : 0),
               child: SizedBox(width: 16, height: 16, child: celda),
             );
           }),

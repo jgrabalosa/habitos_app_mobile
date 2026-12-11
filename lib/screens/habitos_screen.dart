@@ -603,7 +603,7 @@ class _HabitosScreenState extends State<HabitosScreen> {
                       ).textTheme.titleMedium?.copyWith(color: t.text),
                     ),
                     if (!habito.activo) ...[
-                      const SizedBox(height: 2),
+                      const SizedBox(height: AppSpacing.xs),
                       Text(
                         l.pausaEnPausa,
                         style: Theme.of(

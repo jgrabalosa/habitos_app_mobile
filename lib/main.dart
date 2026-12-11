@@ -276,10 +276,16 @@ class SplashScreen extends StatelessWidget {
           VersionMinimaService.bloquear();
           return;
         }
+        // Del arranque a la app, con un fundido (T-195b); con «reducir
+        // movimiento», el corte de siempre.
+        final reducir = MediaQuery.maybeDisableAnimationsOf(context) ?? false;
+        final duracion = reducir ? Duration.zero : AppMovimiento.medio;
         Navigator.pushReplacement(
           context,
-          MaterialPageRoute(
-            builder: (ctx) => sesion.token != null
+          PageRouteBuilder<void>(
+            transitionDuration: duracion,
+            reverseTransitionDuration: duracion,
+            pageBuilder: (ctx, _, _) => sesion.token != null
                 ? destinoConIdentidad(
                     ctx,
                     sesion.esNuevo,
@@ -295,6 +301,13 @@ class SplashScreen extends StatelessWidget {
                     destinoTrasLogin: destinoTrasLogin,
                     destinoTrasInvitado: destinoConIdentidad,
                   ),
+            transitionsBuilder: (_, animation, _, child) => FadeTransition(
+              opacity: CurvedAnimation(
+                parent: animation,
+                curve: AppMovimiento.curva,
+              ),
+              child: child,
+            ),
           ),
         );
       },

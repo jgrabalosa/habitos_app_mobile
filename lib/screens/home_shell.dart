@@ -183,8 +183,8 @@ class _HomeShellState extends State<HomeShell> with WidgetsBindingObserver {
   void _irAPestana(int i) {
     _pageController.animateToPage(
       i,
-      duration: const Duration(milliseconds: 250),
-      curve: Curves.easeInOut,
+      duration: AppMovimiento.medio,
+      curve: AppMovimiento.curva,
     );
   }
 
@@ -630,7 +630,7 @@ class _HomeShellState extends State<HomeShell> with WidgetsBindingObserver {
     );
   }
 
-  /// Esconde la barra hacia abajo (200 ms; sin animación con «reducir
+  /// Esconde la barra hacia abajo (`AppMovimiento.corto`; sin animación con «reducir
   /// movimiento»). Escondida no ocupa alto, no está en el árbol y el lector de
   /// pantalla no la lee.
   Widget _barraEscondible({required bool sinPestanas, required Widget barra}) {
@@ -646,8 +646,8 @@ class _HomeShellState extends State<HomeShell> with WidgetsBindingObserver {
     }
     return TweenAnimationBuilder<double>(
       tween: Tween<double>(end: sinPestanas ? 0 : 1),
-      duration: const Duration(milliseconds: 200),
-      curve: Curves.easeOut,
+      duration: AppMovimiento.corto,
+      curve: AppMovimiento.curva,
       builder: (context, visible, _) {
         if (visible == 0) return oculta;
         return ConstrainedBox(

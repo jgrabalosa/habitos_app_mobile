@@ -715,7 +715,7 @@ class _HabitoScreenState extends State<HabitoScreen> {
             final bool activo = _diasSeleccionados.contains(dia);
             return Expanded(
               child: Padding(
-                padding: EdgeInsets.only(right: i < 6 ? 6 : 0),
+                padding: EdgeInsets.only(right: i < 6 ? AppSpacing.xs : 0),
                 child: InkWell(
                   borderRadius: BorderRadius.circular(999),
                   onTap: () => _alternarDia(dia),
@@ -1240,7 +1240,6 @@ class _HabitoScreenState extends State<HabitoScreen> {
                             onPressed: _loading ? null : _eliminar,
                             style: OutlinedButton.styleFrom(
                               side: BorderSide(color: tonoError(context).borde),
-                              padding: const EdgeInsets.symmetric(vertical: 14),
                             ),
                             child: Text(
                               l.habBotonEliminar,

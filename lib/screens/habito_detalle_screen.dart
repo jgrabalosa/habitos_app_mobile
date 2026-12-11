@@ -383,7 +383,7 @@ class _HabitoDetalleScreenState extends State<HabitoDetalleScreen> {
       child: Row(
         children: [
           Icon(LucideIcons.repeat, size: 14, color: t.textMuted),
-          const SizedBox(width: 6),
+          const SizedBox(width: AppSpacing.sm),
           Flexible(
             child: Text(
               texto,
@@ -485,7 +485,10 @@ class _HabitoDetalleScreenState extends State<HabitoDetalleScreen> {
       child: TarjetaIdentidad(
         margen: EdgeInsets.zero,
         child: Padding(
-          padding: const EdgeInsets.fromLTRB(16, 14, 16, 14),
+          padding: const EdgeInsets.symmetric(
+            horizontal: AppSpacing.md,
+            vertical: AppSpacing.ms,
+          ),
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
@@ -525,7 +528,7 @@ class _HabitoDetalleScreenState extends State<HabitoDetalleScreen> {
                 ),
               ),
               if (causa != null) ...[
-                const SizedBox(height: 6),
+                const SizedBox(height: AppSpacing.xs),
                 Text(causa, style: texto.bodyMedium?.copyWith(color: t.text)),
               ],
               const SizedBox(height: 4),
@@ -552,21 +555,24 @@ class _HabitoDetalleScreenState extends State<HabitoDetalleScreen> {
       child: TarjetaIdentidad(
         margen: EdgeInsets.zero,
         child: Padding(
-          padding: const EdgeInsets.symmetric(vertical: 10, horizontal: 16),
+          padding: const EdgeInsets.symmetric(
+            vertical: AppSpacing.ms,
+            horizontal: AppSpacing.md,
+          ),
           child: Row(
             mainAxisAlignment: MainAxisAlignment.center,
             children: [
               // Es la misma estrella de la valoración: a lápiz en Dulce y con el
               // icono de siempre en las otras dos identidades.
               const EstrellaValoracion(marcada: true, tamano: 20),
-              const SizedBox(width: 6),
+              const SizedBox(width: AppSpacing.sm),
               Text(
                 valor.toStringAsFixed(1).replaceAll('.', ','),
                 style: Theme.of(
                   context,
                 ).textTheme.titleLarge?.copyWith(color: t.text),
               ),
-              const SizedBox(width: 6),
+              const SizedBox(width: AppSpacing.sm),
               Text(
                 l.detSatisfaccion,
                 style: Theme.of(
@@ -739,7 +745,7 @@ class _HabitoDetalleScreenState extends State<HabitoDetalleScreen> {
                   )
                   .toList(),
             ),
-            const SizedBox(height: 6),
+            const SizedBox(height: AppSpacing.xs),
             GridView.builder(
               shrinkWrap: true,
               physics: const NeverScrollableScrollPhysics(),
@@ -788,7 +794,7 @@ class _HabitoDetalleScreenState extends State<HabitoDetalleScreen> {
                 );
               },
             ),
-            const SizedBox(height: 10),
+            const SizedBox(height: AppSpacing.ms),
             // Info del día seleccionado (tooltip) o leyenda
             if (_diaSeleccionado != null)
               Text(
@@ -916,7 +922,7 @@ class _HabitoDetalleScreenState extends State<HabitoDetalleScreen> {
             else
               ...registros.map(
                 (r) => Padding(
-                  padding: const EdgeInsets.symmetric(vertical: 6),
+                  padding: const EdgeInsets.symmetric(vertical: AppSpacing.xs),
                   child: Row(
                     mainAxisAlignment: MainAxisAlignment.spaceBetween,
                     children: [
