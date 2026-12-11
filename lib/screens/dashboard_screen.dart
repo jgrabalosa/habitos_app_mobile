@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:flutter/material.dart';
 import 'package:norday_flutter_core/norday_flutter_core.dart';
 import '../l10n/app_localizations.dart';
@@ -122,6 +124,21 @@ class DashboardScreen extends StatefulWidget {
   )
   mostrarGuardaANori = _guardaANoriDelCore;
 
+  /// Seam de test: la celebración de logros. En producción, la del core.
+  @visibleForTesting
+  static Future<void> Function(List<String> codigos) celebrarLogros =
+      CelebracionService.mostrar;
+
+  /// Seam de test: la ceremonia del cierre del día. En producción, la del
+  /// core.
+  @visibleForTesting
+  static Future<ResultadoCierreDelDia> Function({
+    required String titulo,
+    required String despedida,
+    String? textoCompartir,
+  })
+  mostrarCierre = mostrarCierreDelDia;
+
   @override
   State<DashboardScreen> createState() => _DashboardScreenState();
 }
@@ -206,6 +223,17 @@ class _DashboardScreenState extends State<DashboardScreen>
   /// llegar antes que la fugaz, los logros y la valoración.
   bool _cierrePendiente = false;
 
+  /// T-192b: un check ha cerrado el día pero ha salido un logro: la ceremonia
+  /// espera a la próxima vez que Hoy se ponga a la vista.
+  bool _cierreAplazado = false;
+
+  /// Mientras corre la secuencia de `_trasCompletar`: los logros de ritmo que
+  /// llegan con la recarga no se celebran encima.
+  bool _secuenciaEnCurso = false;
+
+  /// Logros de ritmo que llegaron durante la secuencia de un check.
+  final List<String> _logrosAplazados = [];
+
   /// Hábitos con un check o un deshacer en la red: un solo envío a la vez.
   final Set<int> _checksEnVuelo = {};
 
@@ -263,8 +291,31 @@ class _DashboardScreenState extends State<DashboardScreen>
   void didUpdateWidget(covariant DashboardScreen oldWidget) {
     super.didUpdateWidget(oldWidget);
     if (widget.activa && !oldWidget.activa) {
-      _volverAHoy();
+      _volverAHoy().then((_) {
+        if (mounted) unawaited(_mostrarAplazados());
+      });
     }
+  }
+
+  /// Lo que no salió tras un check por haber salido algo de más prioridad
+  /// (logro > cierre del día > lo demás). Como mucho una cosa por llamada;
+  /// devuelve si ha enseñado algo.
+  Future<bool> _mostrarAplazados() async {
+    if (!mounted || RecorridoOnboarding.instancia.activo || _secuenciaEnCurso) {
+      return false;
+    }
+    if (_logrosAplazados.isNotEmpty) {
+      final codigos = List<String>.of(_logrosAplazados);
+      _logrosAplazados.clear();
+      await DashboardScreen.celebrarLogros(codigos);
+      return true;
+    }
+    if (_cierreAplazado) {
+      _cierreAplazado = false;
+      await _cerrarDia();
+      return true;
+    }
+    return false;
   }
 
   /// Al volver a la pestaña se vuelve siempre al día de hoy. Sin esto, el día
@@ -390,6 +441,8 @@ class _DashboardScreenState extends State<DashboardScreen>
       _cargarEstadoCierre(),
     ]);
     // Momento tranquilo: Hoy ya está cargado.
+    if (!mounted) return;
+    if (await _mostrarAplazados()) return;
     if (mounted) await _avisoHuevo();
   }
 
@@ -462,7 +515,11 @@ class _DashboardScreenState extends State<DashboardScreen>
       // Los logros de ritmo se ganan al leer Hoy, que es cuando se ve que el
       // ritmo ha subido: se celebran aquí. Casi siempre no hay ninguno.
       if (hoy.logrosOtorgados.isNotEmpty) {
-        CelebracionService.mostrar(hoy.logrosOtorgados);
+        if (_secuenciaEnCurso) {
+          _logrosAplazados.addAll(hoy.logrosOtorgados);
+        } else {
+          DashboardScreen.celebrarLogros(hoy.logrosOtorgados);
+        }
       }
       _evaluarPistas(hoy);
     } catch (e) {
@@ -781,11 +838,43 @@ class _DashboardScreenState extends State<DashboardScreen>
     bool yaPintado = false,
     bool contarEnAnalytics = true,
   }) async {
+    var hayModal = true;
+    _secuenciaEnCurso = true;
+    try {
+      hayModal = await _secuenciaTrasCompletar(
+        habitoId,
+        antes: antes,
+        enDelDia: enDelDia,
+        esHoy: esHoy,
+        resultado: resultado,
+        aplicarEnPantalla: aplicarEnPantalla,
+        completoAntes: completoAntes,
+        yaPintado: yaPintado,
+        contarEnAnalytics: contarEnAnalytics,
+      );
+    } finally {
+      _secuenciaEnCurso = false;
+    }
+    // Si este check no ha enseñado ningún modal, es momento de lo aplazado.
+    if (!hayModal) await _mostrarAplazados();
+  }
+
+  /// La secuencia en sí de [_trasCompletar]. Devuelve si ha enseñado un modal
+  /// (un logro o el cierre del día).
+  Future<bool> _secuenciaTrasCompletar(
+    int habitoId, {
+    required FilaHoy antes,
+    required bool enDelDia,
+    required bool esHoy,
+    required Map<String, dynamic> resultado,
+    required VoidCallback aplicarEnPantalla,
+    required bool completoAntes,
+    required bool yaPintado,
+    required bool contarEnAnalytics,
+  }) async {
     final List<String> logrosOtorgados = resultado['logros'];
     final int puntosGanados = resultado['puntosGanados'];
     final int puntosExtraSemana = resultado['puntosExtraSemana'] ?? 0;
-    final int? registroId = resultado['registroId'];
-    final bool mostrarValoracion = resultado['mostrarValoracion'] ?? false;
 
     // Completar cambia el ánimo de la mascota en el servidor: hay que avisar a
     // quien la esté pintando (la mini-mascota flotante no se entera sola).
@@ -802,7 +891,7 @@ class _DashboardScreenState extends State<DashboardScreen>
       SonidoService.reproducir('completar');
     }
 
-    if (!mounted) return;
+    if (!mounted) return true;
     // `completoAntes` (día ya completo, p. ej. minutos de más) lo calcula
     // quien llama antes de pintar: ese completado no cierra el día.
     if (!yaPintado) setState(aplicarEnPantalla);
@@ -839,10 +928,10 @@ class _DashboardScreenState extends State<DashboardScreen>
           : const Duration(milliseconds: 400),
     );
 
-    // Secuencia: logro (si hay) → puntos → valoración (si toca)
-    if (logrosOtorgados.isNotEmpty) {
-      await CelebracionService.mostrar(logrosOtorgados);
-    }
+    // Un solo modal por gesto (T-192b): celebración de logro > cierre del día
+    // > lo demás. Lo que no sale se aplaza (ver `_mostrarAplazados`).
+    final hayLogro = logrosOtorgados.isNotEmpty;
+    if (hayLogro) await DashboardScreen.celebrarLogros(logrosOtorgados);
     if (puntosGanados > 0 && mounted) {
       AnimacionPuntos.mostrar(context, puntosGanados);
     }
@@ -858,27 +947,9 @@ class _DashboardScreenState extends State<DashboardScreen>
       );
       // La primera vez, la nota que lo explica, bajo la tarjeta que acaba de
       // completar el usuario.
-      await _ofrecerPista(PistasNori.extraSemana, habitoId: habitoId);
-    }
-
-    if (mostrarValoracion && registroId != null && mounted) {
-      // Pequeña pausa para no pisar la animación de puntos
-      await Future.delayed(const Duration(milliseconds: 250));
-      if (!mounted) return;
-      final respuesta = await ValoracionSheet.mostrar(context);
-      if (respuesta != null) {
-        try {
-          final int? valoracion = respuesta['valoracion'];
-          final String? nota = respuesta['nota'];
-          if (valoracion != null) {
-            await ApiServiceHabitos.valorarRegistro(registroId, valoracion);
-          }
-          if (nota != null) {
-            await ApiServiceHabitos.actualizarNotaRegistro(registroId, nota);
-          }
-        } catch (e) {
-          // La valoración es opcional: si falla, no molestamos al usuario
-        }
+      // Solo si no hay otro modal: si no, no se pide y sale con el siguiente.
+      if (!hayLogro && !diaCompleto) {
+        await _ofrecerPista(PistasNori.extraSemana, habitoId: habitoId);
       }
     }
 
@@ -886,7 +957,15 @@ class _DashboardScreenState extends State<DashboardScreen>
     // cierra el día, la reseña sale en este mismo cierre.
     await _registrarDiaDeUso();
 
-    if (diaCompleto) await _cerrarDia();
+    if (diaCompleto) {
+      if (hayLogro) {
+        // Sin ceremonia ahora: el día no se marca cerrado sin ella.
+        _cierreAplazado = true;
+      } else {
+        await _cerrarDia();
+      }
+    }
+    return hayLogro || diaCompleto;
   }
 
   /// El cierre del día, al final de toda la secuencia del último check: el
@@ -915,7 +994,7 @@ class _DashboardScreenState extends State<DashboardScreen>
       // debajo.
       if (mounted) {
         final l = AppLocalizations.of(context)!;
-        final resultado = await mostrarCierreDelDia(
+        final resultado = await DashboardScreen.mostrarCierre(
           titulo: l.dashTodoHecho,
           despedida: l.dashDisfruta,
           textoCompartir: l.cierreCompartir,

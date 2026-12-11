@@ -407,6 +407,37 @@ la dirección. El `AndroidManifest.xml` declara el `mailto` en `<queries>`.
 **Todo `AyudaCampo` de `lib/` lleva `id`** (lo comprueba
 `test/ayudas_id_test.dart`); las variantes de la meta comparten `id`.
 
+## Tras un check (T-192b)
+
+Regla «un solo modal por gesto» (D-107). Prioridad: **celebración de logro >
+cierre del día > lo demás**. `_trasCompletar` (`dashboard_screen.dart`) corre
+con `_secuenciaEnCurso` a `true`.
+
+- **No cuentan como modal**: la animación de puntos y el `SnackBar` del extra
+  de la semana.
+- **El cierre del día** cuenta como uno solo con su hoja de después (la
+  ceremonia y, como mucho, una hoja: compartir, primer día, reseña, huevo o
+  widget).
+- **La pista `extra_semana`** solo se pide si el check no trae logro ni cierra
+  el día.
+- **Si hay logro y el check cierra el día**: solo sale el logro;
+  `_cierreAplazado = true` y `_cierrePendiente` sigue en `true` (el día no se
+  marca cerrado sin su ceremonia).
+- **Los logros de ritmo** que llegan con la recarga de Hoy durante la
+  secuencia van a `_logrosAplazados`; fuera de ella se celebran al momento.
+- **Cuándo sale lo aplazado**: `_mostrarAplazados()` (como mucho una cosa por
+  llamada: primero los logros, luego el cierre) al volver a la pestaña
+  (`didUpdateWidget`, `activa` de `false` a `true`), al final de
+  `_cargarDatos` (antes de `_avisoHuevo`, que si no se salta esta vez) y al
+  final de un check que no ha enseñado ningún modal. Nunca con el recorrido
+  activo ni con una secuencia en curso.
+- **Seams**: `DashboardScreen.celebrarLogros` y `DashboardScreen.mostrarCierre`.
+- **La valoración** ya no sale tras marcar: el Detalle del hábito pinta, tras
+  la valoración media, la fila «¿Cómo te ha ido?»
+  (`ValueKey('detalle_como_te_ha_ido')`) si el último registro (el de mayor
+  `registroId`) está completado y sin valorar; abre la `ValoracionSheet` y
+  guarda con `_editarValoracion`.
+
 ## Tarjeta «Así fue tu semana» (T-056)
 
 `widgets/tarjeta_semana.dart` (`TarjetaSemana.mostrarSiToca`), desde

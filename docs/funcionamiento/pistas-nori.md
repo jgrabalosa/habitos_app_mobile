@@ -25,4 +25,6 @@ los tres `app_*.arb` (`pista…`); en el sitio donde se da el momento,
 `NotaPista` donde corresponda hasta que se toque, y llamar a
 `PistasNori.cerrar(id)` al cerrarla o al salir de la pantalla. Un test por
 pista: sale la primera vez y no la segunda (`test/pistas_nori_test.dart`).
+`extra_semana` no sale si el check trae un logro o cierra el día (T-192b): no
+se pide, así que no se gasta y sale con el siguiente extra.
 Las tres de hoy están en `DashboardScreen` (`_evaluarPistas`, `_ofrecerPista`).

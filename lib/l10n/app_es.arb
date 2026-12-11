@@ -194,6 +194,14 @@
   "detDiasEsteMes": "Días este mes",
   "detDiasDelMes": "Días del mes",
   "detSatisfaccion": "Satisfacción media",
+  "detComoTeHaIdo": "¿Cómo te ha ido?",
+  "@detComoTeHaIdo": {
+    "description": "Detalle del hábito: título de la fila que ofrece valorar el último registro completado y aún sin valoración."
+  },
+  "detComoTeHaIdoCuerpo": "Valora tu último registro y añade una nota.",
+  "@detComoTeHaIdoCuerpo": {
+    "description": "Detalle del hábito: texto bajo «¿Cómo te ha ido?»."
+  },
   "detMenos": "Menos",
   "detMas": "Más",
   "detSinCompletar": "Sin completar",
