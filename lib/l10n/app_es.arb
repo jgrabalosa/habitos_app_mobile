@@ -146,7 +146,7 @@
   "habAyudaFrecuenciaEtiqueta": "Ayuda sobre la frecuencia",
   "habAyudaFrecuencia": "Diario: cada día. Semanal: unas veces por semana, de lunes a domingo, los días que mejor te vengan.",
   "detAyudaSatisfaccionEtiqueta": "Ayuda sobre la satisfacción",
-  "detAyudaSatisfaccion": "Media de las estrellas que das al marcar este hábito.",
+  "detAyudaSatisfaccion": "Media de las estrellas que das en «¿Cómo te ha ido?» de este hábito.",
   "detAyudaLoQueLlevasEtiqueta": "Ayuda sobre lo que llevas",
   "detAyudaLoQueLlevas": "Las veces que has marcado este hábito desde que lo creaste. Un día sin hacerlo no lo baja.",
   "detAyudaDiasMesEtiqueta": "Ayuda sobre los días del mes",
@@ -1046,9 +1046,9 @@
   "comoFuncionaPuntosTitulo": "Monedas",
   "comoFuncionaPuntosCuerpo": "Ganas 25 por cada hábito cumplido, un 20 % más si completas la semana de un semanal, y premios al llevar 3, 7, 30, 100 y 365 días hechos con un hábito. Se gastan en la tienda.",
   "comoFuncionaNoriTitulo": "Nori",
-  "comoFuncionaNoriCuerpo": "Nori crece con tu experiencia: 5 por cada hábito cumplido y 15 por cada comida, hasta 3 al día. Es cría en el nivel 3 y adulto en el 11. Está contento cuando avanzas y te espera si llevas días sin pasar.",
+  "comoFuncionaNoriCuerpo": "Nori crece con tu experiencia: 5 por cada hábito cumplido y 15 por cada comida, hasta 3 al día. Es cría en el nivel 3 y adulto en el 11. Está contento cuando avanzas y te espera si llevas días sin pasar. Vive en su cuarto: allí le das de comer, lo vistes y lo decoras con lo que compras.",
   "comoFuncionaTiendaTitulo": "La tienda",
-  "comoFuncionaTiendaCuerpo": "Comida para Nori, pausas, temas y ropa. Una pausa para un hábito sin perder su ritmo: no sale en Hoy ni te avisa hasta que lo reanudes.",
+  "comoFuncionaTiendaCuerpo": "Comida para Nori, ropa, muebles para su cuarto, identidades y pausas. Una pausa deja un hábito de lado sin perder su ritmo: no sale en Hoy ni te avisa hasta que lo reanudes.",
   "comoFuncionaVerPista": "Ver otra vez la pista",
   "@comoFuncionaVerPista": {
     "description": "Cómo funciona: vuelve a Hoy y lanza la pista del primer hábito. No sale sin hábitos"

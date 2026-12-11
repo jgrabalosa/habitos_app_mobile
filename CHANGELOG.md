@@ -2,6 +2,10 @@
 
 ## Sin publicar
 
+### Cambios
+
+- Las ayudas dicen la verdad: la satisfacción habla de «¿Cómo te ha ido?» y no de «al marcar», «Cómo funciona» → La tienda habla de identidades y de los muebles del cuarto, y Nori cuenta que vive en su cuarto (T-203).
+
 ### Mejoras
 
 - En la pestaña de Nori con el cuarto, la barra de estado del sistema ya no enseña el cielo de estrellas sobre el techo: una franja del color del techo la cubre y sus iconos pasan a oscuros; en las demás pestañas, igual que antes (T-198).

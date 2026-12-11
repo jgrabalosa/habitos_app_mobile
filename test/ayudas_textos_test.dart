@@ -93,6 +93,28 @@ void main() {
     },
   );
 
+  test('T-203: las ayudas ya no hablan de «al marcar» ni de «temas»', () async {
+    const marcar = {
+      'es': 'al marcar',
+      'en': 'when you check',
+      'pt': 'ao marcar',
+    };
+    const temas = {'es': 'temas', 'en': 'themes', 'pt': 'temas'};
+    for (final idioma in marcar.keys) {
+      final l = await AppLocalizations.delegate.load(Locale(idioma));
+      expect(
+        l.detAyudaSatisfaccion.toLowerCase(),
+        isNot(contains(marcar[idioma])),
+        reason: idioma,
+      );
+      expect(
+        l.comoFuncionaTiendaCuerpo.toLowerCase(),
+        isNot(contains(temas[idioma])),
+        reason: idioma,
+      );
+    }
+  });
+
   test('las claves de rachas sin uso ya no están en ningún ARB', () {
     const quitadas = [
       'detAyudaRacha',
