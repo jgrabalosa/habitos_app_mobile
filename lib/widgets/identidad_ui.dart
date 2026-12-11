@@ -82,6 +82,30 @@ class TarjetaIdentidad extends StatelessWidget {
   );
 }
 
+/// El título pequeño de una sección («HOY», «COMPLETADOS»).
+///
+/// Regla (T-193a): el texto llega del `.arb` en texto normal («Hoy»); las
+/// mayúsculas y el tracking son del estilo (`titleSmall`), no del texto. El
+/// lector de pantalla oye el texto tal cual, sin deletrear.
+class Antetitulo extends StatelessWidget {
+  final String texto;
+  final Color? color;
+
+  const Antetitulo(this.texto, {super.key, this.color});
+
+  @override
+  Widget build(BuildContext context) {
+    final t = tokens(context);
+    return Text(
+      texto.toUpperCase(),
+      semanticsLabel: texto,
+      style: Theme.of(
+        context,
+      ).textTheme.titleSmall?.copyWith(color: color ?? t.textMuted),
+    );
+  }
+}
+
 /// El chip de frecuencia. Mismo criterio que la tarjeta, en pequeño.
 class ChipIdentidad extends StatelessWidget {
   final String texto;

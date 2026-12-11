@@ -13,10 +13,11 @@ import 'identidad_ui.dart';
 /// tarjetas: si el estado vacío fuera genérico, sería lo primero que ve un
 /// usuario nuevo y lo único de la app sin identidad.
 
-/// Silueta de carga. Reutiliza el pulso y los bloques del paquete —el patrón
-/// de skeleton ya existía— pero con la forma real de una fila de Hoy: nombre,
-/// chip, heatmap y check. `SkeletonLista` pinta una tarjeta genérica de dos
-/// líneas, que no se parece a esto y hace que el contenido "salte" al llegar.
+/// Silueta de carga con la forma real de Hoy (T-193a): la tira de la semana,
+/// la tarjeta del ritmo, el antetítulo de la sección y las filas de hábito,
+/// con los mismos rellenos que la lista de `DashboardScreen`. `SkeletonLista`
+/// pinta una tarjeta genérica que no se parece a esto y hace que el contenido
+/// "salte" al llegar.
 class SkeletonHoy extends StatelessWidget {
   final int cantidad;
   final EdgeInsetsGeometry padding;
@@ -30,6 +31,8 @@ class SkeletonHoy extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final l = AppLocalizations.of(context)!;
+    final id = identidad(context);
+    final radioCelda = id.forma == FormaIdentidad.chamfer ? 2.0 : AppRadius.sm;
     return Semantics(
       label: l.a11yCargando,
       child: ExcludeSemantics(
@@ -37,23 +40,39 @@ class SkeletonHoy extends StatelessWidget {
           child: ListView(
             padding: padding,
             children: [
-              // La cabecera: título, fecha y el aro del resumen.
+              // La tira: un hueco de 48 a cada lado (las flechas) y siete días.
               Row(
                 children: [
-                  const Expanded(
-                    child: Column(
-                      crossAxisAlignment: CrossAxisAlignment.start,
-                      children: [
-                        SkeletonBox(width: 120, height: 22),
-                        SizedBox(height: 8),
-                        SkeletonBox(width: 180, height: 12),
-                      ],
+                  const SizedBox(width: 48),
+                  ...List.generate(
+                    7,
+                    (_) => Expanded(
+                      child: Column(
+                        children: [
+                          const SkeletonBox(width: 24, height: 12),
+                          const SizedBox(height: 6),
+                          SkeletonBox(
+                            width: 32,
+                            height: 32,
+                            radius: radioCelda,
+                          ),
+                        ],
+                      ),
                     ),
                   ),
-                  SkeletonBox(width: 64, height: 64, radius: 32),
+                  const SizedBox(width: 48),
                 ],
               ),
-              const SizedBox(height: 24),
+              const SizedBox(height: AppSpacing.ms),
+              // La tarjeta del ritmo.
+              SkeletonBox(height: 48, radius: id.radioSecundario),
+              const SizedBox(height: AppSpacing.md),
+              // El antetítulo de la sección.
+              const Align(
+                alignment: Alignment.centerLeft,
+                child: SkeletonBox(width: 72, height: 12),
+              ),
+              const SizedBox(height: AppSpacing.sm),
               ...List.generate(cantidad, (_) => const _FilaSkeleton()),
             ],
           ),
@@ -72,8 +91,11 @@ class _FilaSkeleton extends StatelessWidget {
     final t = tokens(context);
 
     return Container(
-      margin: const EdgeInsets.only(bottom: 8),
-      padding: const EdgeInsets.all(16),
+      margin: const EdgeInsets.only(bottom: AppSpacing.sm),
+      padding: const EdgeInsets.symmetric(
+        horizontal: AppSpacing.md,
+        vertical: AppSpacing.ms,
+      ),
       decoration: ShapeDecoration(
         // Aunque no haya nada dentro, la silueta ya tiene la forma de la
         // identidad: el salto entre carga y contenido es sólo de contenido.
@@ -88,17 +110,19 @@ class _FilaSkeleton extends StatelessWidget {
               children: [
                 Row(
                   children: [
-                    SkeletonBox(width: 130, height: 15),
-                    SizedBox(width: 8),
-                    SkeletonBox(width: 62, height: 15, radius: 999),
+                    SkeletonBox(width: 20, height: 20),
+                    SizedBox(width: AppSpacing.sm),
+                    SkeletonBox(width: 130, height: 16),
                   ],
                 ),
-                SizedBox(height: 12),
-                SkeletonBox(height: 14),
+                SizedBox(height: AppSpacing.xs),
+                SkeletonBox(width: 96, height: 20, radius: AppRadius.capsula),
+                SizedBox(height: AppSpacing.xs),
+                SkeletonBox(width: 136, height: 16),
               ],
             ),
           ),
-          const SizedBox(width: 12),
+          const SizedBox(width: AppSpacing.ms),
           SkeletonBox(
             width: 44,
             height: 44,

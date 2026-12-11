@@ -4,6 +4,7 @@
 
 ### Mejoras
 
+- La fila de Hoy respira más (relleno de 16 × 12), sin el texto «Ver detalle» (queda el chevron junto al nombre), con el mapa de la semana y el ritmo en la misma línea; los títulos de sección son texto normal en mayúsculas por estilo, y el esqueleto de carga tiene la forma real de Hoy (T-193a).
 - Tras marcar un hábito sale como mucho un modal (logro > cierre del día; lo que no sale se aplaza a la próxima vez que vuelvas a Hoy) y la valoración pasa al Detalle como «¿Cómo te ha ido?» (T-192b).
 - El check de Hoy se pinta al momento, sin esperar a la red; si falla, vuelve a pendiente con un aviso, como deshacer (T-192a).
 - Tocar un hábito abre siempre el Detalle (también desde Hábitos) y «Pausar» vive solo ahí; Hoy y Hábitos sin hábitos enseñan a Nori con «Crear mi primer hábito», y el Detalle carga con esqueleto y, si falla, con «Reintentar» (T-191).
