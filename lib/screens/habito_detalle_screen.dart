@@ -329,6 +329,7 @@ class _HabitoDetalleScreenState extends State<HabitoDetalleScreen> {
                       _buildRitmo(),
                       _buildStatCards(),
                       _buildValoracionMedia(),
+                      _buildComoTeHaIdo(),
                       const SizedBox(height: 16),
                       _buildHeatmap(),
                       const SizedBox(height: 16),
@@ -589,6 +590,73 @@ class _HabitoDetalleScreenState extends State<HabitoDetalleScreen> {
                 id: 'satisfaccion',
               ),
             ],
+          ),
+        ),
+      ),
+    );
+  }
+
+  /// «¿Cómo te ha ido?» (T-192b): la valoración ya no sale como hoja tras
+  /// marcar; si el último registro está completado y sin valorar, se ofrece
+  /// aquí.
+  Widget _buildComoTeHaIdo() {
+    final List<dynamic> registros = _detalle!['ultimosRegistros'] ?? const [];
+    Map<String, dynamic>? ultimo;
+    for (final r in registros) {
+      if (r is! Map || r['registroId'] is! int) continue;
+      if (ultimo == null || (r['registroId'] as int) > ultimo['registroId']) {
+        ultimo = Map<String, dynamic>.from(r);
+      }
+    }
+    if (ultimo == null ||
+        ultimo['completado'] != true ||
+        ultimo['valoracion'] != null) {
+      return const SizedBox.shrink();
+    }
+    final registroId = ultimo['registroId'] as int;
+    final nota = ultimo['nota'] as String?;
+    final l = AppLocalizations.of(context)!;
+    final t = tokens(context);
+    final textTheme = Theme.of(context).textTheme;
+    return Semantics(
+      button: true,
+      label: l.detComoTeHaIdo,
+      excludeSemantics: true,
+      child: TarjetaIdentidad(
+        key: const ValueKey('detalle_como_te_ha_ido'),
+        margen: const EdgeInsets.only(top: AppSpacing.sm),
+        onTap: () => _editarValoracion(registroId, null, nota),
+        child: ConstrainedBox(
+          constraints: const BoxConstraints(minHeight: 48),
+          child: Padding(
+            padding: const EdgeInsets.symmetric(
+              horizontal: AppSpacing.md,
+              vertical: AppSpacing.ms,
+            ),
+            child: Row(
+              children: [
+                const EstrellaValoracion(marcada: false, tamano: 20),
+                const SizedBox(width: AppSpacing.ms),
+                Expanded(
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      Text(
+                        l.detComoTeHaIdo,
+                        style: textTheme.titleMedium?.copyWith(color: t.text),
+                      ),
+                      Text(
+                        l.detComoTeHaIdoCuerpo,
+                        style: textTheme.bodySmall?.copyWith(
+                          color: t.textMuted,
+                        ),
+                      ),
+                    ],
+                  ),
+                ),
+                Icon(LucideIcons.chevronRight, size: 20, color: t.textMuted),
+              ],
+            ),
           ),
         ),
       ),

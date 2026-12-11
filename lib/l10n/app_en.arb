@@ -173,6 +173,8 @@
   "detDiasEsteMes": "Days this month",
   "detDiasDelMes": "Days that month",
   "detSatisfaccion": "Average rating",
+  "detComoTeHaIdo": "How did it go?",
+  "detComoTeHaIdoCuerpo": "Rate your last entry and add a note.",
   "detMenos": "Less",
   "detMas": "More",
   "detSinCompletar": "Not done",

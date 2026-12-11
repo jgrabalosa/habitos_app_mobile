@@ -4,6 +4,7 @@
 
 ### Mejoras
 
+- Tras marcar un hábito sale como mucho un modal (logro > cierre del día; lo que no sale se aplaza a la próxima vez que vuelvas a Hoy) y la valoración pasa al Detalle como «¿Cómo te ha ido?» (T-192b).
 - El check de Hoy se pinta al momento, sin esperar a la red; si falla, vuelve a pendiente con un aviso, como deshacer (T-192a).
 - Tocar un hábito abre siempre el Detalle (también desde Hábitos) y «Pausar» vive solo ahí; Hoy y Hábitos sin hábitos enseñan a Nori con «Crear mi primer hábito», y el Detalle carga con esqueleto y, si falla, con «Reintentar» (T-191).
 - Todas las hojas de abajo (Minutos, Ritmo, Meta, Categoría, Icono y las acciones de una categoría) salen de una sola función, con la forma, el fondo y la barrita de la identidad; la celda elegible de emojis e iconos comparte forma, y el permiso de avisos del formulario es la tarjeta de Nori de siempre (T-190).
