@@ -41,7 +41,15 @@ puntos:
    encima del primer hábito, siempre que se mira hoy y la sección no está
    plegada, haya pendientes o no; con el día cerrado se lee «¡Todo hecho!» con
    el nombre de la figura. `FinalDelDiaHoy` solo ocupa sitio en
-   Profundidad.
+   Profundidad. El letrero/ramo mide el 16 % del alto de la pantalla, entre
+   112 y 144 (T-193b; antes 24 % entre 160 y 220): mismo sitio (D-41), menos
+   hueco. **La constelación va detrás del contenido con el día abierto**
+   (justo sobre `FondoIdentidad`, antes del `SafeArea` de las páginas: delante,
+   la fugaz y la línea cruzaban el texto) **y delante con el día cerrado**
+   (`diaCerradoNotifier`): el cierre la necesita por encima de su velo, y su
+   realce oscurece lo de debajo. Una `GlobalKey` (`_claveConstelacion`) la
+   mueve entre los dos sitios sin remontarla, para no perder las estrellas en
+   vuelo.
 7. **El cierre del día** — `HomeShell` monta `CapaCierreDelDia` y
    `DashboardScreen` llama a `mostrarCierreDelDia` al completar lo último del
    día. Sale una vez al día por usuario (fecha guardada en el dispositivo,

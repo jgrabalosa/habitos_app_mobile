@@ -25,7 +25,14 @@ class SkeletonHoy extends StatelessWidget {
   const SkeletonHoy({
     super.key,
     this.cantidad = 3,
-    this.padding = const EdgeInsets.fromLTRB(16, 16, 16, 96),
+    // Abajo, la franja de Nori (136), igual que la lista de Hoy (T-193b).
+    this.padding = const EdgeInsets.fromLTRB(
+      16,
+      16,
+      16,
+      // ignore: invalid_use_of_visible_for_testing_member
+      MiniMascota.tamanoNominal + 2 * AppSpacing.ms,
+    ),
   });
 
   @override
@@ -320,15 +327,15 @@ class FiguraDelDiaHoy extends StatelessWidget {
   const FiguraDelDiaHoy({super.key, required this.total});
 
   /// Alto máximo del sitio en la lista (móvil alto).
-  static const double altoMaximo = 220;
+  static const double altoMaximo = 144;
 
   /// Alto mínimo del sitio (móvil bajo, p. ej. 360×640).
-  static const double altoMinimo = 160;
+  static const double altoMinimo = 112;
 
-  /// Alto del sitio según el alto de la pantalla: el 24 %, entre
-  /// [altoMinimo] y [altoMaximo].
+  /// Alto del sitio según el alto de la pantalla: el 16 %, entre
+  /// [altoMinimo] y [altoMaximo] (T-193b; antes 24 % entre 160 y 220).
   static double altoPara(double altoPantalla) =>
-      (altoPantalla * 0.24).clamp(altoMinimo, altoMaximo);
+      (altoPantalla * 0.16).clamp(altoMinimo, altoMaximo);
 
   /// Si la identidad con este fondo tiene su figura en la lista.
   static bool tieneSitio(FondoIdentidadTipo fondo) =>

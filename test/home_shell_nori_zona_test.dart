@@ -191,6 +191,58 @@ void main() {
       await desmontar(tester);
     });
 
+    testWidgets('T-193b: la constelación va detrás de las páginas con el día '
+        'abierto y delante con el día cerrado, sin remontarse', (tester) async {
+      final identidadInicial = identidadEquipadaNotifier.value;
+      addTearDown(() {
+        marcarDiaCerrado(false);
+        aplicarIdentidadEquipada(identidadInicial.codigo);
+      });
+      aplicarIdentidadEquipada('TEMA_PROFUNDIDAD');
+      marcarDiaCerrado(false);
+      await montar(tester);
+
+      // Posición de cada capa entre los hijos del Stack del body.
+      List<Key?> claves() {
+        final stack = tester.widget<Stack>(
+          find
+              .ancestor(
+                of: find.byKey(const ValueKey('paginas')),
+                matching: find.byType(Stack),
+              )
+              .first,
+        );
+        return [for (final h in stack.children) h.key];
+      }
+
+      int pos(List<Key?> ks, String k) => ks.indexOf(ValueKey(k));
+
+      var ks = claves();
+      expect(pos(ks, 'constelacion'), greaterThanOrEqualTo(0));
+      expect(pos(ks, 'constelacion'), lessThan(pos(ks, 'paginas')));
+      // `CapaProgresoIdentidad` es un widget sin estado propio: el `State` es
+      // el del primer widget con estado que lleva dentro.
+      final dentro = find
+          .descendant(
+            of: find.byType(CapaProgresoIdentidad),
+            matching: find.byWidgetPredicate((w) => w is StatefulWidget),
+          )
+          .first;
+      final estado = tester.state(dentro);
+
+      marcarDiaCerrado(true);
+      await tester.pump();
+      ks = claves();
+      expect(pos(ks, 'constelacion'), greaterThan(pos(ks, 'cierre')));
+      expect(pos(ks, 'cierre'), greaterThan(pos(ks, 'paginas')));
+      expect(
+        identical(tester.state(dentro), estado),
+        isTrue,
+        reason: 'la constelación no debe remontarse al cambiar de sitio',
+      );
+      await desmontar(tester);
+    });
+
     testWidgets('Hoy y Hábitos reciben la vuelta a Nori, para la tienda de '
         'la pausa', (tester) async {
       final l = await textos();

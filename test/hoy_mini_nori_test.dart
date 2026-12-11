@@ -3,6 +3,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:google_fonts/google_fonts.dart';
 import 'package:habitos_app_mobile/l10n/app_localizations.dart';
 import 'package:habitos_app_mobile/screens/dashboard_screen.dart';
+import 'package:habitos_app_mobile/widgets/identidad_ui.dart';
 import 'package:intl/date_symbol_data_local.dart';
 import 'package:norday_flutter_core/norday_flutter_core.dart';
 import 'package:shared_preferences/shared_preferences.dart';
@@ -157,9 +158,8 @@ void main() {
     },
   );
 
-  testWidgets('T-071b: arrastrada del todo arriba, Nori pasa de la mitad', (
-    tester,
-  ) async {
+  testWidgets('T-193b: arrastrada del todo arriba, Nori se queda en su franja '
+      'de abajo', (tester) async {
     await montarHoy(tester);
     final area = tester.getRect(find.byType(DashboardScreen));
 
@@ -170,8 +170,36 @@ void main() {
     await desmontar(tester);
     expect(
       nori.top,
-      lessThan(area.top + area.height / 2),
+      greaterThanOrEqualTo(area.bottom - DashboardScreen.altoFranjaNori - 1),
       reason: 'Nori $nori, área $area',
     );
+  });
+
+  testWidgets('T-193b: con 4 hábitos en 360×800, Nori no cruza ninguna tarjeta '
+      'esté donde esté', (tester) async {
+    await montarHoy(tester);
+    // montarHoy usa 360×800 lógicos (1080×2400 a 3).
+    final tarjetas = find.byType(TarjetaIdentidad);
+    expect(tarjetas, findsWidgets);
+
+    for (final gesto in const [
+      Offset(0, -3000),
+      Offset(0, 3000),
+      Offset(-3000, 0),
+      Offset(3000, 0),
+    ]) {
+      await tester.drag(cajaNori(), gesto);
+      await tester.pump(const Duration(milliseconds: 500));
+      final nori = tester.getRect(cajaNori());
+      for (var i = 0; i < tarjetas.evaluate().length; i++) {
+        final r = tester.getRect(tarjetas.at(i));
+        expect(
+          r.overlaps(nori),
+          isFalse,
+          reason: 'Nori $nori cruza la tarjeta $r tras arrastrar $gesto',
+        );
+      }
+    }
+    await desmontar(tester);
   });
 }

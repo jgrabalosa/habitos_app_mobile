@@ -385,7 +385,10 @@ huecos bajo el nombre y sobre el mini mapa, de 4; el chip de frecuencia con
 relleno vertical de 2,5; y la separación entre tarjetas, de 8 **solo en Hoy**
 (`margen` de `TarjetaIdentidad`; las demás pantallas conservan 12). El check
 no cambia (44, área 56). `FiguraDelDiaHoy` (letrero y ramo) mide
-`altoPara(alto de la pantalla)`: el 24 % del alto, entre 160 y 220.
+`altoPara(alto de la pantalla)`: el 16 % del alto, entre 112 y 144 (T-193b).
+La mini Nori de Hoy vive en una franja de 136 dp abajo
+(`DashboardScreen.altoFranjaNori`) y no tapa filas (T-193b, deja atrás T-071,
+que la dejaba ir por toda la altura); la lista deja ese mismo hueco abajo.
 La tarjeta del ritmo (`_tarjetaRitmo`) lleva relleno vertical 12 (antes 14), y
 el número del día de la tira de la semana va en un
 `FittedBox(fit: BoxFit.scaleDown)`: con letra muy grande se encoge para caber

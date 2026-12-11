@@ -75,7 +75,6 @@ void main() {
   setUp(() {
     hechos.clear();
     llamadas = 0;
-    envio = Completer<Map<String, dynamic>>();
     SharedPreferences.setMockInitialValues({
       'mini_mascota_oculta': true,
       'detalle_habito_descubierto': true,
@@ -98,6 +97,9 @@ void main() {
   });
 
   Future<void> montar(WidgetTester tester) async {
+    // El Completer se crea aquí, dentro del tiempo falso del test: creado en
+    // `setUp`, su resultado no llegaba con `pump` y el check no se deshacía.
+    envio = Completer<Map<String, dynamic>>();
     tester.view.physicalSize = const Size(1080, 4000);
     addTearDown(tester.view.reset);
     await tester.pumpWidget(

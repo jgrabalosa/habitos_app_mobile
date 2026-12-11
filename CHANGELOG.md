@@ -4,6 +4,7 @@
 
 ### Mejoras
 
+- En Hoy, Nori pequeña se queda en una franja de abajo y ya no tapa filas, la constelación de Profundidad va detrás del texto con el día abierto, y el sitio del letrero/ramo del día es más bajo (T-193b).
 - La fila de Hoy respira más (relleno de 16 × 12), sin el texto «Ver detalle» (queda el chevron junto al nombre), con el mapa de la semana y el ritmo en la misma línea; los títulos de sección son texto normal en mayúsculas por estilo, y el esqueleto de carga tiene la forma real de Hoy (T-193a).
 - Tras marcar un hábito sale como mucho un modal (logro > cierre del día; lo que no sale se aplaza a la próxima vez que vuelvas a Hoy) y la valoración pasa al Detalle como «¿Cómo te ha ido?» (T-192b).
 - El check de Hoy se pinta al momento, sin esperar a la red; si falla, vuelve a pendiente con un aviso, como deshacer (T-192a).

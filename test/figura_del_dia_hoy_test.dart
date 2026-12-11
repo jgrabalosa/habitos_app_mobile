@@ -65,14 +65,14 @@ void main() {
       );
     });
 
-    test('altoPara: el 24 % del alto de la pantalla, entre 160 y 220', () {
-      expect(FiguraDelDiaHoy.altoPara(914), closeTo(219.36, 1e-9));
-      expect(FiguraDelDiaHoy.altoPara(1000), 220);
-      expect(FiguraDelDiaHoy.altoPara(640), 160);
-      expect(FiguraDelDiaHoy.altoPara(500), 160);
+    test('altoPara: el 16 % del alto de la pantalla, entre 112 y 144', () {
+      expect(FiguraDelDiaHoy.altoPara(800), closeTo(128, 1e-9));
+      expect(FiguraDelDiaHoy.altoPara(1000), 144);
+      expect(FiguraDelDiaHoy.altoPara(640), 112);
+      expect(FiguraDelDiaHoy.altoPara(500), 112);
     });
 
-    testWidgets('en una pantalla de 360×640 el letrero mide 160', (
+    testWidgets('en una pantalla de 360×640 el letrero mide 112', (
       tester,
     ) async {
       tester.view.physicalSize = const Size(360, 640);
@@ -82,7 +82,44 @@ void main() {
       publicarProgresoDia(hechos: 1, total: 3, fecha: DateTime(2026, 11, 20));
       await tester.pumpWidget(montar(const FiguraDelDiaHoy(total: 3)));
       await tester.pump();
-      expect(tester.getSize(find.byType(LetreroDelDia)).height, 160);
+      expect(tester.getSize(find.byType(LetreroDelDia)).height, 112);
+    });
+
+    testWidgets('en una pantalla de 412×915 el letrero mide 144', (
+      tester,
+    ) async {
+      tester.view.physicalSize = const Size(412, 915);
+      tester.view.devicePixelRatio = 1;
+      addTearDown(tester.view.reset);
+      aplicarIdentidadEquipada('TEMA_NEOTOKYO_PLUS');
+      publicarProgresoDia(hechos: 1, total: 3, fecha: DateTime(2026, 11, 20));
+      await tester.pumpWidget(montar(const FiguraDelDiaHoy(total: 3)));
+      await tester.pump();
+      expect(tester.getSize(find.byType(LetreroDelDia)).height, 144);
+    });
+
+    testWidgets('a 112, el letrero y el ramo no lanzan', (tester) async {
+      tester.view.physicalSize = const Size(360, 640);
+      tester.view.devicePixelRatio = 1;
+      addTearDown(tester.view.reset);
+      for (final (tema, total) in [
+        ('TEMA_NEOTOKYO_PLUS', 1),
+        ('TEMA_NEOTOKYO_PLUS', 8),
+        ('TEMA_DULCE', 1),
+        ('TEMA_DULCE', 8),
+      ]) {
+        aplicarIdentidadEquipada(tema);
+        for (final hechos in [0, 1, total]) {
+          publicarProgresoDia(
+            hechos: hechos,
+            total: total,
+            fecha: DateTime(2026, 11, 20),
+          );
+          await tester.pumpWidget(montar(FiguraDelDiaHoy(total: total)));
+          await tester.pump();
+          expect(tester.takeException(), isNull, reason: '$tema $hechos');
+        }
+      }
     });
 
     testWidgets('en Dulce, el ramo en su sitio', (tester) async {
