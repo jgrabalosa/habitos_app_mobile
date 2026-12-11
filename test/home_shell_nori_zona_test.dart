@@ -1,6 +1,7 @@
 import 'dart:convert';
 
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 // Dependencia del core, no de la app: sólo se usa para simular el token.
 // ignore: depend_on_referenced_packages
 import 'package:flutter_secure_storage/flutter_secure_storage.dart';
@@ -182,6 +183,32 @@ void main() {
       final mascota = tester.widget<MascotaScreen>(find.byType(MascotaScreen));
       expect(mascota.disenoZona, isTrue);
       expect(find.byType(CapaProgresoIdentidad), findsNothing);
+      await desmontar(tester);
+    });
+
+    testWidgets('T-198: la franja del techo tapa la barra de estado en el '
+        'cuarto, con iconos oscuros, y no está en Hoy', (tester) async {
+      final l = await textos();
+      tester.view.padding = const FakeViewPadding(top: 24);
+      tester.view.viewPadding = const FakeViewPadding(top: 24);
+      await montar(tester);
+      final franja = find.byKey(const ValueKey('franja_cuarto'));
+      expect(franja, findsNothing);
+
+      await irANori(tester, l);
+      expect(franja, findsOneWidget);
+      expect(tester.getSize(franja).height, 24);
+      final caja = tester.widget<ColoredBox>(
+        find.descendant(of: franja, matching: find.byType(ColoredBox)),
+      );
+      expect(caja.color, PaletaCuarto.techo);
+      final region = tester.widget<AnnotatedRegion<SystemUiOverlayStyle>>(
+        find.descendant(
+          of: franja,
+          matching: find.byType(AnnotatedRegion<SystemUiOverlayStyle>),
+        ),
+      );
+      expect(region.value.statusBarIconBrightness, Brightness.dark);
       await desmontar(tester);
     });
 

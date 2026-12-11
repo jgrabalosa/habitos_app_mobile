@@ -508,6 +508,22 @@ class _HomeShellState extends State<HomeShell> with WidgetsBindingObserver {
                     key: ValueKey('constelacion'),
                     child: CapaProgresoIdentidad(),
                   ),
+                // La franja del cuarto (T-198): el SafeArea de abajo aparta la
+                // barra de estado y dejaría ver el cielo del fondo sobre el
+                // techo crema. Se pinta del techo, con iconos oscuros. Sólo en
+                // la pestaña de Nori con el cuarto; en las demás, nada.
+                if (_tabIndex == 1 && HomeShell.pantallaNoriZona)
+                  Positioned(
+                    key: const ValueKey('franja_cuarto'),
+                    top: 0,
+                    left: 0,
+                    right: 0,
+                    height: MediaQuery.paddingOf(context).top,
+                    child: const AnnotatedRegion<SystemUiOverlayStyle>(
+                      value: SystemUiOverlayStyle.dark,
+                      child: ColoredBox(color: PaletaCuarto.techo),
+                    ),
+                  ),
                 // Sin AppBar, este SafeArea sólo aparta la barra de estado del
                 // sistema. Es lo único que separa el contenido del borde de
                 // arriba, así que no se puede quitar.
