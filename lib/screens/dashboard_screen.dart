@@ -206,6 +206,9 @@ class _DashboardScreenState extends State<DashboardScreen>
   /// llegar antes que la fugaz, los logros y la valoración.
   bool _cierrePendiente = false;
 
+  /// Hábitos con un check o un deshacer en la red: un solo envío a la vez.
+  final Set<int> _checksEnVuelo = {};
+
   String get _claveCierre => 'cierre_dia_fecha_$_usuarioId';
 
   /// La pista de Nori «la primera vez» que está en pantalla (ver
@@ -635,6 +638,22 @@ class _DashboardScreenState extends State<DashboardScreen>
     );
     final esHoy = hoy.viendoHoy;
 
+    if (!_checksEnVuelo.add(habitoId)) return;
+
+    // El check se pinta al momento, como deshacer: si la red falla, se
+    // devuelve lo local y se avisa.
+    final completoAntes = esHoy && enDelDia && _diaCompleto();
+    setState(() {
+      _pasosPendientes[habitoId] = (_pasosPendientes[habitoId] ?? 0) + 1;
+    });
+    // El realce del día cerrado no puede llegar antes que su ceremonia.
+    final cierraEsteCheck =
+        esHoy && enDelDia && !completoAntes && _diaCompleto();
+    if (cierraEsteCheck) _cierrePendiente = true;
+    _publicarProgreso();
+    HapticFeedback.mediumImpact();
+    SonidoService.reproducir('completar');
+
     final Map<String, dynamic> resultado;
     try {
       // Hoy se manda sin fecha y lo resuelve el servidor en la zona del
@@ -645,6 +664,11 @@ class _DashboardScreenState extends State<DashboardScreen>
       );
     } catch (e) {
       if (mounted) {
+        setState(() {
+          _pasosPendientes[habitoId] = (_pasosPendientes[habitoId] ?? 0) - 1;
+        });
+        if (cierraEsteCheck) _cierrePendiente = false;
+        _publicarProgreso();
         ScaffoldMessenger.of(context).showSnackBar(
           SnackBar(
             content: Text(
@@ -658,6 +682,8 @@ class _DashboardScreenState extends State<DashboardScreen>
         );
       }
       return;
+    } finally {
+      _checksEnVuelo.remove(habitoId);
     }
 
     await _trasCompletar(
@@ -666,11 +692,9 @@ class _DashboardScreenState extends State<DashboardScreen>
       enDelDia: enDelDia,
       esHoy: esHoy,
       resultado: resultado,
-      // El paso cuenta ya en pantalla, sin esperar a la recarga: el cambio
-      // dispara la animación del check.
-      aplicarEnPantalla: () {
-        _pasosPendientes[habitoId] = (_pasosPendientes[habitoId] ?? 0) + 1;
-      },
+      completoAntes: completoAntes,
+      yaPintado: true,
+      aplicarEnPantalla: () {},
     );
   }
 
@@ -721,11 +745,15 @@ class _DashboardScreenState extends State<DashboardScreen>
       return;
     }
 
+    final enDelDiaMin = ahora.delDia.habitos.any(
+      (f) => f.habito.habitoId == habitoId,
+    );
     await _trasCompletar(
       habitoId,
       antes: antes,
-      enDelDia: ahora.delDia.habitos.any((f) => f.habito.habitoId == habitoId),
+      enDelDia: enDelDiaMin,
       esHoy: ahora.viendoHoy,
+      completoAntes: ahora.viendoHoy && enDelDiaMin && _diaCompleto(),
       resultado: completado,
       // En minutos, «hábito completado» es la entrada que deja el día hecho;
       // no cada entrada ni las de por encima de la meta.
@@ -749,6 +777,8 @@ class _DashboardScreenState extends State<DashboardScreen>
     required bool esHoy,
     required Map<String, dynamic> resultado,
     required VoidCallback aplicarEnPantalla,
+    required bool completoAntes,
+    bool yaPintado = false,
     bool contarEnAnalytics = true,
   }) async {
     final List<String> logrosOtorgados = resultado['logros'];
@@ -767,14 +797,15 @@ class _DashboardScreenState extends State<DashboardScreen>
     }
 
     // Feedback háptico + sonido
-    HapticFeedback.mediumImpact();
-    SonidoService.reproducir('completar');
+    if (!yaPintado) {
+      HapticFeedback.mediumImpact();
+      SonidoService.reproducir('completar');
+    }
 
     if (!mounted) return;
-    // Si el día ya estaba completo (minutos de más en un hábito de minutos),
-    // este completado no lo cierra: el cierre es para el que lo completa.
-    final completoAntes = esHoy && enDelDia && _diaCompleto();
-    setState(aplicarEnPantalla);
+    // `completoAntes` (día ya completo, p. ej. minutos de más) lo calcula
+    // quien llama antes de pintar: ese completado no cierra el día.
+    if (!yaPintado) setState(aplicarEnPantalla);
     final despues = _filaDe(habitoId);
 
     // El tránsito de la fila a "completados" sólo tiene sentido en la sección
@@ -794,7 +825,7 @@ class _DashboardScreenState extends State<DashboardScreen>
     final diaCompleto = esHoy && enDelDia && !completoAntes && _diaCompleto();
     if (diaCompleto) _cierrePendiente = true;
 
-    _publicarProgreso();
+    if (!yaPintado) _publicarProgreso();
 
     // La verdad la trae /hoy: contadores, avance, tira y ritmo. En segundo
     // plano, sin bloquear la celebración.
@@ -938,7 +969,19 @@ class _DashboardScreenState extends State<DashboardScreen>
     final hoy = _hoy;
     if (hoy == null) return;
     final fecha = hoy.fecha;
+    if (!_checksEnVuelo.add(habitoId)) return;
+    try {
+      await _deshacerEnVuelo(habitoId, l, fecha);
+    } finally {
+      _checksEnVuelo.remove(habitoId);
+    }
+  }
 
+  Future<void> _deshacerEnVuelo(
+    int habitoId,
+    AppLocalizations l,
+    String fecha,
+  ) async {
     // Apagado local inmediato: el usuario ha tocado un check marcado y lo que
     // espera es verlo apagarse, no esperar a la red.
     setState(() {
