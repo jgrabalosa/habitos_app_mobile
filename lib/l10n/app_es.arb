@@ -244,6 +244,14 @@
   "navMenu": "Menú",
   "shellPulsaAtras": "Pulsa atrás otra vez para salir",
   "shellCerrarSesion": "Cerrar sesión",
+  "shellCerrarSesionTitulo": "¿Cerrar sesión?",
+  "@shellCerrarSesionTitulo": {
+    "description": "Título del aviso que pide confirmar antes de cerrar sesión desde el Menú"
+  },
+  "shellCerrarSesionCuerpo": "Tus hábitos y Nori se quedan guardados en tu cuenta. Puedes volver a entrar cuando quieras.",
+  "@shellCerrarSesionCuerpo": {
+    "description": "Cuerpo del aviso de cerrar sesión: tranquiliza, no se pierde nada"
+  },
   "menuGuardaANori": "Guarda a Nori",
   "@menuGuardaANori": {
     "description": "Entrada del menú de un invitado: abre la hoja para guardar su cuenta"

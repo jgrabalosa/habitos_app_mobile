@@ -192,6 +192,8 @@
   "navMenu": "Menu",
   "shellPulsaAtras": "Toque em voltar de novo para sair",
   "shellCerrarSesion": "Sair",
+  "shellCerrarSesionTitulo": "Sair da conta?",
+  "shellCerrarSesionCuerpo": "Os teus hábitos e o Nori ficam guardados na tua conta. Podes voltar a entrar quando quiseres.",
   "menuGuardaANori": "Guarda o Nori",
   "menuWidgetNori": "Widget do Nori",
   "@menuWidgetNori": {

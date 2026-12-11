@@ -1,5 +1,11 @@
 # Norday Habits — Historial de cambios
 
+## Sin publicar
+
+### Mejoras
+
+- El Menú: entradas más cómodas, iconos neutros, forma de la identidad sin sombra negra, y «Cerrar sesión» pide confirmación. Con una hoja de Nori abierta, atrás solo la cierra (T-188).
+
 ## 1.0.0 (3) — 2026-09-24
 
 Estado: publicada en Alpha.

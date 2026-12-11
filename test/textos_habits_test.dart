@@ -129,7 +129,13 @@ void main() {
       // reloj falso.
       for (
         var i = 0;
-        i < 20 && find.byType(CircularProgressIndicator).evaluate().isNotEmpty;
+        i < 20 &&
+            (find.byType(CircularProgressIndicator).evaluate().isNotEmpty ||
+                // Desde T-180b del core, el Perfil carga con esqueleto.
+                find
+                    .byKey(const Key('esqueleto_perfil'))
+                    .evaluate()
+                    .isNotEmpty);
         i++
       ) {
         await tester.runAsync(
