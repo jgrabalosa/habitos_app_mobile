@@ -2,7 +2,7 @@
 <resources>
     <string name="widget_nori_nombre">Nori</string>
     <string name="widget_nori_descripcion">O Nori e como vai o teu dia, sempre à vista</string>
-    <string name="widget_nori_hoy">hoje</string>
+    <string name="widget_nori_habitos_hoy">hábitos hoje</string>
     <string name="widget_nori_habito_hecho">feito</string>
     <string name="widget_nori_habito_pendiente">por fazer</string>
     <string name="widget_nori_pequeno_nombre">Nori pequeno</string>

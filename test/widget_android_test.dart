@@ -35,6 +35,46 @@ void main() {
     });
   });
 
+  group('«hábitos hoy» junto a las cifras (T-204)', () {
+    test('el texto existe en los tres idiomas', () {
+      const esperado = {
+        'values': 'hábitos hoy',
+        'values-en': 'habits today',
+        'values-pt': 'hábitos hoje',
+      };
+      for (final e in esperado.entries) {
+        final xml = _leer('$_res/${e.key}/strings.xml');
+        final m = RegExp(
+          r'<string name="widget_nori_habitos_hoy">([^<]*)</string>',
+        ).firstMatch(xml);
+        expect(m, isNotNull, reason: e.key);
+        expect(m!.group(1), e.value, reason: e.key);
+        expect(xml, isNot(contains('"widget_nori_hoy"')), reason: e.key);
+      }
+    });
+
+    test('el 2×1 y el 2×2 lo usan junto a las cifras', () {
+      final kotlin = _leer(
+        'android/app/src/main/kotlin/com/norday/habitos/widget/NoriWidget.kt',
+      );
+      expect(kotlin, isNot(contains('R.string.widget_nori_hoy')));
+      expect(
+        kotlin,
+        contains(
+          'textoHoy = context.getString(R.string.widget_nori_habitos_hoy)',
+        ),
+      );
+      final ini = kotlin.indexOf('private fun DisenoDosDos');
+      final fin = kotlin.indexOf('private fun DisenoCuatroDos');
+      expect(ini, greaterThan(0));
+      expect(fin, greaterThan(ini));
+      expect(
+        kotlin.substring(ini, fin),
+        contains('R.string.widget_nori_habitos_hoy'),
+      );
+    });
+  });
+
   test('el filo de las esquinas de Neotokyo+ mide 1', () {
     for (final f in ['main', 'anti']) {
       expect(
