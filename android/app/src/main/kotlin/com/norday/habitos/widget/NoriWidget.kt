@@ -137,7 +137,7 @@ class NoriWidget(private val diseno: Diseno = Diseno.DOS_DOS) : GlanceAppWidget(
                     lado = alto,
                     margen = margen,
                     cifras = if (sinSesion) null else pintado.cifrasEspaciadas,
-                    textoHoy = context.getString(R.string.widget_nori_hoy),
+                    textoHoy = context.getString(R.string.widget_nori_habitos_hoy),
                     textoSinCifras = textoSinCifras,
                     colorTexto = colorTexto,
                     colorTextoSuave = colorTextoSuave,
@@ -298,24 +298,36 @@ class NoriWidget(private val diseno: Diseno = Diseno.DOS_DOS) : GlanceAppWidget(
             }
             Box(modifier = GlanceModifier.fillMaxSize(), contentAlignment = Alignment.BottomEnd) {
                 if (cifras != null) {
-                    Box(
-                        modifier = GlanceModifier.size(Anillo.DIAMETRO_DP.dp),
-                        contentAlignment = Alignment.Center,
-                    ) {
-                        Image(
-                            provider = ImageProvider(
-                                Anillo.dibujar(context, pintado.barridoAnillo, colorHecho, colorTextoSuave),
-                            ),
-                            contentDescription = null,
+                    Column(horizontalAlignment = Alignment.End) {
+                        Box(
                             modifier = GlanceModifier.size(Anillo.DIAMETRO_DP.dp),
-                        )
+                            contentAlignment = Alignment.Center,
+                        ) {
+                            Image(
+                                provider = ImageProvider(
+                                    Anillo.dibujar(context, pintado.barridoAnillo, colorHecho, colorTextoSuave),
+                                ),
+                                contentDescription = null,
+                                modifier = GlanceModifier.size(Anillo.DIAMETRO_DP.dp),
+                            )
+                            Text(
+                                text = cifras,
+                                style = TextStyle(
+                                    color = ColorProvider(Color(colorTexto)),
+                                    fontSize = EstiloWidget.LETRA_GRANDE_SP.sp,
+                                    fontWeight = FontWeight.Bold,
+                                    textAlign = TextAlign.Center,
+                                ),
+                                maxLines = 1,
+                            )
+                        }
+                        Spacer(modifier = GlanceModifier.height(2.dp))
                         Text(
-                            text = cifras,
+                            text = context.getString(R.string.widget_nori_habitos_hoy),
                             style = TextStyle(
                                 color = ColorProvider(Color(colorTexto)),
-                                fontSize = EstiloWidget.LETRA_GRANDE_SP.sp,
-                                fontWeight = FontWeight.Bold,
-                                textAlign = TextAlign.Center,
+                                fontSize = EstiloWidget.LETRA_PEQUENA_SP.sp,
+                                textAlign = TextAlign.End,
                             ),
                             maxLines = 1,
                         )

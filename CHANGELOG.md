@@ -5,6 +5,7 @@
 ### Cambios
 
 - Las ayudas dicen la verdad: la satisfacción habla de «¿Cómo te ha ido?» y no de «al marcar», «Cómo funciona» → La tienda habla de identidades y de los muebles del cuarto, y Nori cuenta que vive en su cuarto (T-203).
+- En el widget, las cifras de hoy llevan «hábitos hoy» al lado: bajo «1 / 3» en el pequeño y bajo el anillo en el de 2×2, para que se entienda qué cuentan (T-204).
 
 ### Mejoras
 
