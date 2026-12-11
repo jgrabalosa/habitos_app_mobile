@@ -35,6 +35,13 @@ class PistasNori {
   /// La del extra semanal, la primera vez que llega.
   static const String extraSemana = 'extra_semana';
 
+  /// La de Logros, tras el check que trae un logro: dónde están todos.
+  static const String logros = 'logros';
+
+  // Las dos del cuarto de Nori (`PistasCuarto.cuarto` y `.primeraComida`) las
+  // pide el core por id a través de `intentar` y `cerrar`; no hace falta
+  // conocerlas aquí.
+
   /// Seam de test: de dónde salen las preferencias.
   @visibleForTesting
   static Future<SharedPreferences> Function() preferencias =

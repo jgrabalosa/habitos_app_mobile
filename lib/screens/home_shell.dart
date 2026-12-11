@@ -11,6 +11,7 @@ import '../services/crashlytics_service.dart';
 import '../services/medir_widget_nori.dart';
 import '../services/oferta_widget_nori.dart';
 import '../services/pasos_pista.dart';
+import '../services/pistas_nori.dart';
 import '../services/postal_nori.dart';
 import '../services/recorrido_onboarding.dart';
 import '../widgets/presentacion_nori.dart';
@@ -434,6 +435,9 @@ class _HomeShellState extends State<HomeShell> with WidgetsBindingObserver {
           setState(() => _hojaNoriAbierta = abierta);
         },
         alCompartir: (datos) => PostalNori.compartir(context, datos),
+        // Las dos pistas del cuarto: la misma regla que las de Hoy.
+        intentarPista: (id) => PistasNori.intentar(id, usuarioId: _usuarioId),
+        cerrarPista: PistasNori.cerrar,
         // Los textos los pone la app: el core no puede nombrar hábitos.
         ayudaAnimo: AyudaCampo(
           texto: l.mascotaAyudaAnimo,

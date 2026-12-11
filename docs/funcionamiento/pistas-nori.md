@@ -28,3 +28,17 @@ pista: sale la primera vez y no la segunda (`test/pistas_nori_test.dart`).
 `extra_semana` no sale si el check trae un logro o cierra el día (T-192b): no
 se pide, así que no se gasta y sale con el siguiente extra.
 Las tres de hoy están en `DashboardScreen` (`_evaluarPistas`, `_ofrecerPista`).
+
+**La de Logros (T-208)**: `PistasNori.logros` (`logros`), «¡Una serie nueva! En
+Menú › Mis logros las tienes todas.» (`pistaLogros`). Sale en Hoy tras un check
+que trae un logro, después de su celebración (`_trasCompletar`, con el mismo
+`_ofrecerPista`), y la nota va bajo la tarjeta del ritmo. Si hoy ya salió otra,
+espera, como todas.
+
+**Las del cuarto (las pide el core)**: `MascotaScreen` pregunta a la app si
+puede enseñar sus dos pistas (`PistasCuarto.cuarto` y
+`PistasCuarto.primeraComida`). `home_shell.dart` lo monta con
+`intentarPista: (id) => PistasNori.intentar(id, usuarioId: …)` y
+`cerrarPista: PistasNori.cerrar`, así que valen las mismas reglas: una vez por
+cuenta, una al día y nunca con la guía. `PistasNori` no conoce esos ids; los
+pinta el core. Test: `test/pestana_nori_test.dart`.

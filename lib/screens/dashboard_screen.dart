@@ -379,6 +379,7 @@ class _DashboardScreenState extends State<DashboardScreen>
       PistasNori.estaSemana => l.pistaEstaSemana,
       PistasNori.semanaCerrada => l.pistaSemanaCerrada,
       PistasNori.extraSemana => l.pistaExtraSemana,
+      PistasNori.logros => l.pistaLogros,
       _ => '',
     };
     if (texto.isEmpty) return const SizedBox.shrink();
@@ -941,7 +942,12 @@ class _DashboardScreenState extends State<DashboardScreen>
     // Un solo modal por gesto (T-192b): celebración de logro > cierre del día
     // > lo demás. Lo que no sale se aplaza (ver `_mostrarAplazados`).
     final hayLogro = logrosOtorgados.isNotEmpty;
-    if (hayLogro) await DashboardScreen.celebrarLogros(logrosOtorgados);
+    if (hayLogro) {
+      await DashboardScreen.celebrarLogros(logrosOtorgados);
+      // Tras la celebración, la nota que dice dónde están todos los logros. Si
+      // hoy ya salió otra pista, espera (la regla es de `PistasNori`).
+      await _ofrecerPista(PistasNori.logros);
+    }
     if (puntosGanados > 0 && mounted) {
       AnimacionPuntos.mostrar(context, puntosGanados);
     }
@@ -1338,6 +1344,7 @@ class _DashboardScreenState extends State<DashboardScreen>
         _notaDePista(l, PistasNori.semanaCerrada),
         const SizedBox(height: 4),
       ],
+      _notaDePista(l, PistasNori.logros),
       if (sinNada)
         viendoHoy
             ? EstadoVacioHoy(alCrear: _crearPrimerHabito)

@@ -4,6 +4,7 @@
 
 ### Cambios
 
+- Las pistas de Nori llegan al cuarto (con la misma regla: una vez por cuenta, una al día, nunca con la guía) y Hoy estrena una tras un logro: «¡Una serie nueva! En Menú › Mis logros las tienes todas.» (T-208).
 - «Cómo funciona» pasa a ocho apartados, en el orden de la app (Hoy, Tus hábitos, Nori y su cuarto, Monedas y tienda, Logros, El ritmo, Nori en tu pantalla, Tu cuenta), y «Ver otra vez la pista» pasa a «Ver otra vez la guía» (T-206).
 - Las ayudas dicen la verdad: la satisfacción habla de «¿Cómo te ha ido?» y no de «al marcar», «Cómo funciona» → La tienda habla de identidades y de los muebles del cuarto, y Nori cuenta que vive en su cuarto (T-203).
 - En el widget, las cifras de hoy llevan «hábitos hoy» al lado: bajo «1 / 3» en el pequeño y bajo el anillo en el de 2×2, para que se entienda qué cuentan (T-204).
