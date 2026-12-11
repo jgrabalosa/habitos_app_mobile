@@ -4,8 +4,11 @@ import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:google_fonts/google_fonts.dart';
 import 'package:habitos_app_mobile/l10n/app_localizations.dart';
+import 'package:habitos_app_mobile/services/fase_nori.dart';
 import 'package:habitos_app_mobile/widgets/regalo_gorro.dart';
+import 'package:lucide_icons_flutter/lucide_icons.dart';
 import 'package:norday_flutter_core/norday_flutter_core.dart';
+import 'package:norday_flutter_core/widgets/nori_vestida.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
 /// La tarjeta que regala el gorro de Papá Noel: cuándo sale y qué hace el
@@ -18,8 +21,13 @@ void main() {
   tearDown(() {
     aplicarIdentidadEquipada(identidadInicial.codigo);
     RegaloGorro.reiniciarParaTest();
+    FaseNori.reiniciarParaTest();
+    faseMascotaNotifier.value = null;
   });
-  setUp(() => SharedPreferences.setMockInitialValues({}));
+  setUp(() {
+    SharedPreferences.setMockInitialValues({});
+    FaseNori.leerMascota = (_) async => throw Exception('sin red');
+  });
 
   const gorroId = 77;
 
@@ -121,7 +129,21 @@ void main() {
       AppLocalizations.delegate.load(Locale(idioma));
 
   Finder boton(AppLocalizations l) =>
-      find.widgetWithText(ElevatedButton, l.regaloGorroBoton);
+      find.widgetWithText(FilledButton, l.regaloGorroBoton);
+
+  final ahoraNo = find.byKey(const ValueKey('novedad_ahora_no'));
+
+  Future<void> asentar(WidgetTester tester) async {
+    await tester.runAsync(() => Future<void>.delayed(Duration.zero));
+    await tester.pump();
+    await tester.pump(const Duration(milliseconds: 500));
+  }
+
+  Future<bool> hayMarca() async =>
+      (await SharedPreferences.getInstance()).getBool(
+        RegaloGorro.claveAhoraNo(5),
+      ) ??
+      false;
 
   group('cuándo sale', () {
     testWidgets('sale con la oferta vigente y sin el gorro', (tester) async {
@@ -191,23 +213,85 @@ void main() {
     });
   });
 
-  group('no se cierra solo', () {
-    testWidgets('ni tocando fuera ni con atrás', (tester) async {
+  group('«Ahora no»', () {
+    testWidgets('sale, cierra sin comprar y no vuelve a salir', (tester) async {
+      preparar();
+      final l = await textos();
+      await abrir(tester);
+
+      expect(find.byType(TarjetaNovedad), findsOneWidget);
+      expect(ahoraNo, findsOneWidget);
+      await tester.tap(ahoraNo);
+      await asentar(tester);
+
+      expect(compras, isEmpty);
+      expect(find.text(l.regaloGorroTitulo), findsNothing);
+      expect(await tester.runAsync(hayMarca), isTrue);
+
+      // Con la marca, no sale.
+      await abrir(tester);
+      expect(find.text(l.regaloGorroTitulo), findsNothing);
+    });
+
+    testWidgets('tocar fuera hace lo mismo', (tester) async {
       preparar();
       final l = await textos();
       await abrir(tester);
 
       await tester.tapAt(const Offset(2, 2));
-      await tester.pump();
-      await tester.pump(const Duration(milliseconds: 500));
-      expect(find.text(l.regaloGorroTitulo), findsOneWidget);
+      await asentar(tester);
+
+      expect(compras, isEmpty);
+      expect(find.text(l.regaloGorroTitulo), findsNothing);
+      expect(await tester.runAsync(hayMarca), isTrue);
+    });
+
+    testWidgets('atrás hace lo mismo', (tester) async {
+      preparar();
+      final l = await textos();
+      await abrir(tester);
 
       await tester.binding.handlePopRoute();
-      // Un pump sin duración antes: el ticker de la salida toma la hora en su
-      // primer tic.
-      await tester.pump();
-      await tester.pump(const Duration(milliseconds: 500));
-      expect(find.text(l.regaloGorroTitulo), findsOneWidget);
+      await asentar(tester);
+
+      expect(compras, isEmpty);
+      expect(find.text(l.regaloGorroTitulo), findsNothing);
+      expect(await tester.runAsync(hayMarca), isTrue);
+    });
+
+    testWidgets('comprarlo no deja marca', (tester) async {
+      preparar();
+      final l = await textos();
+      await abrir(tester);
+
+      await tester.tap(boton(l));
+      await asentar(tester);
+
+      expect(await tester.runAsync(hayMarca), isFalse);
+    });
+  });
+
+  group('la fase de Nori', () {
+    testWidgets('con la fase desconocida y sin red, sale en cría', (
+      tester,
+    ) async {
+      preparar();
+      await abrir(tester);
+
+      expect(tester.widget<NoriVestida>(find.byType(NoriVestida)).fase, 'CRIA');
+    });
+
+    testWidgets('con la fase desconocida, la lee de la mascota', (
+      tester,
+    ) async {
+      preparar();
+      FaseNori.leerMascota = (_) async => {'fase': 'ADULTO'};
+      await abrir(tester);
+
+      expect(
+        tester.widget<NoriVestida>(find.byType(NoriVestida)).fase,
+        'ADULTO',
+      );
     });
   });
 
@@ -271,10 +355,10 @@ void main() {
       await tester.pump();
 
       expect(find.byType(CircularProgressIndicator), findsOneWidget);
-      final b = tester.widget<ElevatedButton>(
+      final b = tester.widget<FilledButton>(
         find.ancestor(
           of: find.byType(CircularProgressIndicator),
-          matching: find.byType(ElevatedButton),
+          matching: find.byType(FilledButton),
         ),
       );
       expect(b.onPressed, isNull);
@@ -302,23 +386,38 @@ void main() {
       expect(find.text(l.regaloGorroTitulo), findsNothing);
     });
 
-    testWidgets('si la compra falla, se cierra sin equipar ni avisar', (
-      tester,
-    ) async {
-      preparar();
-      RegaloGorro.comprar = (u, p) async =>
-          throw const ApiException(TipoErrorApi.servidor, codigoEstado: 500);
-      final l = await textos();
-      await abrir(tester);
+    testWidgets(
+      'si la compra falla, sigue abierta con el aviso y se reintenta',
+      (tester) async {
+        preparar();
+        var intentos = 0;
+        RegaloGorro.comprar = (u, p) async {
+          intentos++;
+          if (intentos == 1) {
+            throw const ApiException(TipoErrorApi.servidor, codigoEstado: 500);
+          }
+          compras.add('$u:$p');
+          return <String>[];
+        };
+        final l = await textos();
+        await abrir(tester);
 
-      await tester.tap(boton(l));
-      await tester.pump();
-      await tester.pump(const Duration(milliseconds: 500));
+        await tester.tap(boton(l));
+        await asentar(tester);
 
-      expect(equipados, isEmpty);
-      expect(find.text(l.regaloGorroTitulo), findsNothing);
-      expect(find.byType(SnackBar), findsNothing);
-    });
+        expect(equipados, isEmpty);
+        expect(find.text(l.regaloGorroTitulo), findsOneWidget);
+        expect(find.byType(CircularProgressIndicator), findsNothing);
+        expect(find.byIcon(LucideIcons.circleAlert), findsOneWidget);
+        expect(tester.widget<FilledButton>(boton(l)).onPressed, isNotNull);
+
+        await tester.tap(boton(l));
+        await asentar(tester);
+
+        expect(compras, ['5:$gorroId']);
+        expect(find.text(l.regaloGorroTitulo), findsNothing);
+      },
+    );
 
     testWidgets('si equipar falla, se cierra igual', (tester) async {
       preparar();
@@ -362,7 +461,7 @@ void main() {
 
         expect(find.text(titulo), findsOneWidget);
         expect(find.text(cuerpo), findsOneWidget);
-        expect(find.widgetWithText(ElevatedButton, accion), findsOneWidget);
+        expect(find.widgetWithText(FilledButton, accion), findsOneWidget);
       });
     }
   });

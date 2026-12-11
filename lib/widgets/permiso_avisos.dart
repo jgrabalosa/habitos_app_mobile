@@ -2,11 +2,11 @@ import 'dart:async';
 
 import 'package:flutter/material.dart';
 import 'package:norday_flutter_core/norday_flutter_core.dart';
-import 'package:norday_flutter_core/widgets/nori_vestida.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
 import '../l10n/app_localizations.dart';
 import '../services/analytics_service.dart';
+import '../services/fase_nori.dart';
 
 /// Desde dónde se ofrece la tarjeta: es el valor de `origen` del evento
 /// `permiso_avisos_ofrecido`.
@@ -111,26 +111,18 @@ class PermisoAvisos {
     required int usuarioId,
     String? titulo,
     String? cuerpo,
-  }) {
-    return showGeneralDialog<bool>(
-      context: context,
-      // Aquí sí se puede salir: tocar fuera o atrás cuenta como «Ahora no».
-      barrierDismissible: true,
-      barrierLabel: AppLocalizations.of(context)!.permisoAvisosAhoraNo,
-      barrierColor: Colors.black54,
-      transitionDuration: const Duration(milliseconds: 300),
-      pageBuilder: (context, anim1, anim2) => _PermisoAvisosContenido(
+  }) async {
+    await FaseNori.asegurar(usuarioId);
+    if (!context.mounted) return null;
+    // Aquí sí se puede salir: tocar fuera o atrás cuenta como «Ahora no».
+    return TarjetaNovedad.mostrar<bool>(
+      context,
+      cerrarAlTocarFuera: true,
+      constructor: (_) => _PermisoAvisosContenido(
         usuarioId: usuarioId,
         titulo: titulo,
         cuerpo: cuerpo,
       ),
-      transitionBuilder: (context, anim, anim2, child) {
-        final curva = CurvedAnimation(parent: anim, curve: Curves.easeOutBack);
-        return FadeTransition(
-          opacity: anim,
-          child: ScaleTransition(scale: curva, child: child),
-        );
-      },
     );
   }
 }
@@ -168,83 +160,18 @@ class _PermisoAvisosContenidoState extends State<_PermisoAvisosContenido> {
 
   @override
   Widget build(BuildContext context) {
-    final t = tokens(context);
     final l = AppLocalizations.of(context)!;
-    final tema = Theme.of(context).textTheme;
 
-    return Material(
-      type: MaterialType.transparency,
-      child: SafeArea(
-        child: Center(
-          child: Padding(
-            padding: const EdgeInsets.symmetric(horizontal: 24),
-            child: ConstrainedBox(
-              constraints: BoxConstraints(
-                maxHeight: MediaQuery.sizeOf(context).height * 0.85,
-              ),
-              child: SingleChildScrollView(
-                child: SuperficieIdentidad(
-                  protagonista: true,
-                  relleno: const EdgeInsets.all(28),
-                  child: Column(
-                    mainAxisSize: MainAxisSize.min,
-                    children: [
-                      SizedBox(
-                        width: 128,
-                        height: 128,
-                        child: NoriVestida(
-                          fase: 'CRIA',
-                          estado: 'feliz',
-                          tamano: 128,
-                          prendas: prendasEquipadasNotifier,
-                        ),
-                      ),
-                      const SizedBox(height: 16),
-                      Text(
-                        widget.titulo ?? l.permisoAvisosTitulo,
-                        textAlign: TextAlign.center,
-                        style: tema.headlineMedium?.copyWith(color: t.text),
-                      ),
-                      const SizedBox(height: 12),
-                      Text(
-                        widget.cuerpo ?? l.permisoAvisosCuerpo,
-                        textAlign: TextAlign.center,
-                        style: tema.bodyMedium?.copyWith(color: t.textMuted),
-                      ),
-                      const SizedBox(height: 24),
-                      SizedBox(
-                        width: double.infinity,
-                        child: ElevatedButton(
-                          onPressed: _procesando ? null : _activar,
-                          child: _procesando
-                              ? const SizedBox(
-                                  width: 20,
-                                  height: 20,
-                                  child: CircularProgressIndicator(
-                                    strokeWidth: 2,
-                                  ),
-                                )
-                              : Text(l.permisoAvisosActivar),
-                        ),
-                      ),
-                      const SizedBox(height: 8),
-                      SizedBox(
-                        width: double.infinity,
-                        child: TextButton(
-                          onPressed: _procesando
-                              ? null
-                              : () => Navigator.of(context).pop(),
-                          child: Text(l.permisoAvisosAhoraNo),
-                        ),
-                      ),
-                    ],
-                  ),
-                ),
-              ),
-            ),
-          ),
-        ),
-      ),
+    return TarjetaNovedad(
+      titulo: widget.titulo ?? l.permisoAvisosTitulo,
+      texto: widget.cuerpo ?? l.permisoAvisosCuerpo,
+      textoBoton: l.permisoAvisosActivar,
+      alPulsar: _procesando ? null : _activar,
+      cargando: _procesando,
+      // Mientras pide el permiso no se puede rechazar.
+      alAhoraNo: () {
+        if (!_procesando) Navigator.of(context).pop();
+      },
     );
   }
 }

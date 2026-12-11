@@ -558,13 +558,20 @@
   },
   "pausaError": "No se ha podido pausar el hábito",
   "pausaErrorReanudar": "No se ha podido reanudar el hábito",
-  "bienvenidaTitulo": "Te presento a Nori",
+  "presentacionTitulo": "Tu Nori aún está en el huevo",
+  "@presentacionTitulo": {
+    "description": "Título de la presentación de tu Nori tras la bienvenida del core; no repite \"Te presento a Nori\""
+  },
   "bienvenidaCuerpo": "Crece con cada hábito que cumples. Aquí cuenta la constancia, no la perfección: un mal día no borra lo que llevas.",
   "bienvenidaSonido": "Música y efectos. Puedes cambiarlo en Mi cuenta.",
   "bienvenidaCrear": "Crear mi primer hábito",
   "regaloGorroTitulo": "¡Jo, jo, jo! 🎅",
   "regaloGorroCuerpo": "Nori ha vuelto del Polo Norte con un gorro de Papá Noel para ti. Es gratis y tuyo para siempre.",
   "regaloGorroBoton": "¡Lo quiero ya!",
+  "regaloGorroError": "No se ha podido guardar el gorro. Prueba otra vez.",
+  "@regaloGorroError": {
+    "description": "Aviso en la tarjeta del gorro cuando falla la compra; la tarjeta sigue abierta para reintentar"
+  },
   "pistaCheckTitulo": "Aquí lo marcarás",
   "pistaCheckCuerpo": "Cada día que lo cumplas, tocarás este círculo. Con cada uno crece Nori.",
   "pistaNoriTitulo": "Aquí vive Nori",

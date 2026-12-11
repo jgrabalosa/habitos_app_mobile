@@ -3,7 +3,9 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:google_fonts/google_fonts.dart';
 import 'package:habitos_app_mobile/l10n/app_localizations.dart';
 import 'package:habitos_app_mobile/widgets/permiso_avisos.dart';
+import 'package:habitos_app_mobile/services/fase_nori.dart';
 import 'package:norday_flutter_core/norday_flutter_core.dart';
+import 'package:norday_flutter_core/widgets/nori_vestida.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
 /// La tarjeta de Nori que pide el permiso de avisos: cuándo sale, cuántas
@@ -16,6 +18,8 @@ void main() {
   tearDown(() {
     aplicarIdentidadEquipada(identidadInicial.codigo);
     PermisoAvisos.reiniciarParaTest();
+    FaseNori.reiniciarParaTest();
+    faseMascotaNotifier.value = null;
   });
 
   // Lo que han pedido los seams.
@@ -30,6 +34,7 @@ void main() {
     tienePermiso = false;
     bloqueado = false;
     concederAlPedir = true;
+    FaseNori.leerMascota = (_) async => {'fase': 'ADULTO'};
     PermisoAvisos.concedido = () async => tienePermiso;
     PermisoAvisos.bloqueadoEnAjustes = () async => bloqueado;
     PermisoAvisos.pedirYRegistrar = (usuarioId) async {
@@ -104,6 +109,19 @@ void main() {
       expect(find.text(l.permisoAvisosActivar), findsOneWidget);
       expect(find.text(l.permisoAvisosAhoraNo), findsOneWidget);
       expect(await tester.runAsync(marcado), isTrue);
+    });
+
+    testWidgets('es una TarjetaNovedad con la fase real de Nori', (
+      tester,
+    ) async {
+      await abrir(tester);
+
+      expect(find.byType(TarjetaNovedad), findsOneWidget);
+      expect(find.byKey(const ValueKey('novedad_ahora_no')), findsOneWidget);
+      expect(
+        tester.widget<NoriVestida>(find.byType(NoriVestida)).fase,
+        'ADULTO',
+      );
     });
 
     testWidgets('sale una vez y no la siguiente', (tester) async {
@@ -337,7 +355,7 @@ void main() {
 
         expect(find.text(titulo), findsOneWidget);
         expect(find.text(cuerpo), findsOneWidget);
-        expect(find.widgetWithText(ElevatedButton, activar), findsOneWidget);
+        expect(find.widgetWithText(FilledButton, activar), findsOneWidget);
         expect(find.widgetWithText(TextButton, ahoraNo), findsOneWidget);
       });
     }

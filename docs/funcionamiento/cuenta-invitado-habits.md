@@ -4,7 +4,9 @@ Sin sesión, Habits **abre la bienvenida del core** (`BienvenidaScreen`, D-99,
 T-170) con «Continuar con Google», «Entrar con mi correo» y «Empezar sin
 cuenta». Solo esta última crea una cuenta de invitado (`proveedorAuth`
 `INVITADO`); la persona va a elegir identidad y al recorrido de siempre. Ya
-registrará su cuenta después con la hoja «Guarda a Nori». Lo de la cuenta de
+registrará su cuenta después con la hoja «Guarda a Nori». Tras la bienvenida
+del core, la presentación de Habits (`PresentacionNori`, T-194) ya no presenta
+a Nori: enseña la tuya, aún en el huevo. Lo de la cuenta de
 invitado en sí vive en el core: `docs/funcionamiento/cuenta-invitado.md` del
 paquete.
 

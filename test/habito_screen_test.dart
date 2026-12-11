@@ -9,6 +9,7 @@ import 'package:habitos_app_mobile/models/iconos_habito.dart';
 import 'package:habitos_app_mobile/models/objetivo_programado.dart';
 import 'package:habitos_app_mobile/models/plantilla_habito.dart';
 import 'package:habitos_app_mobile/screens/habito_screen.dart';
+import 'package:habitos_app_mobile/services/fase_nori.dart';
 import 'package:habitos_app_mobile/widgets/permiso_avisos.dart';
 import 'package:norday_flutter_core/norday_flutter_core.dart';
 import 'package:norday_flutter_core/widgets/nori_vestida.dart';
@@ -391,6 +392,7 @@ void main() {
             }
             return null;
           });
+      FaseNori.leerMascota = (_) async => {'fase': 'CRIA'};
       HabitoScreen.crearHabito =
           (
             String nombre,
@@ -421,6 +423,8 @@ void main() {
     });
 
     tearDown(() {
+      FaseNori.reiniciarParaTest();
+      faseMascotaNotifier.value = null;
       PermisoAvisos.reiniciarParaTest();
       TestDefaultBinaryMessengerBinding.instance.defaultBinaryMessenger
           .setMockMethodCallHandler(canal, null);

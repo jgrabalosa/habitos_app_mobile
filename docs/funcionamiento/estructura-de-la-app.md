@@ -29,8 +29,11 @@ párrafo de este fichero.
   `mostrarMenuShell`, para poder probar sus entradas sin montar las
   pestañas. Primer grupo: Apariencia (o Colección), Tienda y Mis logros
   (D-93: la entrada principal a Logros será la copa del cuarto). El alta
-  nueva arranca en `HomeShell`: la bienvenida de una
-  tarjeta (`widgets/bienvenida.dart`), el formulario real del primer hábito y,
+  nueva arranca en `HomeShell`: `PresentacionNori` (T-194,
+  `widgets/presentacion_nori.dart`, antes `Bienvenida`: una `TarjetaNovedad`
+  del core sin «Ahora no» y bloqueante, con **tu** Nori en el huevo, «Tu Nori
+  aún está en el huevo» y el interruptor del sonido; ya no presenta a Nori,
+  eso lo hizo la bienvenida del core), el formulario real del primer hábito y,
   si se guarda, la pista de tres pasos (T-125a, `services/pasos_pista.dart`,
   `pasosPista`) sin cambiar de pestaña: el círculo del hábito, la pestaña de
   Nori y el botón Menú (anclas `checkHabito`, `pestanaNori` y `menu`), con
@@ -63,22 +66,30 @@ párrafo de este fichero.
   `AnalyticsCore.ayudaAbierta('como_funciona_<id>')`. Seams: `cargarHayHabitos`
   y `medir`.
 - **El regalo del gorro de Papá Noel** (T-057, `widgets/regalo_gorro.dart`) es
-  lo otro que puede salir al entrar: una tarjeta como la bienvenida (sin
-  «Ahora no», sin cerrar tocando fuera ni con atrás) con Nori con el gorro y un
-  solo botón. `HomeShell` llama a `RegaloGorro.mostrarSiToca` tras
+  lo otro que puede salir al entrar: una `TarjetaNovedad` del core (T-194: las
+  cuatro tarjetas de novedad —presentación, gorro, permiso y semana— son esa
+  sola tarjeta; antes de abrirlas, `FaseNori.asegurar(usuarioId)`,
+  `services/fase_nori.dart`, deja en `faseMascotaNotifier` la fase real de
+  Nori si aún era `null`; nunca lanza) con Nori con el gorro puesto, el botón y
+  «Ahora no» (atrás y tocar fuera hacen lo mismo). **«Ahora no» no compra y
+  deja la marca `regalo_gorro_ahora_no_<usuarioId>`**: con ella no vuelve a
+  salir sola (el gorro sigue gratis en la Tienda mientras dure la oferta).
+  `HomeShell` llama a `RegaloGorro.mostrarSiToca` tras
   `_cargarUsuario`, y sale solo si **no** es un alta nueva (esa la ve en la
   siguiente apertura), el recorrido guiado no está activo, el catálogo trae
   `PRENDA_GORRO_NOEL` con `precioEnTienda` gratis hoy (fecha del móvil) y el
-  usuario no lo tiene en el inventario. Si el catálogo o el inventario fallan,
-  no sale. **No se guarda nada en el móvil**: deja de salir sola al acabar la
-  oferta (7-ene-2027) o en cuanto lo tiene. El botón compra
+  usuario no lo tiene en el inventario ni ha tocado «Ahora no». Si el catálogo
+  o el inventario fallan, no sale. Deja de salir sola al acabar la oferta
+  (7-ene-2027), en cuanto lo tiene o con la marca de «Ahora no». El botón compra
   (`ApiServiceCore.comprarProducto`; un 409 cuenta como hecho) y, si el
   inventario no tenía ninguna prenda equipada de `Cabeza`, lo equipa con
-  `Equipamiento.equiparPrenda`; si la compra falla, la tarjeta se cierra igual
-  sin mensaje y vuelve a salir en la siguiente apertura. Eventos:
+  `Equipamiento.equiparPrenda`; si la compra falla, la tarjeta **sigue abierta**
+  con un aviso (`regaloGorroError`, en `tonoError`) y se puede reintentar; si
+  falla equipar, se cierra igual (el gorro ya es suyo). Eventos:
   `regalo_gorro_visto` y `regalo_gorro_cogido` (`resultado`: `ok`,
   `ya_lo_tenia`, `fallo`). Seams de test: `RegaloGorro.obtenerCatalogo`,
-  `obtenerInventario`, `comprar`, `equipar` y `ahora`. Importa
+  `obtenerInventario`, `comprar`, `equipar`, `ahora` y `preferencias` (y
+  `FaseNori.leerMascota`). Importa
   `precio_tienda.dart` y `nori_vestida.dart` del core directamente, porque su
   barrel no los exporta.
 - **«Así fue tu semana»** (T-056, `widgets/tarjeta_semana.dart`, modelo en

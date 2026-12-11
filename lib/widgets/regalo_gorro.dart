@@ -4,9 +4,12 @@ import 'package:flutter/material.dart';
 import 'package:norday_flutter_core/models/precio_tienda.dart';
 import 'package:norday_flutter_core/norday_flutter_core.dart';
 import 'package:norday_flutter_core/widgets/nori_vestida.dart';
+import 'package:shared_preferences/shared_preferences.dart';
+import 'package:lucide_icons_flutter/lucide_icons.dart';
 
 import '../l10n/app_localizations.dart';
 import '../services/analytics_service.dart';
+import '../services/fase_nori.dart';
 import '../services/recorrido_onboarding.dart';
 
 /// La tarjeta que regala el gorro de Papá Noel al entrar en la app: Nori con
@@ -14,9 +17,9 @@ import '../services/recorrido_onboarding.dart';
 ///
 /// Sale mientras dure la oferta a 0 y sólo a quien aún no lo tiene. No guarda
 /// nada en el móvil: deja de salir sola cuando acaba la oferta o cuando ya lo
-/// tiene. Como la bienvenida, no se cierra tocando fuera ni con atrás; y
-/// tampoco deja atrapado a nadie: si la compra falla, se cierra igual y vuelve
-/// a salir en la siguiente apertura.
+/// tiene, ni a quien ha tocado «Ahora no» (marca `regalo_gorro_ahora_no_<id>`;
+/// atrás y tocar fuera cuentan igual). Si la compra falla, la tarjeta sigue
+/// abierta con un aviso y se puede volver a intentar.
 class RegaloGorro {
   static const codigoGorro = 'PRENDA_GORRO_NOEL';
   static const _sitio = 'Cabeza';
@@ -43,7 +46,16 @@ class RegaloGorro {
   static DateTime Function() ahora = DateTime.now;
 
   @visibleForTesting
+  static Future<SharedPreferences> Function() preferencias =
+      SharedPreferences.getInstance;
+
+  /// La marca de «Ahora no» de este usuario en este móvil.
+  static String claveAhoraNo(int usuarioId) =>
+      'regalo_gorro_ahora_no_$usuarioId';
+
+  @visibleForTesting
   static void reiniciarParaTest() {
+    preferencias = SharedPreferences.getInstance;
     obtenerCatalogo = ApiServiceCore.getCatalogoProductos;
     obtenerInventario = ApiServiceCore.getInventarioProductos;
     comprar = ApiServiceCore.comprarProducto;
@@ -67,6 +79,8 @@ class RegaloGorro {
     final int productoId;
     final bool llevaCabeza;
     try {
+      final prefs = await preferencias();
+      if (prefs.getBool(claveAhoraNo(usuarioId)) ?? false) return false;
       final catalogo = await obtenerCatalogo();
       final inventario = await obtenerInventario(usuarioId);
 
@@ -93,31 +107,34 @@ class RegaloGorro {
       if (loTiene) return false;
       productoId = id;
       llevaCabeza = cabeza;
+      await FaseNori.asegurar(usuarioId);
     } catch (_) {
       return false;
     }
     if (!context.mounted) return false;
 
     unawaited(AnalyticsHabitos.regaloGorroVisto());
-    await showGeneralDialog<void>(
-      context: context,
-      barrierDismissible: false,
-      barrierColor: Colors.black54,
-      transitionDuration: const Duration(milliseconds: 300),
-      pageBuilder: (context, anim1, anim2) => _RegaloGorroContenido(
+    final cogido = await TarjetaNovedad.mostrar<bool>(
+      context,
+      cerrarAlTocarFuera: true,
+      constructor: (_) => _RegaloGorroContenido(
         usuarioId: usuarioId,
         productoId: productoId,
         llevaCabeza: llevaCabeza,
       ),
-      transitionBuilder: (context, anim, anim2, child) {
-        final curva = CurvedAnimation(parent: anim, curve: Curves.easeOutBack);
-        return FadeTransition(
-          opacity: anim,
-          child: ScaleTransition(scale: curva, child: child),
-        );
-      },
     );
+    // «Ahora no», atrás o tocar fuera: no se compra y no vuelve a salir sola.
+    if (cogido != true) await _marcarAhoraNo(usuarioId);
     return true;
+  }
+
+  static Future<void> _marcarAhoraNo(int usuarioId) async {
+    try {
+      final prefs = await preferencias();
+      await prefs.setBool(claveAhoraNo(usuarioId), true);
+    } catch (_) {
+      // Sin marca, como mucho vuelve a salir en la siguiente apertura.
+    }
   }
 }
 
@@ -139,6 +156,9 @@ class _RegaloGorroContenido extends StatefulWidget {
 class _RegaloGorroContenidoState extends State<_RegaloGorroContenido> {
   bool _procesando = false;
 
+  /// El error de la última compra, si falló; se avisa en la propia tarjeta.
+  Object? _error;
+
   /// Lo que lleva Nori más el gorro. Fijo mientras la tarjeta está abierta,
   /// como en la hoja «Probar» de la tienda.
   late final ValueNotifier<Map<String, String>> _puesta = ValueNotifier(
@@ -155,22 +175,39 @@ class _RegaloGorroContenidoState extends State<_RegaloGorroContenido> {
   }
 
   Future<void> _coger() async {
-    setState(() => _procesando = true);
+    setState(() {
+      _procesando = true;
+      _error = null;
+    });
     final navegador = Navigator.of(context);
     var logros = <String>[];
     String resultado;
+    Object? fallo;
     try {
       logros = await RegaloGorro.comprar(widget.usuarioId, widget.productoId);
       resultado = 'ok';
     } on ApiException catch (e) {
       // Ya era suyo: otro móvil o un doble toque. Cuenta como hecho.
       resultado = e.codigoEstado == 409 ? 'ya_lo_tenia' : 'fallo';
-    } catch (_) {
+      fallo = e;
+    } catch (e) {
       resultado = 'fallo';
+      fallo = e;
     }
     unawaited(AnalyticsHabitos.regaloGorroCogido(resultado));
 
-    if (resultado != 'fallo' && !widget.llevaCabeza) {
+    if (resultado == 'fallo') {
+      // La tarjeta sigue abierta, con el aviso, para volver a intentarlo.
+      if (mounted) {
+        setState(() {
+          _procesando = false;
+          _error = fallo;
+        });
+      }
+      return;
+    }
+
+    if (!widget.llevaCabeza) {
       try {
         logros = [
           ...logros,
@@ -186,82 +223,53 @@ class _RegaloGorroContenidoState extends State<_RegaloGorroContenido> {
       }
     }
 
-    navegador.pop();
+    if (navegador.mounted && mounted) navegador.pop(true);
     if (logros.isNotEmpty) await CelebracionService.mostrar(logros);
   }
 
   @override
   Widget build(BuildContext context) {
-    final t = tokens(context);
     final l = AppLocalizations.of(context)!;
-    final tema = Theme.of(context).textTheme;
+    final error = _error;
+    final tono = tonoError(context);
 
-    return PopScope(
-      canPop: false,
-      child: Material(
-        type: MaterialType.transparency,
-        child: SafeArea(
-          child: Center(
-            child: Padding(
-              padding: const EdgeInsets.symmetric(horizontal: 24),
-              child: ConstrainedBox(
-                constraints: BoxConstraints(
-                  maxHeight: MediaQuery.sizeOf(context).height * 0.85,
-                ),
-                child: SingleChildScrollView(
-                  child: SuperficieIdentidad(
-                    protagonista: true,
-                    relleno: const EdgeInsets.all(28),
-                    child: Column(
-                      mainAxisSize: MainAxisSize.min,
-                      children: [
-                        SizedBox(
-                          width: 128,
-                          height: 128,
-                          child: NoriVestida(
-                            fase: 'CRIA',
-                            estado: 'feliz',
-                            tamano: 128,
-                            prendas: _puesta,
-                          ),
-                        ),
-                        const SizedBox(height: 16),
-                        Text(
-                          l.regaloGorroTitulo,
-                          textAlign: TextAlign.center,
-                          style: tema.headlineMedium?.copyWith(color: t.text),
-                        ),
-                        const SizedBox(height: 12),
-                        Text(
-                          l.regaloGorroCuerpo,
-                          textAlign: TextAlign.center,
-                          style: tema.bodyMedium?.copyWith(color: t.textMuted),
-                        ),
-                        const SizedBox(height: 24),
-                        SizedBox(
-                          width: double.infinity,
-                          child: ElevatedButton(
-                            onPressed: _procesando ? null : _coger,
-                            child: _procesando
-                                ? const SizedBox(
-                                    width: 20,
-                                    height: 20,
-                                    child: CircularProgressIndicator(
-                                      strokeWidth: 2,
-                                    ),
-                                  )
-                                : Text(l.regaloGorroBoton),
-                          ),
-                        ),
-                      ],
+    return TarjetaNovedad(
+      titulo: l.regaloGorroTitulo,
+      texto: l.regaloGorroCuerpo,
+      textoBoton: l.regaloGorroBoton,
+      alPulsar: _procesando ? null : _coger,
+      cargando: _procesando,
+      // Mientras compra no se puede rechazar: la compra ya va en camino.
+      alAhoraNo: () {
+        if (!_procesando) Navigator.of(context).pop();
+      },
+      // Nori con el gorro puesto.
+      dibujo: NoriVestida(
+        fase: faseMascotaNotifier.value ?? 'CRIA',
+        estado: 'feliz',
+        tamano: 120,
+        prendas: _puesta,
+      ),
+      contenido: error == null
+          ? null
+          : Row(
+              children: [
+                Icon(LucideIcons.circleAlert, size: 18, color: tono.borde),
+                const SizedBox(width: AppSpacing.sm),
+                Expanded(
+                  child: Text(
+                    MensajesError.de(
+                      context,
+                      error,
+                      generico: l.regaloGorroError,
                     ),
+                    style: Theme.of(
+                      context,
+                    ).textTheme.bodySmall?.copyWith(color: tono.texto),
                   ),
                 ),
-              ),
+              ],
             ),
-          ),
-        ),
-      ),
     );
   }
 }
