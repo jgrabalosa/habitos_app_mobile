@@ -473,4 +473,27 @@ class QuePintarTest {
         assertEquals(0x4D, Anillo.conOpacidad(0xFFAAB4C3.toInt(), Anillo.ALFA_RESTO) ushr 24)
         assertEquals(0xAAB4C3, Anillo.conOpacidad(0xFFAAB4C3.toInt(), Anillo.ALFA_RESTO) and 0xFFFFFF)
     }
+
+    @Test
+    fun el_widget_tiene_dos_tamanos_de_letra_16_y_12() {
+        assertEquals(16f, EstiloWidget.LETRA_GRANDE_SP, 0f)
+        assertEquals(12f, EstiloWidget.LETRA_PEQUENA_SP, 0f)
+    }
+
+    @Test
+    fun la_casilla_mide_16_y_el_filo_neon_1_dp_al_70_por_ciento() {
+        assertEquals(16f, EstiloWidget.CASILLA_DP, 0f)
+        assertEquals(1f, EstiloWidget.FILO_NEON_DP, 0f)
+        assertEquals(0.7f, EstiloWidget.ALFA_FILO_NEON, 0f)
+    }
+
+    @Test
+    fun lo_hecho_va_en_el_color_de_exito_si_lo_hay() {
+        assertEquals(0xFF27C76F.toInt(), EstiloWidget.colorHecho(0xFF27C76F.toInt(), 0xFFF8BBD0.toInt()))
+    }
+
+    @Test
+    fun lo_hecho_cae_al_acento_si_no_hay_color_de_exito() {
+        assertEquals(0xFFF8BBD0.toInt(), EstiloWidget.colorHecho(null, 0xFFF8BBD0.toInt()))
+    }
 }

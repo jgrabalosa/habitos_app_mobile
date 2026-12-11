@@ -342,6 +342,11 @@ párrafo de este fichero.
   empezar: menos de siete días desde el alta).
 - `l10n/` — `AppLocalizations` y `Catalogos` (categorías y logros de hábito).
 - `widgets/` — ver abajo.
+- **El widget de Android** (`android/…/widget/NoriWidget.kt`, T-196): casilla
+  redonda de 16 con el check dibujado, lo hecho en `success` (clave
+  `nori_color_exito`, que aún tiene que mandar el core: mientras, el acento),
+  dos tamaños de letra (`EstiloWidget`, en `QuePintar.kt`) y una
+  previsualización por tamaño.
 - `assets/branding/` — lo único de assets que **no** se comparte.
 - `store/` — los gráficos de la ficha de Play: icono, icono adaptativo,
   banner, gráfico de funciones, logo horizontal y símbolos. El icono de la

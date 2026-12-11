@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- La casilla de un hábito hecho en el 4×2: un círculo sólido de 16 dp. El color
+     lo pone el tinte con el color de «hecho». -->
+<shape xmlns:android="http://schemas.android.com/apk/res/android"
+    android:shape="oval">
+    <solid android:color="#FFFFFFFF" />
+    <size
+        android:width="16dp"
+        android:height="16dp" />
+</shape>
