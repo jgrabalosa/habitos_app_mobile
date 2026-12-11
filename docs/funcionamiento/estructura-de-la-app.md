@@ -239,6 +239,9 @@ párrafo de este fichero.
   Detalle** (icono de la barra, `_abrirPausa`); la fila de Hábitos solo tiene
   «Reanudar» en los pausados, y el Detalle de un pausado (`activo: false`) no
   ofrece pausar.
+- **El check de Hoy se pinta al momento** y se deshace con un aviso si la red
+  falla, como deshacer (T-192a): `_completar` pinta, publica el progreso y
+  suena antes del `await`; `_checksEnVuelo` deja un solo envío por hábito.
 - **Estados vacíos** con el `EstadoVacio` del core (Nori, texto y una acción):
   Hoy sin hábitos (`EstadoVacioHoy(alCrear:)`, «Crear mi primer hábito» →
   `abrirAltaHabito(esPrimerHabito: true)`) y Hábitos sin ningún hábito (ni
