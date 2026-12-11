@@ -4,6 +4,7 @@
 
 ### Mejoras
 
+- Tocar un hábito abre siempre el Detalle (también desde Hábitos) y «Pausar» vive solo ahí; Hoy y Hábitos sin hábitos enseñan a Nori con «Crear mi primer hábito», y el Detalle carga con esqueleto y, si falla, con «Reintentar» (T-191).
 - Todas las hojas de abajo (Minutos, Ritmo, Meta, Categoría, Icono y las acciones de una categoría) salen de una sola función, con la forma, el fondo y la barrita de la identidad; la celda elegible de emojis e iconos comparte forma, y el permiso de avisos del formulario es la tarjeta de Nori de siempre (T-190).
 - Detalle, Formulario, Ideas, Cómo funciona e Invitar llevan el cielo de la identidad con la barra transparente, como Logros y Tienda; el formulario toma la forma de la identidad y sus campos, el borde del tema. «Empieza con una idea» ya no repite el título (T-189).
 - El Menú: entradas más cómodas, iconos neutros, forma de la identidad sin sombra negra, y «Cerrar sesión» pide confirmación. Con una hoja de Nori abierta, atrás solo la cierra (T-188).

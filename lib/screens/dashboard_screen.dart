@@ -30,6 +30,7 @@ import '../widgets/panel_minutos.dart';
 import 'como_funciona_screen.dart';
 import 'dashboard_logica.dart';
 import 'habito_detalle_screen.dart';
+import 'ideas_habito_screen.dart';
 import 'home_shell.dart' show destinoTrasLogin;
 
 /// Lunes de la semana ISO a la que pertenece [dia], a medianoche.
@@ -485,6 +486,17 @@ class _DashboardScreenState extends State<DashboardScreen>
   }
 
   /// Mira otro día. Hoy se pide sin fecha, para que lo decida el servidor.
+  /// «Crear mi primer hábito» del Hoy vacío. Hoy y Hábitos se recargan con
+  /// el aviso.
+  Future<void> _crearPrimerHabito() async {
+    final guardado = await abrirAltaHabito(
+      context,
+      usuarioId: _usuarioId,
+      esPrimerHabito: true,
+    );
+    if (guardado == true) notificarHabitosCambiados();
+  }
+
   Future<void> _irADia(String fecha) async {
     final hoy = _hoy;
     setState(() {
@@ -1179,7 +1191,7 @@ class _DashboardScreenState extends State<DashboardScreen>
       ],
       if (sinNada)
         viendoHoy
-            ? const EstadoVacioHoy()
+            ? EstadoVacioHoy(alCrear: _crearPrimerHabito)
             : Padding(
                 padding: const EdgeInsets.symmetric(vertical: 24),
                 child: Text(

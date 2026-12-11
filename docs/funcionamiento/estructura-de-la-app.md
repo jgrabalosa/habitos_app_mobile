@@ -234,6 +234,19 @@ párrafo de este fichero.
   hábitos (con empate, por nombre sin mayúsculas ni tildes; las de 0 al final,
   también por nombre) y el «+» al final (`ordenarCategorias`). La etiqueta lleva
   ` · N` con los hábitos de esa categoría, pausados incluidos; con 0, sin número.
+- **Tocar un hábito abre siempre el Detalle** (D-107, T-191), en Hoy y en
+  Hábitos; la edición, desde el lápiz del Detalle. **«Pausar» vive solo en el
+  Detalle** (icono de la barra, `_abrirPausa`); la fila de Hábitos solo tiene
+  «Reanudar» en los pausados, y el Detalle de un pausado (`activo: false`) no
+  ofrece pausar.
+- **Estados vacíos** con el `EstadoVacio` del core (Nori, texto y una acción):
+  Hoy sin hábitos (`EstadoVacioHoy(alCrear:)`, «Crear mi primer hábito» →
+  `abrirAltaHabito(esPrimerHabito: true)`) y Hábitos sin ningún hábito (ni
+  pausado: sin filtros ni orden; el «+» hace lo mismo, `_crearHabito`).
+  Con hábitos pero ninguno en el filtro, `habitosSinFiltro`.
+- **El Detalle** carga con esqueleto (`esqueleto_detalle`) y, si falla sin
+  datos, con `EstadoError` y «Reintentar» (sin `SnackBar`; el `SnackBar` solo
+  sale si ya había datos). Al cambiar de mes se dejan los datos viejos.
 - El icono del hábito: `habito_screen.dart` manda el `codigoIcono` de la
   plantilla al crear desde ella y el que ya tenía el hábito al editar; desde
   cero, `sparkles`. La fila «Icono» abre la rejilla
