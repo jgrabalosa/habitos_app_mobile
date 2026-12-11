@@ -38,6 +38,10 @@ void main() {
     Future<bool> Function(int)? hayHabitos,
     List<String>? medidos,
   }) async {
+    // Alta, para que el ListView construya los ocho apartados y los botones.
+    tester.view.physicalSize = const Size(800, 2400);
+    tester.view.devicePixelRatio = 1;
+    addTearDown(tester.view.reset);
     await tester.pumpWidget(
       app(
         ComoFuncionaScreen(
@@ -110,7 +114,7 @@ void main() {
 
   group('la pantalla', () {
     for (final locale in AppLocalizations.supportedLocales) {
-      testWidgets('tiene los seis apartados en ${locale.languageCode}', (
+      testWidgets('tiene los ocho apartados en ${locale.languageCode}', (
         tester,
       ) async {
         await pantalla(tester, locale: locale);
@@ -242,6 +246,9 @@ void main() {
       Future<bool> Function(int) hayHabitos,
     ) async {
       final recibidos = <bool>[];
+      tester.view.physicalSize = const Size(800, 2400);
+      tester.view.devicePixelRatio = 1;
+      addTearDown(tester.view.reset);
       await tester.pumpWidget(
         app(
           Builder(

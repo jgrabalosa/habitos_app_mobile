@@ -10,19 +10,19 @@ import 'package:habitos_app_mobile/l10n/app_localizations.dart';
 void main() {
   const esperado = {
     'es': (
-      titulo: 'Monedas',
+      titulo: 'Monedas y tienda',
       pista: '¡Semana completa! Un 20 % más de monedas.',
       extra:
           'Si completas el objetivo de la semana, te llevas un 20 % más de '
           'monedas.',
     ),
     'en': (
-      titulo: 'Coins',
+      titulo: 'Coins and shop',
       pista: 'Week complete! 20% more coins.',
       extra: "Reach the week's goal and you get 20% more coins.",
     ),
     'pt': (
-      titulo: 'Moedas',
+      titulo: 'Moedas e loja',
       pista: 'Semana completa! Mais 20 % de moedas.',
       extra: 'Se cumprires o objetivo da semana, ganhas mais 20 % de moedas.',
     ),
