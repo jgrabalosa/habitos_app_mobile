@@ -19,8 +19,11 @@ void main() {
   final hoyOriginal = DashboardScreen.cargarHoy;
   final completarOriginal = DashboardScreen.completarHabito;
 
+  final celebrarOriginal = DashboardScreen.celebrarLogros;
+
   final vistas = <String>[];
   var extra = 0;
+  var logros = <String>[];
 
   Map<String, dynamic> fila(int id, String frecuencia) => {
     'habito': {
@@ -75,13 +78,15 @@ void main() {
   setUp(() {
     vistas.clear();
     extra = 0;
+    logros = <String>[];
+    DashboardScreen.celebrarLogros = (codigos) async {};
     PistasNori.reiniciar();
     PistasNori.ahora = () => DateTime(2026, 11, 16, 9);
     PistasNori.registrarVista = (id) async => vistas.add(id);
     DashboardScreen.cargarUsuario = () async => {'usuarioId': 7};
     DashboardScreen.cargarHoy = (int usuarioId, {String? fecha}) async => hoy();
     DashboardScreen.completarHabito = (int habitoId, {String? fecha}) async => {
-      'logros': <String>[],
+      'logros': logros,
       'puntosGanados': 0,
       'puntosExtraSemana': extra,
       'registroId': habitoId,
@@ -94,6 +99,7 @@ void main() {
     DashboardScreen.cargarUsuario = usuarioOriginal;
     DashboardScreen.cargarHoy = hoyOriginal;
     DashboardScreen.completarHabito = completarOriginal;
+    DashboardScreen.celebrarLogros = celebrarOriginal;
     PistasNori.reiniciar();
     marcarDiaCerrado(false);
     limpiarProgresoDia();
@@ -268,6 +274,53 @@ void main() {
     // sin ver hasta el siguiente extra.
     final p = await SharedPreferences.getInstance();
     expect(p.getBool('pista_vista_7_extra_semana'), isNull);
+  });
+
+  const textoLogros =
+      '¡Una serie nueva! En Menú › Mis logros las tienes todas.';
+
+  Future<void> completarUno(WidgetTester tester) async {
+    await tester.tap(find.byType(CheckCircular).last);
+    for (var i = 0; i < 6; i++) {
+      await tester.pump(const Duration(milliseconds: 500));
+    }
+  }
+
+  testWidgets('logros sale tras un check con logro y no la segunda vez', (
+    tester,
+  ) async {
+    prefs({
+      'pista_vista_7_esta_semana': true,
+      'pista_ultima_fecha_7': '2026-11-10',
+      'pista_semana_vista_7': '2026-11-16',
+    });
+    logros = ['racha_3'];
+    await abrirHoy(tester);
+    expect(find.byType(NotaPista), findsNothing);
+
+    await completarUno(tester);
+    expect(find.text(textoLogros), findsOneWidget);
+    expect(vistas, ['logros']);
+
+    // Otro día, otro logro: ya la vio.
+    PistasNori.ahora = () => DateTime(2026, 11, 17, 9);
+    await reabrirHoy(tester);
+    await completarUno(tester);
+    expect(find.byType(NotaPista), findsNothing);
+    expect(vistas, ['logros']);
+  });
+
+  testWidgets('logros espera si hoy ya salió otra pista', (tester) async {
+    prefs({
+      'pista_vista_7_esta_semana': true,
+      'pista_ultima_fecha_7': '2026-11-16',
+      'pista_semana_vista_7': '2026-11-16',
+    });
+    logros = ['racha_3'];
+    await abrirHoy(tester);
+    await completarUno(tester);
+    expect(find.byType(NotaPista), findsNothing);
+    expect(vistas, isEmpty);
   });
 
   testWidgets('con reducir movimiento la nota entra sin animación', (

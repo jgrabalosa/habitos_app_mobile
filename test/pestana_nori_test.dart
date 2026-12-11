@@ -6,6 +6,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:google_fonts/google_fonts.dart';
 import 'package:habitos_app_mobile/l10n/app_localizations.dart';
 import 'package:habitos_app_mobile/screens/home_shell.dart';
+import 'package:habitos_app_mobile/services/pistas_nori.dart';
 import 'package:habitos_app_mobile/widgets/permiso_avisos.dart';
 import 'package:habitos_app_mobile/widgets/regalo_gorro.dart';
 import 'package:norday_flutter_core/norday_flutter_core.dart';
@@ -30,6 +31,7 @@ void main() {
 
   tearDown(() {
     nombreMascotaNotifier.value = null;
+    PistasNori.reiniciar();
     HomeShell.comprobarActualizacion = llamadaOriginal;
     PermisoAvisos.reiniciarParaTest();
     RegaloGorro.reiniciarParaTest();
@@ -77,6 +79,34 @@ void main() {
     await montar(tester);
 
     expect(enLaBarra('Nori'), findsOneWidget);
+    await desmontar(tester);
+  });
+
+  testWidgets('el cuarto se monta con las pistas de la app (T-208)', (
+    tester,
+  ) async {
+    await montar(tester);
+    final l = AppLocalizations.of(tester.element(find.byType(HomeShell)))!;
+    await tester.tap(find.text(l.navMascota));
+    await asentar(tester);
+
+    final mascota = tester.widget<MascotaScreen>(find.byType(MascotaScreen));
+    expect(mascota.intentarPista, isNotNull);
+    expect(mascota.cerrarPista, isNotNull);
+
+    // Piden por id y valen las reglas de PistasNori: una vez por cuenta. Se
+    // parte de cero: el cuarto pudo pedir la suya al abrirse.
+    PistasNori.reiniciar();
+    final p = await SharedPreferences.getInstance();
+    await p.remove('pista_vista_7_${PistasCuarto.cuarto}');
+    await p.remove('pista_ultima_fecha_7');
+    PistasNori.registrarVista = (_) async {};
+    expect(await mascota.intentarPista!(PistasCuarto.cuarto), isTrue);
+    expect(PistasNori.hayAbierta, isTrue);
+    mascota.cerrarPista!(PistasCuarto.cuarto);
+    expect(PistasNori.hayAbierta, isFalse);
+    expect(await mascota.intentarPista!(PistasCuarto.cuarto), isFalse);
+    PistasNori.reiniciar();
     await desmontar(tester);
   });
 
