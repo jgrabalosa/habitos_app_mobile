@@ -7,7 +7,7 @@
     android:description="@string/widget_nori_descripcion"
     android:initialLayout="@layout/widget_nori_preview"
     android:previewLayout="@layout/widget_nori_preview"
-    android:previewImage="@mipmap/ic_launcher"
+    android:previewImage="@drawable/widget_nori_muestra"
     android:minWidth="110dp"
     android:minHeight="110dp"
     android:targetCellWidth="2"
