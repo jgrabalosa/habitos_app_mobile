@@ -108,7 +108,7 @@ void main() {
         reason: idioma,
       );
       expect(
-        l.comoFuncionaTiendaCuerpo.toLowerCase(),
+        l.comoFuncionaPuntosCuerpo.toLowerCase(),
         isNot(contains(temas[idioma])),
         reason: idioma,
       );

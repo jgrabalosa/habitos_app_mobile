@@ -16,10 +16,12 @@ const String direccionNorday = 'hola@norday.app';
 enum ApartadoComoFunciona {
   hoy('hoy'),
   diarios('diarios_semanales'),
-  ritmo('ritmo'),
-  puntos('puntos'),
   nori('nori'),
-  tienda('tienda');
+  puntos('puntos'),
+  logros('logros'),
+  ritmo('ritmo'),
+  widget('widget'),
+  cuenta('cuenta');
 
   const ApartadoComoFunciona(this.id);
 
@@ -31,19 +33,23 @@ enum ApartadoComoFunciona {
   String titulo(AppLocalizations l) => switch (this) {
     hoy => l.comoFuncionaHoyTitulo,
     diarios => l.comoFuncionaDiariosTitulo,
-    ritmo => l.comoFuncionaRitmoTitulo,
-    puntos => l.comoFuncionaPuntosTitulo,
     nori => l.comoFuncionaNoriTitulo,
-    tienda => l.comoFuncionaTiendaTitulo,
+    puntos => l.comoFuncionaPuntosTitulo,
+    logros => l.comoFuncionaLogrosTitulo,
+    ritmo => l.comoFuncionaRitmoTitulo,
+    widget => l.comoFuncionaWidgetTitulo,
+    cuenta => l.comoFuncionaCuentaTitulo,
   };
 
   String cuerpo(AppLocalizations l) => switch (this) {
     hoy => l.comoFuncionaHoyCuerpo,
     diarios => l.comoFuncionaDiariosCuerpo,
-    ritmo => l.comoFuncionaRitmoCuerpo,
-    puntos => l.comoFuncionaPuntosCuerpo,
     nori => l.comoFuncionaNoriCuerpo,
-    tienda => l.comoFuncionaTiendaCuerpo,
+    puntos => l.comoFuncionaPuntosCuerpo,
+    logros => l.comoFuncionaLogrosCuerpo,
+    ritmo => l.comoFuncionaRitmoCuerpo,
+    widget => l.comoFuncionaWidgetCuerpo,
+    cuenta => l.comoFuncionaCuentaCuerpo,
   };
 }
 
@@ -66,8 +72,8 @@ Future<void> abrirComoFunciona(
   MaterialPageRoute(builder: (_) => ComoFuncionaScreen(abierto: apartado)),
 );
 
-/// «Cómo funciona»: las reglas de Norday en seis apartados que se despliegan
-/// (uno abierto a la vez), y, abajo, «Ver otra vez la pista».
+/// «Cómo funciona»: las reglas de Norday en ocho apartados, en el orden de la app, que
+/// se despliegan (uno abierto a la vez), y, abajo, «Ver otra vez la guía».
 ///
 /// Las cifras de los textos salen del backend (`ParametrosPremio`,
 /// `MascotaService`): si cambian allí, se cambian en los `comoFunciona…` de
