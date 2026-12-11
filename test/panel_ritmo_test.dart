@@ -29,6 +29,7 @@ void main() {
           ...NordayCoreLocalizations.localizationsDelegates,
         ],
         supportedLocales: AppLocalizations.supportedLocales,
+        theme: AppTheme.deTema(temaEquipadoNotifier.value),
         home: Scaffold(
           body: Builder(
             builder: (context) => TextButton(
@@ -57,6 +58,33 @@ void main() {
       find.bySemanticsLabel(l.a11yRitmoGeneral(palabraRitmo(l, 3), 3)),
       findsOneWidget,
     );
+  });
+
+  testWidgets('la hoja es la de Habits: forma, fondo y barrita del tema, sin '
+      'asa propia (T-190)', (tester) async {
+    await abrirPanel(tester);
+
+    final hoja = tester.widget<BottomSheet>(find.byType(BottomSheet));
+    expect(hoja.shape, isNull);
+    // El fondo lo resuelve el tema, no la hoja.
+    expect(
+      hoja.backgroundColor,
+      Theme.of(
+        tester.element(find.byType(BottomSheet)),
+      ).bottomSheetTheme.modalBackgroundColor,
+    );
+    expect(hoja.showDragHandle, isTrue);
+
+    final asas = find.descendant(
+      of: find.byType(BottomSheet),
+      matching: find.byWidgetPredicate(
+        (w) =>
+            w is Container &&
+            w.constraints?.maxWidth == 36 &&
+            w.constraints?.maxHeight == 4,
+      ),
+    );
+    expect(asas, findsNothing);
   });
 
   testWidgets('el último hábito queda por encima de la barra del sistema', (

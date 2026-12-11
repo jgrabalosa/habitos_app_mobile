@@ -43,6 +43,12 @@ párrafo de este fichero.
   transparente dentro, para la tinta de los `ListTile`) y los campos usan el
   borde del tema: ningún `OutlineInputBorder` suelto en `lib/`. Seam del
   detalle: `HabitoDetalleScreen.cargarDetalle`.
+- **Las hojas de abajo** (T-190): todas se abren con `mostrarHojaNorday`
+  (`widgets/hoja_norday.dart`); la forma, el fondo y la barrita los pone el
+  `bottomSheetTheme` de la identidad y nadie pasa `shape` ni `backgroundColor`.
+  La del panel de Minutos va con `arrastrable: false` (sin barrita). La celda
+  elegible de las rejillas de emojis e iconos es `formaCeldaElegible`
+  (`identidad_ui.dart`).
 - **«Cómo funciona»** (T-053, `screens/como_funciona_screen.dart`): entrada del
   Menú entre «Mi cuenta» y «Cerrar sesión» (icono `circleQuestionMark`). Nori
   pequeño arriba y seis apartados (`ApartadoComoFunciona`) que se despliegan de
@@ -160,7 +166,10 @@ párrafo de este fichero.
 - **El permiso de notificaciones** (`NotificacionesService` del core) se pide
   en tres sitios; en ninguno sin que el usuario sepa por qué:
   1. Al elegir la hora del recordatorio, en `habito_screen.dart`
-     (`_asegurarPermisoNotificaciones`, con su diálogo propio). Al crear desde
+     (`_asegurarPermisoNotificaciones`). Desde el formulario también sale la
+     tarjeta de Nori (`PermisoAvisos.desdeFormulario`, T-190), con su título y
+     cuerpo propios; devuelve `true`/`false` si se tocó «Activar» y `null` con
+     «Ahora no». Al crear desde
      una plantilla, que trae la hora puesta, se pide al guardar si no se ha
      preguntado ya en ese formulario.
   2. **Tras el alta nueva** (T-060, `widgets/permiso_avisos.dart`): una tarjeta

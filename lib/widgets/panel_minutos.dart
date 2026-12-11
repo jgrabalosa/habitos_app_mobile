@@ -7,6 +7,7 @@ import 'package:lucide_icons_flutter/lucide_icons.dart';
 import 'package:norday_flutter_core/norday_flutter_core.dart';
 
 import '../l10n/app_localizations.dart';
+import 'hoja_norday.dart';
 import '../l10n/textos_minutos.dart';
 import '../models/hoy.dart';
 import '../models/minutos.dart';
@@ -139,18 +140,10 @@ Future<ResultadoMinutos?> mostrarPanelMinutos(
   required String fechaDia,
   required bool esHoy,
 }) async {
-  final id = identidad(context);
-  final t = tokens(context);
   var incierto = false;
-  final resultado = await showModalBottomSheet<ResultadoMinutos>(
-    context: context,
-    isScrollControlled: true,
-    useSafeArea: true,
-    enableDrag: false,
-    backgroundColor: t.surface,
-    shape: RoundedRectangleBorder(
-      borderRadius: BorderRadius.vertical(top: Radius.circular(id.radioHero)),
-    ),
+  final resultado = await mostrarHojaNorday<ResultadoMinutos>(
+    context,
+    arrastrable: false,
     builder: (context) => _PanelMinutosVista(
       fila: fila,
       fechaDia: fechaDia,

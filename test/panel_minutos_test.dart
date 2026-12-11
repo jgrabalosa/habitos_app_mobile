@@ -554,6 +554,21 @@ void main() {
       expect(hoja.enableDrag, isFalse);
     });
 
+    testWidgets('la hoja es la de Habits: sin forma ni fondo propios y sin '
+        'barrita (T-190)', (tester) async {
+      await abrir(tester, []);
+      final hoja = tester.widget<BottomSheet>(find.byType(BottomSheet));
+      expect(hoja.shape, isNull);
+      // El fondo lo resuelve el tema, no la hoja.
+      expect(
+        hoja.backgroundColor,
+        Theme.of(
+          tester.element(find.byType(BottomSheet)),
+        ).bottomSheetTheme.modalBackgroundColor,
+      );
+      expect(hoja.showDragHandle, isFalse);
+    });
+
     testWidgets('mientras envía, atrás no cierra el panel', (tester) async {
       final respuesta = Completer<Map<String, dynamic>>();
       PanelMinutos.completar =

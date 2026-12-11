@@ -376,8 +376,6 @@
   "recSaltar": "Skip",
   "permisoTitulo": "Shall I remind you?",
   "permisoCuerpo": "To remind you at the time you choose, Norday needs permission to send you notifications.",
-  "permisoPermitir": "Allow",
-  "permisoAhoraNo": "Not now",
   "permisoBloqueado": "Notifications are turned off. Turn them on in your phone settings to get the reminder.",
   "permisoAjustes": "Settings",
   "permisoAvisosTitulo": "Shall I nudge you so you don't forget?",
