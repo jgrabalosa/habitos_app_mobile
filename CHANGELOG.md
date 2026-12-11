@@ -4,6 +4,7 @@
 
 ### Mejoras
 
+- Detalle, Formulario, Ideas, Cómo funciona e Invitar llevan el cielo de la identidad con la barra transparente, como Logros y Tienda; el formulario toma la forma de la identidad y sus campos, el borde del tema. «Empieza con una idea» ya no repite el título (T-189).
 - El Menú: entradas más cómodas, iconos neutros, forma de la identidad sin sombra negra, y «Cerrar sesión» pide confirmación. Con una hoja de Nori abierta, atrás solo la cierra (T-188).
 
 ## 1.0.0 (3) — 2026-09-24

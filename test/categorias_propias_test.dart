@@ -108,6 +108,24 @@ void main() {
       expect(find.text(l.catGuardar), findsOneWidget);
     });
 
+    testWidgets('el campo del nombre usa el borde del tema (T-189)', (
+      tester,
+    ) async {
+      await montar(tester);
+      await tester.tap(find.byType(ActionChip));
+      await tester.pumpAndSettle();
+
+      final campo = find.descendant(
+        of: find.byType(BottomSheet),
+        matching: find.byType(InputDecorator),
+      );
+      expect(campo, findsOneWidget);
+      final borde =
+          tester.widget<InputDecorator>(campo).decoration.border
+              as OutlineInputBorder;
+      expect(borde.borderRadius, BorderRadius.circular(AppRadius.sm));
+    });
+
     testWidgets('el chip propio anuncia la pista de mantener pulsado', (
       tester,
     ) async {
