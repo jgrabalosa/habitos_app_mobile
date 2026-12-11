@@ -517,7 +517,7 @@ class _HabitosScreenState extends State<HabitosScreen> {
               )
               as OutlinedBorder,
       labelStyle: Theme.of(context).textTheme.labelLarge?.copyWith(
-        color: selected ? t.primary : t.textMuted,
+        color: selected ? t.successText : t.textMuted,
       ),
     );
   }
@@ -583,9 +583,7 @@ class _HabitosScreenState extends State<HabitosScreen> {
             // identidades; se atenúa con el resto si el hábito está en pausa.
             Opacity(
               opacity: habito.activo ? 1.0 : 0.5,
-              child: ExcludeSemantics(
-                child: Icon(habito.icono, size: 24, color: t.textMuted),
-              ),
+              child: IconoHabito(habito.icono),
             ),
             const SizedBox(width: AppSpacing.ms),
             Expanded(
@@ -610,7 +608,7 @@ class _HabitosScreenState extends State<HabitosScreen> {
                         l.pausaEnPausa,
                         style: Theme.of(
                           context,
-                        ).textTheme.labelMedium?.copyWith(color: t.primary),
+                        ).textTheme.labelMedium?.copyWith(color: t.successText),
                       ),
                     ],
                     const SizedBox(height: 4),

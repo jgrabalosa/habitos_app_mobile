@@ -469,7 +469,7 @@
     }
   },
   "ritmoExplicacion": "Tu ritmo junta el de todos tus hábitos. Se pone al día al acabar cada día, y en los semanales al acabar la semana: sube deprisa cuando cumples y baja despacio si fallas.",
-  "ritmoDeDondeSale": "DE DÓNDE SALE",
+  "ritmoDeDondeSale": "De dónde sale",
   "a11yRitmoHabitoDetalle": "{nombre}: {palabra}, nivel {nivel} de 5. Ver detalle",
   "@a11yRitmoHabitoDetalle": {
     "placeholders": {
@@ -484,7 +484,7 @@
       }
     }
   },
-  "detRitmoTitulo": "RITMO DE ESTE HÁBITO",
+  "detRitmoTitulo": "Ritmo de este hábito",
   "ritmoExplicacionHabito": "Se pone al día al acabar cada día (cada semana, si es semanal). Sube deprisa cuando cumples y baja despacio si fallas.",
   "detLoQueLlevas": "Lo que llevas",
   "detAyudaRitmoEtiqueta": "Qué es el ritmo",

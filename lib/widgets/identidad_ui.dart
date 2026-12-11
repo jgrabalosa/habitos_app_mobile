@@ -90,8 +90,9 @@ class TarjetaIdentidad extends StatelessWidget {
 class Antetitulo extends StatelessWidget {
   final String texto;
   final Color? color;
+  final TextAlign? textAlign;
 
-  const Antetitulo(this.texto, {super.key, this.color});
+  const Antetitulo(this.texto, {super.key, this.color, this.textAlign});
 
   @override
   Widget build(BuildContext context) {
@@ -99,11 +100,33 @@ class Antetitulo extends StatelessWidget {
     return Text(
       texto.toUpperCase(),
       semanticsLabel: texto,
+      textAlign: textAlign,
       style: Theme.of(
         context,
       ).textTheme.titleSmall?.copyWith(color: color ?? t.textMuted),
     );
   }
+}
+
+/// El tamaño del icono de un hábito: el mismo en todas las pantallas (Hoy,
+/// Hábitos, Detalle y la semana). No cambia al completarse: eso lo hace la fila.
+const double tamanoIconoHabito = 20;
+
+/// El icono que nombra a un hábito: [tamanoIconoHabito], en `textMuted` y fuera
+/// de la semántica (el nombre ya lo dice el texto de al lado).
+class IconoHabito extends StatelessWidget {
+  final IconData icono;
+
+  const IconoHabito(this.icono, {super.key});
+
+  @override
+  Widget build(BuildContext context) => ExcludeSemantics(
+    child: Icon(
+      icono,
+      size: tamanoIconoHabito,
+      color: tokens(context).textMuted,
+    ),
+  );
 }
 
 /// El chip de frecuencia. Mismo criterio que la tarjeta, en pequeño.
@@ -146,8 +169,7 @@ class ChipIdentidad extends StatelessWidget {
       ),
       child: Text(
         texto,
-        style: TextStyle(
-          fontSize: tamanoLectura(id, 11),
+        style: Theme.of(context).textTheme.labelSmall?.copyWith(
           fontWeight: FontWeight.w700,
           // Aquí el primario va como TEXTO, así que en las identidades claras
           // manda la variante que contrasta.

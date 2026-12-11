@@ -70,11 +70,6 @@ class _PanelRitmo extends StatelessWidget {
         diaHoy != null &&
         recienEmpezadoEnLista(filas.map((f) => f.habito).toList(), diaHoy);
     final causa = causaRitmo(l, hoy.ritmoTendencia, recienEmpezado: recien);
-    final estiloEtiqueta = texto.labelSmall?.copyWith(
-      color: t.textMuted,
-      fontWeight: FontWeight.w700,
-      letterSpacing: 0.8,
-    );
 
     return ConstrainedBox(
       constraints: BoxConstraints(
@@ -103,7 +98,7 @@ class _PanelRitmo extends StatelessWidget {
                       child: Text(
                         palabra,
                         style: texto.headlineSmall?.copyWith(
-                          color: t.points,
+                          color: t.pointsText,
                           fontWeight: FontWeight.w700,
                         ),
                       ),
@@ -124,7 +119,7 @@ class _PanelRitmo extends StatelessWidget {
               style: texto.bodyMedium?.copyWith(color: t.textMuted),
             ),
             const SizedBox(height: 20),
-            Text(l.ritmoDeDondeSale, style: estiloEtiqueta),
+            Antetitulo(l.ritmoDeDondeSale),
             const SizedBox(height: 4),
             for (final f in filas) _FilaPanel(fila: f),
           ],
@@ -171,7 +166,7 @@ class _FilaPanel extends StatelessWidget {
                       fila.habito.nombre,
                       maxLines: 1,
                       overflow: TextOverflow.ellipsis,
-                      style: texto.titleSmall?.copyWith(color: t.text),
+                      style: texto.titleMedium?.copyWith(color: t.text),
                     ),
                     const SizedBox(height: 2),
                     Text(

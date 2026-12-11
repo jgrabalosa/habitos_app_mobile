@@ -73,7 +73,7 @@ Future<bool> pausarHabito(
           const SizedBox(height: 12),
           Text(
             pausas > 0 ? l.pausaTienes(pausas) : l.pausaSinPausas,
-            style: Theme.of(context).textTheme.titleSmall,
+            style: Theme.of(context).textTheme.labelLarge,
           ),
         ],
       ),
