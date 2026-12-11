@@ -1443,13 +1443,21 @@ class _DashboardScreenState extends State<DashboardScreen>
     final estilo = Theme.of(
       context,
     ).textTheme.titleSmall?.copyWith(color: t.text);
+    // Con letra grande el contador baja de línea en vez de desbordar.
     return Row(
       children: [
-        Antetitulo(titulo, color: acento ?? t.textMuted),
-        ?ayuda,
-        const SizedBox(width: AppSpacing.sm),
-        Text(l.dashSeccionContador(hechos, total), style: estilo),
-        const Spacer(),
+        Expanded(
+          child: Wrap(
+            crossAxisAlignment: WrapCrossAlignment.center,
+            spacing: AppSpacing.sm,
+            runSpacing: AppSpacing.xs,
+            children: [
+              Antetitulo(titulo, color: acento ?? t.textMuted),
+              ?ayuda,
+              Text(l.dashSeccionContador(hechos, total), style: estilo),
+            ],
+          ),
+        ),
         IconButton(
           icon: Icon(plegada ? LucideIcons.chevronDown : LucideIcons.chevronUp),
           iconSize: 20,

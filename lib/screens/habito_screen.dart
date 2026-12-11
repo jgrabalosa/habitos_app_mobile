@@ -996,13 +996,19 @@ class _HabitoScreenState extends State<HabitoScreen> {
                           : DropdownButtonFormField<int?>(
                               key: ValueKey('categoria-$_versionDesplegable'),
                               initialValue: _categoriaId,
+                              // Con letra grande el nombre se corta con «…» en
+                              // vez de desbordar.
+                              isExpanded: true,
                               decoration: InputDecoration(
                                 labelText: l.habLabelCategoria,
                               ),
                               items: [
                                 DropdownMenuItem<int?>(
                                   value: null,
-                                  child: Text(l.habSinCategoria),
+                                  child: Text(
+                                    l.habSinCategoria,
+                                    overflow: TextOverflow.ellipsis,
+                                  ),
                                 ),
                                 ..._categorias.map(
                                   (c) => DropdownMenuItem<int?>(
@@ -1010,12 +1016,16 @@ class _HabitoScreenState extends State<HabitoScreen> {
                                     child: Text(
                                       '${c['icono'] ?? ''} ${Catalogos.categoria(context, c['codigo'], c['nombre'])}'
                                           .trim(),
+                                      overflow: TextOverflow.ellipsis,
                                     ),
                                   ),
                                 ),
                                 DropdownMenuItem<int?>(
                                   value: _valorNuevaCategoria,
-                                  child: Text(l.catNueva),
+                                  child: Text(
+                                    l.catNueva,
+                                    overflow: TextOverflow.ellipsis,
+                                  ),
                                 ),
                               ],
                               onChanged: (v) {

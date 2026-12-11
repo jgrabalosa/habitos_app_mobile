@@ -4,6 +4,7 @@
 
 ### Mejoras
 
+- Con la letra del sistema al máximo (2,0) nada se desborda ni se pisa: el título de sección de Hoy, el Menú (nunca más ancho que la pantalla), la cabecera de otro día (el mes se centra en el sitio que deja «Hoy»), el Detalle y el desplegable de categoría del formulario; lo que no cabe baja de línea o se corta con «…», nunca se encoge (T-197).
 - El widget de Android: la casilla del 4×2 es un círculo de 16 con el check dibujado, lo hecho va en el color de «hecho» y con el nombre tachado, solo hay dos tamaños de letra, el filo de Neotokyo+ es más fino y suave, cada tamaño tiene su previsualización y, sin sesión, invita a abrir Norday en vez de a iniciar sesión (T-196).
 - Los espacios del Detalle, Hoy, Hábitos y los estados vuelven a la rejilla de 4 (nada se mueve más de 2 dp), las transiciones usan las duraciones y la curva comunes de `AppMovimiento`, y del arranque a la app se pasa con un fundido (T-195b).
 - El acento como texto (la palabra del ritmo, el chip elegido y «En pausa») usa su variante de texto, que contrasta en las tres identidades; cada estilo de letra va en su papel (antetítulos con `Antetitulo`, nombres en `titleMedium`, título del Detalle en `headlineSmall`, sin tamaños a mano) y el icono del hábito mide 20 en todas las pantallas (T-195a).

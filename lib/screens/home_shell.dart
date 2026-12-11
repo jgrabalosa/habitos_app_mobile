@@ -758,10 +758,13 @@ void mostrarMenuShell(
                     color: acento ? t.primaryTrazo : t.textMuted,
                   ),
                   const SizedBox(width: AppSpacing.ms),
-                  Text(
-                    texto,
-                    style: Theme.of(hoja).textTheme.bodyMedium?.copyWith(
-                      color: acento ? t.successText : t.text,
+                  Flexible(
+                    child: Text(
+                      texto,
+                      softWrap: true,
+                      style: Theme.of(hoja).textTheme.bodyMedium?.copyWith(
+                        color: acento ? t.successText : t.text,
+                      ),
                     ),
                   ),
                 ],
@@ -794,130 +797,141 @@ void mostrarMenuShell(
             bottom: alto + AppSpacing.sm,
             left: AppSpacing.sm,
           ),
-          child: SuperficieIdentidad(
-            key: const ValueKey('menu_panel'),
-            protagonista: true,
-            relleno: EdgeInsets.zero,
-            child: ClipPath(
-              clipper: ShapeBorderClipper(
-                shape: formaIdentidad(id, radio: id.radioHero),
-              ),
-              child: Material(
-                type: MaterialType.transparency,
-                child: IntrinsicWidth(
-                  child: Column(
-                    mainAxisSize: MainAxisSize.min,
-                    crossAxisAlignment: CrossAxisAlignment.stretch,
-                    children: [
-                      // Solo el invitado: arriba del todo, lo que más le importa.
-                      if (esInvitado) ...[
-                        entrada(
-                          LucideIcons.cloudUpload,
-                          l.menuGuardaANori,
-                          () async {
-                            final resultado = await GuardaANori.mostrar(
+          // Nunca más ancho que la pantalla menos los 8 de margen de cada
+          // lado: con letra grande una entrada larga parte en dos líneas.
+          child: ConstrainedBox(
+            constraints: BoxConstraints(
+              maxWidth: MediaQuery.sizeOf(context).width - 2 * AppSpacing.sm,
+            ),
+            child: SuperficieIdentidad(
+              key: const ValueKey('menu_panel'),
+              protagonista: true,
+              relleno: EdgeInsets.zero,
+              child: ClipPath(
+                clipper: ShapeBorderClipper(
+                  shape: formaIdentidad(id, radio: id.radioHero),
+                ),
+                child: Material(
+                  type: MaterialType.transparency,
+                  child: IntrinsicWidth(
+                    child: Column(
+                      mainAxisSize: MainAxisSize.min,
+                      crossAxisAlignment: CrossAxisAlignment.stretch,
+                      children: [
+                        // Solo el invitado: arriba del todo, lo que más le importa.
+                        if (esInvitado) ...[
+                          entrada(
+                            LucideIcons.cloudUpload,
+                            l.menuGuardaANori,
+                            () async {
+                              final resultado = await GuardaANori.mostrar(
+                                context,
+                                origen: 'menu',
+                                destinoTrasLogin: destinoTrasLogin,
+                              );
+                              alGuardarCuenta?.call(resultado);
+                            },
+                            acento: true,
+                          ),
+                          filo,
+                        ],
+                        // Con la pantalla de Nori nueva, Apariencia ocupa el sitio de
+                        // Colección: ahí se cambia la identidad (T-070b). Apagado,
+                        // Colección, como hasta ahora.
+                        if (HomeShell.pantallaNoriZona)
+                          entrada(
+                            LucideIcons.palette,
+                            NordayCoreLocalizations.of(
                               context,
-                              origen: 'menu',
-                              destinoTrasLogin: destinoTrasLogin,
-                            );
-                            alGuardarCuenta?.call(resultado);
-                          },
-                          acento: true,
-                        ),
-                        filo,
-                      ],
-                      // Con la pantalla de Nori nueva, Apariencia ocupa el sitio de
-                      // Colección: ahí se cambia la identidad (T-070b). Apagado,
-                      // Colección, como hasta ahora.
-                      if (HomeShell.pantallaNoriZona)
+                            )!.aparienciaTitulo,
+                            () => abrir(
+                              (_) => AparienciaScreen(
+                                usuarioId: usuarioId,
+                                alIrANori: alIrANori,
+                              ),
+                            ),
+                          )
+                        else
+                          entrada(
+                            LucideIcons.trophy,
+                            l.navColeccion,
+                            () => abrir(
+                              (_) => ColeccionScreen(usuarioId: usuarioId),
+                            ),
+                          ),
                         entrada(
-                          LucideIcons.palette,
-                          NordayCoreLocalizations.of(context)!.aparienciaTitulo,
+                          LucideIcons.store,
+                          // El título sale del paquete, que es de quien es la
+                          // pantalla: aquí no se duplica la clave.
+                          NordayCoreLocalizations.of(context)!.tiendaTitulo,
+                          // Hasta ahora a la tienda sólo se llegaba desde el botón
+                          // de la pantalla de mascota, que no es donde nadie la
+                          // busca.
                           () => abrir(
-                            (_) => AparienciaScreen(
+                            (_) => TiendaScreen(
                               usuarioId: usuarioId,
+                              escaparate: alIrANori != null,
                               alIrANori: alIrANori,
                             ),
                           ),
-                        )
-                      else
+                        ),
                         entrada(
-                          LucideIcons.trophy,
-                          l.navColeccion,
+                          LucideIcons.medal,
+                          l.logrosTitulo,
+                          () =>
+                              abrir((_) => LogrosScreen(usuarioId: usuarioId)),
+                        ),
+                        filo,
+                        // Siempre: la pide quien la abre. Va antes de «Invitar».
+                        entrada(
+                          LucideIcons.smartphone,
+                          l.menuWidgetNori,
+                          () => OfertaWidgetNori.desdeMenu(context),
+                        ),
+                        entrada(
+                          LucideIcons.gift,
+                          l.invitarMenu,
+                          () =>
+                              abrir((_) => InvitarScreen(usuarioId: usuarioId)),
+                        ),
+                        entrada(
+                          LucideIcons.userRound,
+                          l.perfilTitulo,
                           () => abrir(
-                            (_) => ColeccionScreen(usuarioId: usuarioId),
+                            (_) => PerfilScreen(
+                              usuarioId: usuarioId,
+                              destinoTrasLogin: destinoTrasLogin,
+                              // Los avisos de la app (la vuelta y el momento débil)
+                              // son de Habits: solo esta app enseña su interruptor.
+                              mostrarAvisosApp: true,
+                            ),
                           ),
                         ),
-                      entrada(
-                        LucideIcons.store,
-                        // El título sale del paquete, que es de quien es la
-                        // pantalla: aquí no se duplica la clave.
-                        NordayCoreLocalizations.of(context)!.tiendaTitulo,
-                        // Hasta ahora a la tienda sólo se llegaba desde el botón
-                        // de la pantalla de mascota, que no es donde nadie la
-                        // busca.
-                        () => abrir(
-                          (_) => TiendaScreen(
-                            usuarioId: usuarioId,
-                            escaparate: alIrANori != null,
-                            alIrANori: alIrANori,
-                          ),
-                        ),
-                      ),
-                      entrada(
-                        LucideIcons.medal,
-                        l.logrosTitulo,
-                        () => abrir((_) => LogrosScreen(usuarioId: usuarioId)),
-                      ),
-                      filo,
-                      // Siempre: la pide quien la abre. Va antes de «Invitar».
-                      entrada(
-                        LucideIcons.smartphone,
-                        l.menuWidgetNori,
-                        () => OfertaWidgetNori.desdeMenu(context),
-                      ),
-                      entrada(
-                        LucideIcons.gift,
-                        l.invitarMenu,
-                        () => abrir((_) => InvitarScreen(usuarioId: usuarioId)),
-                      ),
-                      entrada(
-                        LucideIcons.userRound,
-                        l.perfilTitulo,
-                        () => abrir(
-                          (_) => PerfilScreen(
-                            usuarioId: usuarioId,
-                            destinoTrasLogin: destinoTrasLogin,
-                            // Los avisos de la app (la vuelta y el momento débil)
-                            // son de Habits: solo esta app enseña su interruptor.
-                            mostrarAvisosApp: true,
-                          ),
-                        ),
-                      ),
-                      entrada(
-                        LucideIcons.circleQuestionMark,
-                        l.comoFuncionaTitulo,
-                        () => abrir(
-                          (_) => ComoFuncionaScreen(
-                            usuarioId: usuarioId,
-                            alVerPista: alVerPista,
-                          ),
-                        ),
-                      ),
-                      // Para un invitado salir es perder la cuenta: eso lo hace
-                      // «Borrar mis datos» del Perfil, con su aviso.
-                      if (!esInvitado)
                         entrada(
-                          LucideIcons.logOut,
-                          l.shellCerrarSesion,
-                          () async {
-                            if (await confirmarCerrarSesion(context) &&
-                                context.mounted) {
-                              alCerrarSesion();
-                            }
-                          },
+                          LucideIcons.circleQuestionMark,
+                          l.comoFuncionaTitulo,
+                          () => abrir(
+                            (_) => ComoFuncionaScreen(
+                              usuarioId: usuarioId,
+                              alVerPista: alVerPista,
+                            ),
+                          ),
                         ),
-                    ],
+                        // Para un invitado salir es perder la cuenta: eso lo hace
+                        // «Borrar mis datos» del Perfil, con su aviso.
+                        if (!esInvitado)
+                          entrada(
+                            LucideIcons.logOut,
+                            l.shellCerrarSesion,
+                            () async {
+                              if (await confirmarCerrarSesion(context) &&
+                                  context.mounted) {
+                                alCerrarSesion();
+                              }
+                            },
+                          ),
+                      ],
+                    ),
                   ),
                 ),
               ),

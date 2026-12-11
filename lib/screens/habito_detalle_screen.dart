@@ -494,7 +494,7 @@ class _HabitoDetalleScreenState extends State<HabitoDetalleScreen> {
             children: [
               Row(
                 children: [
-                  Antetitulo(l.detRitmoTitulo),
+                  Flexible(child: Antetitulo(l.detRitmoTitulo)),
                   AyudaCampo(
                     texto: l.ritmoExplicacionHabito,
                     etiquetaSemantica: l.detAyudaRitmoEtiqueta,
@@ -716,11 +716,16 @@ class _HabitoDetalleScreenState extends State<HabitoDetalleScreen> {
                   icon: const Icon(LucideIcons.chevronLeft),
                   onPressed: () => _cambiarMes(-1),
                 ),
-                Text(
-                  DateFormat.yMMMM(
-                    Localizations.localeOf(context).toLanguageTag(),
-                  ).format(_mesActual),
-                  style: Theme.of(context).textTheme.titleMedium,
+                Expanded(
+                  child: Text(
+                    DateFormat.yMMMM(
+                      Localizations.localeOf(context).toLanguageTag(),
+                    ).format(_mesActual),
+                    textAlign: TextAlign.center,
+                    maxLines: 2,
+                    overflow: TextOverflow.ellipsis,
+                    style: Theme.of(context).textTheme.titleMedium,
+                  ),
                 ),
                 IconButton(
                   icon: const Icon(LucideIcons.chevronRight),
