@@ -1357,12 +1357,7 @@ class _DashboardScreenState extends State<DashboardScreen>
             ),
           if (completados.isNotEmpty) ...[
             const SizedBox(height: 8),
-            Text(
-              l.dashCompletados,
-              style: Theme.of(
-                context,
-              ).textTheme.titleSmall?.copyWith(color: t.textMuted),
-            ),
+            Antetitulo(l.dashCompletados),
             const SizedBox(height: 8),
             ...completados.map(
               (f) => _filaEnLista(l, f, true, t, habilitado: habilitado),
@@ -1420,16 +1415,13 @@ class _DashboardScreenState extends State<DashboardScreen>
   }) {
     final estilo = Theme.of(
       context,
-    ).textTheme.titleSmall?.copyWith(color: acento ?? t.textMuted);
+    ).textTheme.titleSmall?.copyWith(color: t.text);
     return Row(
       children: [
-        Text(titulo, style: estilo),
+        Antetitulo(titulo, color: acento ?? t.textMuted),
         ?ayuda,
         const SizedBox(width: 10),
-        Text(
-          l.dashSeccionContador(hechos, total),
-          style: estilo?.copyWith(color: t.text),
-        ),
+        Text(l.dashSeccionContador(hechos, total), style: estilo),
         const Spacer(),
         IconButton(
           icon: Icon(plegada ? LucideIcons.chevronDown : LucideIcons.chevronUp),
@@ -1625,7 +1617,10 @@ class _DashboardScreenState extends State<DashboardScreen>
           _cargarHoy();
         },
         child: Padding(
-          padding: const EdgeInsets.fromLTRB(16, 8, 16, 8),
+          padding: const EdgeInsets.symmetric(
+            horizontal: AppSpacing.md,
+            vertical: AppSpacing.ms,
+          ),
           child: Row(
             children: [
               Expanded(
@@ -1641,7 +1636,7 @@ class _DashboardScreenState extends State<DashboardScreen>
                           child: Icon(h.icono, size: 20, color: t.textMuted),
                         ),
                         const SizedBox(width: AppSpacing.sm),
-                        Flexible(
+                        Expanded(
                           child: Hero(
                             tag: 'habito-nombre-${h.habitoId}',
                             child: Material(
@@ -1663,50 +1658,7 @@ class _DashboardScreenState extends State<DashboardScreen>
                             ),
                           ),
                         ),
-                      ],
-                    ),
-                    const SizedBox(height: 4),
-                    // Como en la maqueta: debajo del nombre, la frecuencia
-                    // con lo que lleva y el dibujo de su ritmo.
-                    Row(
-                      children: [
-                        Flexible(
-                          child: ChipIdentidad(
-                            texto: _textoChip(l, f),
-                            semanal: f.esSemanal,
-                          ),
-                        ),
-                        const SizedBox(width: 8),
-                        IndicadorNivel(
-                          nivel: f.ritmoNivel,
-                          tamano: tamanoRitmoFila(identidad(context)),
-                          etiquetaSemantica: l.a11yRitmoHabito(
-                            palabraRitmo(l, f.ritmoNivel),
-                          ),
-                        ),
-                      ],
-                    ),
-                    const SizedBox(height: 4),
-                    Row(
-                      children: [
-                        _miniHeatmap(f, t),
-                        const SizedBox(width: 8),
-                        // "Ver detalle" en voz baja: el texto en `textMuted`
-                        // y sólo el chevron en `primary`.
-                        Expanded(
-                          child: Text(
-                            l.verDetalle,
-                            textAlign: TextAlign.end,
-                            maxLines: 1,
-                            overflow: TextOverflow.ellipsis,
-                            style: Theme.of(context).textTheme.labelMedium
-                                ?.copyWith(
-                                  color: t.textMuted,
-                                  fontWeight: FontWeight.w500,
-                                ),
-                          ),
-                        ),
-                        const SizedBox(width: 2),
+                        const SizedBox(width: AppSpacing.sm),
                         // Sólo empuja la primera tarjeta, y sólo hasta que se
                         // entra en un detalle por primera vez.
                         ValueListenableBuilder<bool>(
@@ -1716,6 +1668,37 @@ class _DashboardScreenState extends State<DashboardScreen>
                                 color: t.primaryTrazo,
                                 empujar: primera && !descubierto,
                               ),
+                        ),
+                      ],
+                    ),
+                    const SizedBox(height: AppSpacing.xs),
+                    // Debajo del nombre, la frecuencia con lo que lleva.
+                    Row(
+                      children: [
+                        Flexible(
+                          child: ChipIdentidad(
+                            texto: _textoChip(l, f),
+                            semanal: f.esSemanal,
+                          ),
+                        ),
+                      ],
+                    ),
+                    const SizedBox(height: AppSpacing.xs),
+                    // El mapa de la semana y el ritmo, en la misma línea; con
+                    // letra grande o poco ancho, el ritmo baja en vez de
+                    // desbordar.
+                    Wrap(
+                      spacing: AppSpacing.sm,
+                      runSpacing: AppSpacing.xs,
+                      crossAxisAlignment: WrapCrossAlignment.center,
+                      children: [
+                        _miniHeatmap(f, t),
+                        IndicadorNivel(
+                          nivel: f.ritmoNivel,
+                          tamano: tamanoRitmoFila(identidad(context)),
+                          etiquetaSemantica: l.a11yRitmoHabito(
+                            palabraRitmo(l, f.ritmoNivel),
+                          ),
                         ),
                       ],
                     ),
@@ -1869,72 +1852,69 @@ class _DashboardScreenState extends State<DashboardScreen>
     return Semantics(
       label: l.a11yResumenHeatmap(fechasVentana),
       child: ExcludeSemantics(
-        child: Padding(
-          // Aire entre el mini-mapa y el check: la fila no llega al borde
-          padding: const EdgeInsets.only(right: 24),
-          child: Row(
-            mainAxisAlignment: MainAxisAlignment.start,
-            children: List.generate(7, (i) {
-              final d = diasVentana[i];
-              final bool lleno = fechas.contains(_iso(d));
-              final bool esHoy = _iso(d) == hoyLeido.hoy;
-              // Un día que todavía no ha llegado no puede pintarse como uno
-              // fallado: lleva el mismo punto que el día de descanso.
-              final bool esFuturo = d.isAfter(hoy) && !lleno;
-              final bool esDescanso =
-                  esFuturo ||
-                  (conPlan && !lleno && !planificados.contains(d.weekday));
+        child: Row(
+          mainAxisSize: MainAxisSize.min,
+          mainAxisAlignment: MainAxisAlignment.start,
+          children: List.generate(7, (i) {
+            final d = diasVentana[i];
+            final bool lleno = fechas.contains(_iso(d));
+            final bool esHoy = _iso(d) == hoyLeido.hoy;
+            // Un día que todavía no ha llegado no puede pintarse como uno
+            // fallado: lleva el mismo punto que el día de descanso.
+            final bool esFuturo = d.isAfter(hoy) && !lleno;
+            final bool esDescanso =
+                esFuturo ||
+                (conPlan && !lleno && !planificados.contains(d.weekday));
 
-              final Widget celda;
-              if (esDescanso) {
-                celda = Container(
-                  decoration: celdaHeatmap(
-                    id,
-                    t,
-                    color: Colors.transparent,
-                    llena: false,
-                    esHoy: esHoy,
-                  ),
-                  child: Center(
-                    child: FractionallySizedBox(
-                      widthFactor: 0.38,
-                      heightFactor: 0.38,
-                      child: Container(
-                        decoration: BoxDecoration(
-                          shape: BoxShape.circle,
-                          color: t.inactivo,
-                        ),
+            final Widget celda;
+            if (esDescanso) {
+              celda = Container(
+                decoration: celdaHeatmap(
+                  id,
+                  t,
+                  color: Colors.transparent,
+                  llena: false,
+                  esHoy: esHoy,
+                ),
+                child: Center(
+                  child: FractionallySizedBox(
+                    widthFactor: 0.38,
+                    heightFactor: 0.38,
+                    child: Container(
+                      decoration: BoxDecoration(
+                        shape: BoxShape.circle,
+                        color: t.inactivo,
                       ),
                     ),
                   ),
-                );
-              } else {
-                final Color color;
-                if (lleno) {
-                  color = t.success;
-                } else if (semanaCumplida) {
-                  color = t.success.withValues(alpha: 0.18);
-                } else {
-                  color = Colors.transparent;
-                }
-                celda = Container(
-                  decoration: celdaHeatmap(
-                    id,
-                    t,
-                    color: color,
-                    llena: lleno,
-                    esHoy: esHoy,
-                    vacia: !lleno && !semanaCumplida,
-                  ),
-                );
-              }
-
-              return Padding(
-                padding: EdgeInsets.only(right: i < 6 ? 4 : 0),
-                child: SizedBox(width: 16, height: 16, child: celda),
+                ),
               );
-            }),
-          ),
+            } else {
+              final Color color;
+              if (lleno) {
+                color = t.success;
+              } else if (semanaCumplida) {
+                color = t.success.withValues(alpha: 0.18);
+              } else {
+                color = Colors.transparent;
+              }
+              celda = Container(
+                decoration: celdaHeatmap(
+                  id,
+                  t,
+                  color: color,
+                  llena: lleno,
+                  esHoy: esHoy,
+                  vacia: !lleno && !semanaCumplida,
+                ),
+              );
+            }
+
+            return Padding(
+              padding: EdgeInsets.only(right: i < 6 ? 4 : 0),
+              child: SizedBox(width: 16, height: 16, child: celda),
+            );
+          }),
         ),
       ),
     );

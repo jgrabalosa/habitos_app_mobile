@@ -274,7 +274,7 @@
   "dashReintentar": "Reintentar",
   "dashTodoHecho": "¡Todo hecho por hoy!",
   "dashDisfruta": "Disfruta el resto del día.",
-  "dashCompletados": "COMPLETADOS",
+  "dashCompletados": "Completados",
   "dashProgresoPrimero": "¡Vamos a por el primero!",
   "dashProgresoPerfecto": "¡Día perfecto! 🎉",
   "dashProgresoCasi": "Ya casi lo tienes",
@@ -307,7 +307,7 @@
       }
     }
   },
-  "dashFlexiblesTitulo": "ESTA SEMANA",
+  "dashFlexiblesTitulo": "Esta semana",
   "dashFlexibleProgreso": "{meta, plural, =1{1 día esta semana} other{{meta} días esta semana}} · {hechos}/{meta} hechos",
   "@dashFlexibleProgreso": {
     "placeholders": {
@@ -369,7 +369,6 @@
   "logroDescCategorias5": "Usa 5 categorías distintas",
   "logroDescPrimeraNota": "Añade una nota a un registro",
   "habitosErrorEstado": "No se pudo cambiar el estado del hábito.",
-  "verDetalle": "Ver detalle",
   "a11yCompletarHabito": "Completar {nombre}",
   "@a11yCompletarHabito": {
     "placeholders": {
@@ -411,7 +410,7 @@
   "dashDeshacerError": "No se ha podido deshacer este completado.",
   "dashDeshacerSoloUltimo": "Solo puedes deshacer lo último que marcaste de este hábito.",
   "recFin": "Entendido",
-  "dashSeccionHoy": "HOY",
+  "dashSeccionHoy": "Hoy",
   "dashSeccionContador": "{hechos} de {total}",
   "@dashSeccionContador": {
     "placeholders": {

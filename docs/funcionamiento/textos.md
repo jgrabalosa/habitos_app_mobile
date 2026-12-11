@@ -18,6 +18,9 @@ Ocho claves viven duplicadas a propósito porque las usan los dos lados
 en el título de la pantalla del core. Las demás: al cambiar una hay que
 cambiarla en los dos sitios.
 
+Desde T-193a, los antetítulos van en texto normal en el `.arb` y en mayúsculas
+con `Antetitulo` (`identidad_ui.dart`).
+
 Los `app_localizations*.dart` los genera `flutter gen-l10n` y **no** se
 versionan. (En el paquete sí se versionan los suyos — ver su CLAUDE.md.)
 
