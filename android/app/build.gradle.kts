@@ -67,6 +67,12 @@ android {
     buildTypes {
         release {
             signingConfig = signingConfigs.getByName("release")
+            // Las reglas propias de R8 (proguard-rules.pro): Glance crea las
+            // acciones del widget por reflexión y R8 borraría su constructor.
+            proguardFiles(
+                getDefaultProguardFile("proguard-android-optimize.txt"),
+                "proguard-rules.pro",
+            )
         }
     }
 }
