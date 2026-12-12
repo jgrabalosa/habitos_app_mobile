@@ -49,15 +49,32 @@ void main() {
         ).firstMatch(xml);
         expect(m, isNotNull, reason: e.key);
         expect(m!.group(1), e.value, reason: e.key);
-        expect(xml, isNot(contains('"widget_nori_hoy"')), reason: e.key);
       }
     });
 
-    test('el 2×1 y el 2×2 lo usan junto a las cifras', () {
+    test(
+      '«hoy» a secas (dentro del anillo del 2×2) existe en los tres idiomas',
+      () {
+        const esperado = {
+          'values': 'hoy',
+          'values-en': 'today',
+          'values-pt': 'hoje',
+        };
+        for (final e in esperado.entries) {
+          final xml = _leer('$_res/${e.key}/strings.xml');
+          final m = RegExp(
+            r'<string name="widget_nori_hoy">([^<]*)</string>',
+          ).firstMatch(xml);
+          expect(m, isNotNull, reason: e.key);
+          expect(m!.group(1), e.value, reason: e.key);
+        }
+      },
+    );
+
+    test('el 2×1 usa «hábitos hoy» y el 2×2 «hoy» dentro del anillo', () {
       final kotlin = _leer(
         'android/app/src/main/kotlin/com/norday/habitos/widget/NoriWidget.kt',
       );
-      expect(kotlin, isNot(contains('R.string.widget_nori_hoy')));
       expect(
         kotlin,
         contains(
@@ -68,10 +85,9 @@ void main() {
       final fin = kotlin.indexOf('private fun DisenoCuatroDos');
       expect(ini, greaterThan(0));
       expect(fin, greaterThan(ini));
-      expect(
-        kotlin.substring(ini, fin),
-        contains('R.string.widget_nori_habitos_hoy'),
-      );
+      final dosDos = kotlin.substring(ini, fin);
+      expect(dosDos, contains('R.string.widget_nori_hoy'));
+      expect(dosDos, isNot(contains('R.string.widget_nori_habitos_hoy')));
     });
   });
 

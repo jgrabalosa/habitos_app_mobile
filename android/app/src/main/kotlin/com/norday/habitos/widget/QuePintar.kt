@@ -119,6 +119,10 @@ object EstiloWidget {
     /// El tamaño de letra pequeño: frases, nombres, «hoy» y textos sin cifras.
     const val LETRA_PEQUENA_SP = 12f
 
+    /// Dentro del anillo del 2×2 (T-247): las cifras y, debajo, «hoy».
+    const val LETRA_ANILLO_SP = 15f
+    const val LETRA_ANILLO_HOY_SP = 10.5f
+
     /// El lado de la casilla redonda de cada hábito del 4×2.
     const val CASILLA_DP = 16f
 

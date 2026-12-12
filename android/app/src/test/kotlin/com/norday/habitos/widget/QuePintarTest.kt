@@ -481,6 +481,15 @@ class QuePintarTest {
     }
 
     @Test
+    fun el_anillo_mide_56_con_grosor_5_y_su_disco_es_el_65_por_ciento() {
+        assertEquals(56, Anillo.DIAMETRO_DP)
+        assertEquals(5, Anillo.GROSOR_DP)
+        assertEquals(0.65f, Anillo.ALFA_DISCO, 0f)
+        assertEquals(15f, EstiloWidget.LETRA_ANILLO_SP, 0f)
+        assertEquals(10.5f, EstiloWidget.LETRA_ANILLO_HOY_SP, 0f)
+    }
+
+    @Test
     fun la_casilla_mide_16_y_el_filo_neon_1_dp_al_70_por_ciento() {
         assertEquals(16f, EstiloWidget.CASILLA_DP, 0f)
         assertEquals(1f, EstiloWidget.FILO_NEON_DP, 0f)

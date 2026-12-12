@@ -59,13 +59,13 @@ import java.time.LocalDate
  * su disposición ([Diseno]); esta clase es la misma y se instancia con el
  * diseño que le toca:
  *  - 2×1 («Nori pequeño»): Nori a la izquierda y «1 / 3» grande a la derecha.
- *  - 2×2 («Nori», el de siempre): Nori de pie abajo a la izquierda y, abajo a la
- *    derecha, el anillo con «1/3».
+ *  - 2×2 («Nori», el de siempre): Nori de pie abajo a la izquierda y, arriba a la
+ *    derecha, el anillo con «1/3» y «hoy» dentro.
  *  - 4×2 («Nori y tus hábitos»): a la izquierda, el rincón del cuarto con Nori;
  *    a la derecha, «1 de 3» y hasta 4 hábitos de hoy con su marca.
  *
- * Fondo: el PNG del cuarto (`nori_imagen_cuarto`) recortado, con un velo del color
- * de la identidad al 55 % abajo; sin él, el de siempre (color y estrellas).
+ * Fondo: el PNG del cuarto (`nori_imagen_cuarto`) recortado, limpio (solo el 2×1
+ * lleva un velo del color de la identidad al 55 %); sin él, el de siempre (color y estrellas).
  * Sin sesión, el huevo dormido y un texto propio. Tocar en cualquier parte abre
  * la app; desde el widget no se marca nada.
  */
@@ -150,6 +150,7 @@ class NoriWidget(private val diseno: Diseno = Diseno.DOS_DOS) : GlanceAppWidget(
                     pintado = pintado,
                     textoSinCifras = textoSinCifras,
                     sinSesion = sinSesion,
+                    colorFondo = colorFondo,
                     colorTexto = colorTexto,
                     colorHecho = colorHecho,
                     colorTextoSuave = colorTextoSuave,
@@ -173,9 +174,9 @@ class NoriWidget(private val diseno: Diseno = Diseno.DOS_DOS) : GlanceAppWidget(
 
     /**
      * El cuarto como fondo, recortado (`Crop`) a todo el widget y con las
-     * esquinas de siempre. Abajo, un velo del color de fondo de la identidad al
-     * 55 % para que se lea el texto: en la mitad de abajo, o en todo el alto en
-     * 2×1, donde el texto está a la derecha y no hay "abajo".
+     * esquinas de siempre. Solo en 2×1 ([todoElAlto]) lleva encima un velo del
+     * color de fondo de la identidad al 55 %, para que se lea el texto de la
+     * derecha; en 2×2 el cuarto va limpio (el anillo lleva su propio disco).
      */
     @Composable
     private fun FondoCuarto(cuarto: Bitmap, colorFondo: Int, todoElAlto: Boolean) {
@@ -187,16 +188,11 @@ class NoriWidget(private val diseno: Diseno = Diseno.DOS_DOS) : GlanceAppWidget(
                 .cornerRadius(android.R.dimen.system_app_widget_background_radius),
             contentScale = ContentScale.Crop,
         )
-        Box(
-            modifier = GlanceModifier.fillMaxSize(),
-            contentAlignment = Alignment.BottomStart,
-        ) {
-            val velo = Color(colorFondo).copy(alpha = ALFA_VELO)
+        if (todoElAlto) {
             Box(
                 modifier = GlanceModifier
-                    .fillMaxWidth()
-                    .let { if (todoElAlto) it.fillMaxHeight() else it.height(VELO_ALTO) }
-                    .background(velo),
+                    .fillMaxSize()
+                    .background(Color(colorFondo).copy(alpha = ALFA_VELO)),
             ) {}
         }
     }
@@ -274,9 +270,10 @@ class NoriWidget(private val diseno: Diseno = Diseno.DOS_DOS) : GlanceAppWidget(
     }
 
     /**
-     * 2×2: Nori grande abajo a la izquierda, de pie en el suelo del cuarto; abajo
-     * a la derecha, el anillo con «1/3» dentro. Sin cifras (sin sesión o día
-     * nuevo), en lugar del anillo, el texto que toque.
+     * 2×2: Nori grande abajo a la izquierda, de pie en el suelo del cuarto; arriba
+     * a la derecha, el anillo con «1/3» y «hoy» dentro, sobre un disco del color
+     * de fondo. Sin cifras (sin sesión o día nuevo), en lugar del anillo, el
+     * texto que toque, también arriba a la derecha.
      */
     @Composable
     private fun DisenoDosDos(
@@ -287,6 +284,7 @@ class NoriWidget(private val diseno: Diseno = Diseno.DOS_DOS) : GlanceAppWidget(
         pintado: Pintado,
         textoSinCifras: String?,
         sinSesion: Boolean,
+        colorFondo: Int,
         colorTexto: Int,
         colorHecho: Int,
         colorTextoSuave: Int,
@@ -296,41 +294,46 @@ class NoriWidget(private val diseno: Diseno = Diseno.DOS_DOS) : GlanceAppWidget(
             Box(modifier = GlanceModifier.fillMaxSize(), contentAlignment = Alignment.BottomStart) {
                 Nori(dibujo, GlanceModifier.size(if (cifras != null) lado * FRACCION_NORI_CON_ANILLO else lado))
             }
-            Box(modifier = GlanceModifier.fillMaxSize(), contentAlignment = Alignment.BottomEnd) {
+            Box(modifier = GlanceModifier.fillMaxSize(), contentAlignment = Alignment.TopEnd) {
                 if (cifras != null) {
-                    Column(horizontalAlignment = Alignment.End) {
-                        Box(
-                            modifier = GlanceModifier.size(Anillo.DIAMETRO_DP.dp),
-                            contentAlignment = Alignment.Center,
-                        ) {
-                            Image(
-                                provider = ImageProvider(
-                                    Anillo.dibujar(context, pintado.barridoAnillo, colorHecho, colorTextoSuave),
+                    Box(
+                        modifier = GlanceModifier.size(Anillo.DIAMETRO_DP.dp),
+                        contentAlignment = Alignment.Center,
+                    ) {
+                        Image(
+                            provider = ImageProvider(
+                                Anillo.dibujar(
+                                    context,
+                                    pintado.barridoAnillo,
+                                    colorHecho,
+                                    colorTextoSuave,
+                                    Anillo.conOpacidad(colorFondo, Anillo.ALFA_DISCO),
                                 ),
-                                contentDescription = null,
-                                modifier = GlanceModifier.size(Anillo.DIAMETRO_DP.dp),
-                            )
+                            ),
+                            contentDescription = null,
+                            modifier = GlanceModifier.size(Anillo.DIAMETRO_DP.dp),
+                        )
+                        Column(horizontalAlignment = Alignment.CenterHorizontally) {
                             Text(
                                 text = cifras,
                                 style = TextStyle(
                                     color = ColorProvider(Color(colorTexto)),
-                                    fontSize = EstiloWidget.LETRA_GRANDE_SP.sp,
+                                    fontSize = EstiloWidget.LETRA_ANILLO_SP.sp,
                                     fontWeight = FontWeight.Bold,
                                     textAlign = TextAlign.Center,
                                 ),
                                 maxLines = 1,
                             )
+                            Text(
+                                text = context.getString(R.string.widget_nori_hoy),
+                                style = TextStyle(
+                                    color = ColorProvider(Color(colorTexto)),
+                                    fontSize = EstiloWidget.LETRA_ANILLO_HOY_SP.sp,
+                                    textAlign = TextAlign.Center,
+                                ),
+                                maxLines = 1,
+                            )
                         }
-                        Spacer(modifier = GlanceModifier.height(2.dp))
-                        Text(
-                            text = context.getString(R.string.widget_nori_habitos_hoy),
-                            style = TextStyle(
-                                color = ColorProvider(Color(colorTexto)),
-                                fontSize = EstiloWidget.LETRA_PEQUENA_SP.sp,
-                                textAlign = TextAlign.End,
-                            ),
-                            maxLines = 1,
-                        )
                     }
                 } else {
                     textoSinCifras?.let {
@@ -728,17 +731,16 @@ class NoriWidget(private val diseno: Diseno = Diseno.DOS_DOS) : GlanceAppWidget(
         val MARGEN_FINO = 4.dp
         val MARGEN_GRANDE = 8.dp
         val ESPACIO = 12.dp
-        val VELO_ALTO = 56.dp
         val ANCHO_TEXTO_SIN_CIFRAS = 60.dp
 
-        /** El velo del color de fondo sobre el cuarto: el 55 %. */
+        /** El velo del color de fondo sobre el cuarto del 2×1: el 55 %. */
         const val ALFA_VELO = 0.55f
 
         /** El rincón del cuarto en 4×2: el 42 % del ancho. */
         const val FRACCION_RINCON = 0.42f
 
         /** Con el anillo al lado, Nori ocupa esta parte del alto disponible. */
-        const val FRACCION_NORI_CON_ANILLO = 0.75f
+        const val FRACCION_NORI_CON_ANILLO = 0.80f
 
         /** Alfa por encima del cual un píxel cuenta como dibujo (no como margen). */
         const val UMBRAL_ALFA = 8

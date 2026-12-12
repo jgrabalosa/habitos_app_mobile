@@ -495,13 +495,16 @@ Ninguno se redimensiona. Los tres nombres completos están en
 
 **Diseño.** Fondo: si existe `nori_imagen_cuarto` y se abre, el PNG del cuarto
 recortado (`ContentScale.Crop`) a todo el widget (en 4×2, solo el rincón de la
-izquierda, el 42 % del ancho), con un velo del color de fondo de la identidad al
-55 % abajo; si no, el fondo de siempre (color de la identidad con estrellas,
-neón o lápiz). Sin sesión no hay cuarto.
-- **2×2:** Nori grande abajo a la izquierda; abajo a la derecha, el anillo (64 dp,
-  grosor 6: el arco en `nori_color_acento` y el resto en `nori_color_texto_suave`
-  al 30 %) con «1/3» dentro. El anillo es un `Bitmap` pintado con `Canvas`
-  (`Anillo.kt`): Glance no dibuja arcos.
+izquierda, el 42 % del ancho); solo el 2×1 lleva encima un velo del color de
+fondo de la identidad al 55 % (el 2×2 y el 4×2, el cuarto limpio); si no hay
+cuarto, el fondo de siempre (color de la identidad con estrellas, neón o lápiz).
+Sin sesión no hay cuarto.
+- **2×2:** Nori grande abajo a la izquierda (el 80 % del alto con anillo); arriba
+  a la derecha, el anillo (56 dp, grosor 5: el arco en `nori_color_acento` y el
+  resto en `nori_color_texto_suave` al 30 %) sobre un disco del color de fondo
+  al 65 %, con «1/3» (15 sp, negrita) y «hoy» (10,5 sp) dentro, en dos líneas.
+  El anillo es un `Bitmap` pintado con `Canvas` (`Anillo.kt`): Glance no dibuja
+  arcos. Sin cifras, el texto que toque va también arriba a la derecha.
 - **2×1:** Nori a la izquierda y «1 / 3» grande a la derecha, con «hoy» debajo.
 - **4×2:** el rincón con Nori y, a la derecha, `nori_texto_progreso_corto`
   («1 de 3») y hasta 4 hábitos de `nori_habitos_hoy` (casilla con ✓ si `h`; el
