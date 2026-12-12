@@ -309,7 +309,14 @@ void main() {
       await montarDetalle(tester);
       final antetitulo = find.text(l.detRitmoTitulo.toUpperCase());
       expect(antetitulo, findsOneWidget);
-      mismoRol(estiloDe(tester, antetitulo), temaDe(tester).titleSmall);
+      // H38: el rol, con la firma de la identidad equipada encima.
+      mismoRol(
+        estiloDe(tester, antetitulo),
+        estiloTituloFirma(
+          tester.element(find.byType(Scaffold).first),
+          temaDe(tester).titleSmall,
+        ),
+      );
     });
 
     testWidgets('el panel del ritmo: antetítulo en titleSmall y los nombres '
@@ -317,7 +324,13 @@ void main() {
       await abrirPanel(tester);
       final antetitulo = find.text(l.ritmoDeDondeSale.toUpperCase());
       expect(antetitulo, findsOneWidget);
-      mismoRol(estiloDe(tester, antetitulo), temaDe(tester).titleSmall);
+      mismoRol(
+        estiloDe(tester, antetitulo),
+        estiloTituloFirma(
+          tester.element(find.byType(Scaffold).first),
+          temaDe(tester).titleSmall,
+        ),
+      );
       mismoRol(estiloDe(tester, find.text('Leer')), temaDe(tester).titleMedium);
     });
 

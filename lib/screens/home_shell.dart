@@ -607,6 +607,11 @@ class _HomeShellState extends State<HomeShell> with WidgetsBindingObserver {
                         destinations: [
                           NavigationDestination(
                             icon: const Icon(LucideIcons.house),
+                            selectedIcon: iconoPestanaActiva(
+                              identidad(context),
+                              t,
+                              LucideIcons.house,
+                            ),
                             label: etiquetas[0],
                           ),
                           KeyedSubtree(
@@ -615,6 +620,11 @@ class _HomeShellState extends State<HomeShell> with WidgetsBindingObserver {
                                 : null,
                             child: NavigationDestination(
                               icon: const Icon(LucideIcons.pawPrint),
+                              selectedIcon: iconoPestanaActiva(
+                                identidad(context),
+                                t,
+                                LucideIcons.pawPrint,
+                              ),
                               label: etiquetas[1],
                             ),
                           ),
@@ -624,6 +634,11 @@ class _HomeShellState extends State<HomeShell> with WidgetsBindingObserver {
                                 : null,
                             child: NavigationDestination(
                               icon: const Icon(LucideIcons.listChecks),
+                              selectedIcon: iconoPestanaActiva(
+                                identidad(context),
+                                t,
+                                LucideIcons.listChecks,
+                              ),
                               label: etiquetas[2],
                             ),
                           ),

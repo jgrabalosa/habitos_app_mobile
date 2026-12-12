@@ -11,7 +11,6 @@ import '../services/oferta_widget_nori.dart';
 import '../services/postal_cierre.dart';
 import '../services/app_refresh.dart';
 import 'package:flutter/services.dart';
-import 'package:lucide_icons_flutter/lucide_icons.dart';
 import 'package:in_app_review/in_app_review.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 import '../models/habito.dart';
@@ -1447,35 +1446,16 @@ class _DashboardScreenState extends State<DashboardScreen>
     Widget? ayuda,
     Color? acento,
   }) {
-    final estilo = Theme.of(
-      context,
-    ).textTheme.titleSmall?.copyWith(color: t.text);
-    // Con letra grande el contador baja de línea en vez de desbordar.
-    return Row(
-      children: [
-        Expanded(
-          child: Wrap(
-            crossAxisAlignment: WrapCrossAlignment.center,
-            spacing: AppSpacing.sm,
-            runSpacing: AppSpacing.xs,
-            children: [
-              Antetitulo(titulo, color: acento ?? t.textMuted),
-              ?ayuda,
-              Text(l.dashSeccionContador(hechos, total), style: estilo),
-            ],
-          ),
-        ),
-        IconButton(
-          icon: Icon(plegada ? LucideIcons.chevronDown : LucideIcons.chevronUp),
-          iconSize: 20,
-          visualDensity: VisualDensity.compact,
-          color: t.textMuted,
-          tooltip: plegada
-              ? l.a11yDesplegarSeccion(titulo)
-              : l.a11yPlegarSeccion(titulo),
-          onPressed: alPlegar,
-        ),
-      ],
+    return TituloSeccion(
+      titulo: titulo,
+      contador: l.dashSeccionContador(hechos, total),
+      tooltip: plegada
+          ? l.a11yDesplegarSeccion(titulo)
+          : l.a11yPlegarSeccion(titulo),
+      plegada: plegada,
+      alPlegar: alPlegar,
+      ayuda: ayuda,
+      acento: acento,
     );
   }
 
