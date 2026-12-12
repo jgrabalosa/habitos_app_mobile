@@ -4,6 +4,7 @@
 
 ### Cambios
 
+- Cada identidad firma sus títulos de sección y su pestaña activa: Profundidad, estrellita, línea dorada y un punto con resplandor; Neotokyo+, neón; Dulce, subrayado y trazo a lápiz. Propuesta para probar en el móvil (H38).
 - El Menú recupera su toque de antes: iconos en el color de las monedas, un filo corto que se desvanece por los lados como separador, y entradas algo más pequeñas (H37).
 - Las pistas de Nori llegan al cuarto (con la misma regla: una vez por cuenta, una al día, nunca con la guía) y Hoy estrena una tras un logro: «¡Una serie nueva! En Menú › Mis logros las tienes todas.» (T-208).
 - «Cómo funciona» pasa a ocho apartados, en el orden de la app (Hoy, Tus hábitos, Nori y su cuarto, Monedas y tienda, Logros, El ritmo, Nori en tu pantalla, Tu cuenta), y «Ver otra vez la pista» pasa a «Ver otra vez la guía» (T-206).

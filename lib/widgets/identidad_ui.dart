@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:lucide_icons_flutter/lucide_icons.dart';
 import 'package:norday_flutter_core/norday_flutter_core.dart';
 
 /// Las tres piezas de la pantalla Hoy que cambian con la identidad equipada:
@@ -92,18 +93,110 @@ class Antetitulo extends StatelessWidget {
   final Color? color;
   final TextAlign? textAlign;
 
-  const Antetitulo(this.texto, {super.key, this.color, this.textAlign});
+  /// Si va dentro de [TituloConFirma] (H38). Falso cuando quien lo usa ya lo
+  /// envuelve (el título de sección de Hoy) o no cabe un `Row` con `Spacer`.
+  /// Centrado, nunca lleva firma: ni línea ni marca (la tarjeta de la semana).
+  final bool conFirma;
+
+  const Antetitulo(
+    this.texto, {
+    super.key,
+    this.color,
+    this.textAlign,
+    this.conFirma = true,
+  });
 
   @override
   Widget build(BuildContext context) {
     final t = tokens(context);
-    return Text(
+    final base = Theme.of(
+      context,
+    ).textTheme.titleSmall?.copyWith(color: color ?? t.textMuted);
+    // Centrado (la tarjeta de la semana): sin firma, ni línea ni marca ni el
+    // estilo, que descentraría el texto.
+    final sinFirma = textAlign == TextAlign.center;
+    final cabecera = Text(
       texto.toUpperCase(),
       semanticsLabel: texto,
       textAlign: textAlign,
-      style: Theme.of(
-        context,
-      ).textTheme.titleSmall?.copyWith(color: color ?? t.textMuted),
+      style: sinFirma ? base : estiloTituloFirma(context, base),
+    );
+    if (!conFirma || sinFirma) return cabecera;
+    return TituloConFirma(titulo: cabecera);
+  }
+}
+
+/// El título de una sección de Hoy: nombre, «1 de 4» y el botón de plegar.
+///
+/// H38: el grupo (nombre, ayuda y contador) va dentro de la firma de la
+/// identidad, sin línea: a la derecha ya está el botón de plegar y nada se
+/// mueve de sitio. Con letra grande el contador baja de línea en vez de
+/// desbordar.
+class TituloSeccion extends StatelessWidget {
+  final String titulo;
+  final String contador;
+  final String tooltip;
+  final bool plegada;
+  final VoidCallback alPlegar;
+  final Widget? ayuda;
+  final Color? acento;
+
+  const TituloSeccion({
+    super.key,
+    required this.titulo,
+    required this.contador,
+    required this.tooltip,
+    required this.plegada,
+    required this.alPlegar,
+    this.ayuda,
+    this.acento,
+  });
+
+  @override
+  Widget build(BuildContext context) {
+    final t = tokens(context);
+    final estilo = Theme.of(
+      context,
+    ).textTheme.titleSmall?.copyWith(color: t.text);
+    return Row(
+      children: [
+        Expanded(
+          child: TituloConFirma(
+            linea: false,
+            titulo: Wrap(
+              crossAxisAlignment: WrapCrossAlignment.center,
+              // Sin `spacing`: Dulce mide el grupo con IntrinsicWidth y el
+              // `Wrap` no cuenta su `spacing` ahí (el contador bajaba de
+              // línea). La separación va como relleno, que sí se mide.
+              runSpacing: AppSpacing.xs,
+              children: [
+                Padding(
+                  padding: const EdgeInsets.only(right: AppSpacing.sm),
+                  child: Antetitulo(
+                    titulo,
+                    color: acento ?? t.textMuted,
+                    conFirma: false,
+                  ),
+                ),
+                if (ayuda != null)
+                  Padding(
+                    padding: const EdgeInsets.only(right: AppSpacing.sm),
+                    child: ayuda,
+                  ),
+                Text(contador, style: estilo),
+              ],
+            ),
+          ),
+        ),
+        IconButton(
+          icon: Icon(plegada ? LucideIcons.chevronDown : LucideIcons.chevronUp),
+          iconSize: 20,
+          visualDensity: VisualDensity.compact,
+          color: t.textMuted,
+          tooltip: tooltip,
+          onPressed: alPlegar,
+        ),
+      ],
     );
   }
 }
@@ -202,18 +295,17 @@ NavigationBarThemeData barraNavegacionIdentidad(
   TextStyle? estiloEtiqueta,
 ) {
   final ({ShapeBorder forma, Color color}) indicador = switch (id.forma) {
-    // Profundidad — pastilla redondeada con el radio de la identidad.
+    // Profundidad (H38) — sin píldora: la marca es el punto con resplandor
+    // del icono activo (ver [iconoPestanaActiva]).
     FormaIdentidad.glass => (
       forma: formaIdentidad(id, radio: id.radioSecundario),
-      color: t.primary.withValues(alpha: 0.18),
+      color: Colors.transparent,
     ),
-    // Neotokyo+ — el mismo corte de esquina de las tarjetas, con filo.
+    // Neotokyo+ (H38) — sin píldora ni filo: la marca es el resplandor del
+    // icono activo.
     FormaIdentidad.chamfer => (
-      forma: BordeChaflan(
-        chaflan: id.chaflan,
-        side: BorderSide(color: t.primary, width: 1.2),
-      ),
-      color: t.primary.withValues(alpha: 0.20),
+      forma: BordeChaflan(chaflan: id.chaflan),
+      color: Colors.transparent,
     ),
     // Dulce — la pestaña elegida va a lápiz, con el sombreado a rayas dentro:
     // sin relleno liso, como en la maqueta.
@@ -254,6 +346,83 @@ NavigationBarThemeData barraNavegacionIdentidad(
       ),
     ),
   );
+}
+
+// Propuesta H38 para probar en el móvil: lo ajustable, aquí.
+
+/// Diámetro del punto bajo el icono activo de Profundidad.
+const double pestanaPuntoTamano = 5;
+
+/// Opacidad y difuminado del resplandor del punto de Profundidad.
+const double pestanaPuntoAlfaResplandor = 0.8;
+const double pestanaPuntoDifuminado = 8;
+
+/// Opacidad y difuminado del resplandor del icono activo de Neotokyo+.
+const double pestanaNeonAlfa = 0.7;
+const double pestanaNeonDifuminado = 10;
+
+/// Ancho y alto del trazo bajo el icono activo de Dulce.
+const double pestanaTrazoAncho = 14;
+const double pestanaTrazoAlto = 2;
+
+/// El icono de una pestaña activa con la marca de la identidad (H38):
+/// Profundidad, el icono y un punto con resplandor, en el color de las
+/// monedas; Neotokyo+, el icono con resplandor de neón; Dulce, el icono y un
+/// trazo corto a lápiz (la píldora del indicador sigue). Sin texto: la
+/// semántica de la pestaña no cambia.
+Widget iconoPestanaActiva(
+  IdentidadPaleta id,
+  TokensContextuales t,
+  IconData icono,
+) {
+  Widget marca(Color color, {List<BoxShadow>? sombra, double? ancho}) =>
+      ExcludeSemantics(
+        child: Container(
+          key: const ValueKey('pestanaMarca'),
+          width: ancho ?? pestanaPuntoTamano,
+          height: ancho == null ? pestanaPuntoTamano : pestanaTrazoAlto,
+          decoration: BoxDecoration(
+            color: color,
+            borderRadius: BorderRadius.circular(999),
+            boxShadow: sombra,
+          ),
+        ),
+      );
+  return switch (id.fondo) {
+    FondoIdentidadTipo.cielo => Column(
+      mainAxisSize: MainAxisSize.min,
+      children: [
+        Icon(icono, color: t.points),
+        const SizedBox(height: 1),
+        marca(
+          t.points,
+          sombra: [
+            BoxShadow(
+              color: t.points.withValues(alpha: pestanaPuntoAlfaResplandor),
+              blurRadius: pestanaPuntoDifuminado,
+            ),
+          ],
+        ),
+      ],
+    ),
+    FondoIdentidadTipo.ciudad => Icon(
+      icono,
+      color: t.primary,
+      shadows: [
+        Shadow(
+          color: t.primary.withValues(alpha: pestanaNeonAlfa),
+          blurRadius: pestanaNeonDifuminado,
+        ),
+      ],
+    ),
+    FondoIdentidadTipo.acumulacion => Column(
+      mainAxisSize: MainAxisSize.min,
+      children: [
+        Icon(icono, color: t.primaryTrazo),
+        marca(t.primaryTrazo, ancho: pestanaTrazoAncho),
+      ],
+    ),
+  };
 }
 
 /// Cómo se pinta una celda de heatmap en esta identidad.
