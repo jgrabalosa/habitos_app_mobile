@@ -30,5 +30,12 @@ const List<String> receptoresWidgetNori = [
 /// Arranca el servicio que escribe los datos del widget de Nori. Se llama en
 /// `main()`, después de [registrarTextosHabits], antes de `runApp`.
 void iniciarWidgetHabits() {
-  WidgetNori.iniciar(nombresAndroid: receptoresWidgetNori);
+  WidgetNori.iniciar(
+    nombresAndroid: receptoresWidgetNori,
+    receptoresPorTamano: {
+      TamanoWidgetNori.mediano: receptorWidgetNori,
+      TamanoWidgetNori.pequeno: receptorWidgetNoriPequeno,
+      TamanoWidgetNori.grande: receptorWidgetNoriAncho,
+    },
+  );
 }

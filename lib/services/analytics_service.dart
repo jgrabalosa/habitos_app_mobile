@@ -267,10 +267,14 @@ class AnalyticsHabitos {
     }
   }
 
-  /// El widget de Nori pasa de no estar añadido a estarlo.
-  static Future<void> widgetAnadido() async {
+  /// El widget de Nori pasa de no estar añadido a estarlo. [tamanos] son los
+  /// tamaños puestos, ordenados y unidos por comas (`grande,mediano`); vacío,
+  /// no se manda.
+  static Future<void> widgetAnadido({String tamanos = ''}) async {
     try {
-      await enviarEvento('widget_anadido', {});
+      await enviarEvento('widget_anadido', {
+        if (tamanos.isNotEmpty) 'tamanos': tamanos,
+      });
     } catch (e) {
       debugPrint('Analytics: no se registró widget_anadido: $e');
     }

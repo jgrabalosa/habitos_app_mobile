@@ -3,6 +3,7 @@ import 'dart:async';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:habitos_app_mobile/services/analytics_service.dart';
 import 'package:habitos_app_mobile/services/medir_widget_nori.dart';
+import 'package:norday_flutter_core/norday_flutter_core.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
 /// Qué se mide del widget de Nori (T-009h), con los seams y sin plataforma.
@@ -97,6 +98,28 @@ void main() {
         await MedirWidgetNori.comprobar();
         expect(de('widget_anadido'), hasLength(1));
         expect(propiedades.last, (nombre: 'tiene_widget', valor: 'si'));
+      },
+    );
+
+    test('widget_anadido lleva los tamaños puestos, ordenados', () async {
+      MedirWidgetNori.tamanosPuestos = () async => {
+        TamanoWidgetNori.mediano,
+        TamanoWidgetNori.grande,
+      };
+      tiene = true;
+      await MedirWidgetNori.comprobar();
+      expect(de('widget_anadido'), [
+        {'tamanos': 'grande,mediano'},
+      ]);
+    });
+
+    test(
+      'si no se pueden saber los tamaños, widget_anadido va sin ellos',
+      () async {
+        MedirWidgetNori.tamanosPuestos = () async => throw StateError('x');
+        tiene = true;
+        await MedirWidgetNori.comprobar();
+        expect(de('widget_anadido').single, isEmpty);
       },
     );
 

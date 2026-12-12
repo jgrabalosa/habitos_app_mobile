@@ -38,6 +38,23 @@ void main() {
     },
   );
 
+  test('cada receptor queda en su tamaño', () async {
+    WidgetNori.repintar = (nombre) async {};
+    WidgetNori.esAndroid = () => true;
+    WidgetNori.clasesInstaladas = () async => [receptorWidgetNoriAncho];
+    iniciarWidgetHabits();
+    await WidgetNori.pendiente;
+
+    expect(WidgetNori.tamanosDisponibles, TamanoWidgetNori.values);
+    expect(await WidgetNori.tamanosPuestos(), {TamanoWidgetNori.grande});
+
+    WidgetNori.clasesInstaladas = () async => [receptorWidgetNoriPequeno];
+    expect(await WidgetNori.tamanosPuestos(), {TamanoWidgetNori.pequeno});
+
+    WidgetNori.clasesInstaladas = () async => [receptorWidgetNori];
+    expect(await WidgetNori.tamanosPuestos(), {TamanoWidgetNori.mediano});
+  });
+
   test('los receptores se pasan con su nombre completo, no el corto', () {
     expect(receptorWidgetNori, 'com.norday.habitos.widget.NoriWidgetReceiver');
     for (final nombre in receptoresWidgetNori) {

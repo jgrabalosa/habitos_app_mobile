@@ -1029,6 +1029,10 @@
   "@eliminarCuentaCuerpo": {
     "description": "Perfil del core: primera confirmación de borrado de cuenta (TextosApp.eliminarCuenta)"
   },
+  "widgetGrandeLinea": "Tus hábitos de hoy. Tócalos para marcarlos sin abrir la app.",
+  "@widgetGrandeLinea": {
+    "description": "Hoja del widget de Nori del core: línea del tamaño grande (TextosApp.widgetGrande)"
+  },
   "minEmpezarSesion": "Empezar sesión",
   "@minEmpezarSesion": {
     "description": "Panel de minutos: botón que abre Norday Focus con este hábito como destino"
