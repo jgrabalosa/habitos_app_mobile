@@ -526,7 +526,7 @@ Sin sesión no hay cuarto.
   lanza `MarcarHabitoAction`, que manda
   `HomeWidgetBackgroundIntent.getBroadcast(nordayhabitos://marcar?id=<id>)` al
   receptor de `home_widget` (declarado en el manifiesto); **no marca nada** en
-  Kotlin ni llama al backend: marcar es del callback de Dart (T-250). Lo demás
+  Kotlin ni llama al backend: marcar es del callback de Dart (T-250, abajo). Lo demás
   (hecho, de minutos, semanal ya marcado, sin id) y todo lo que no es una fila
   abren la app. El 2×1 y el 2×2 solo abren la app.
 
@@ -542,6 +542,34 @@ de minutos y no un semanal ya marcado hoy) y, solo en un diario de veces con met
 mayor que 1, `completados` y `meta` (`c`, `m`). El core se queda con 20 y solo
 escribe los del día de hoy. `QuePintar.parsearHabitos` acepta también el JSON
 viejo (sin `i`/`t`/`c`/`m`).
+
+**Marcar desde el widget (H44, T-250).** Cambia lo de T-009: desde el 4×2 sí se
+marca. `main()` registra `marcarDesdeWidget` (`services/marcar_desde_widget.dart`)
+con `HomeWidget.registerInteractivityCallback` (Android; sin esperar, un fallo
+solo se anota). Corre en un isolate propio, sin `main()` ni pantalla, y no abre
+la app ni lanza ninguna `Activity`. Con `nordayhabitos://marcar?id=<id>`:
+
+1. Lee `nori_habitos_hoy` y `nori_progreso_fecha`. Si la fecha no es hoy (local),
+   el hábito no está o no es `t: true`, solo repinta los tres receptores.
+2. **Al momento:** en el JSON, `c += 1` si lleva `c`/`m`; `h = true` y `t = false`
+   si no lleva `c`/`m` o `c` llega a `m`. Si queda hecho, `nori_hechos += 1` y
+   `nori_avance = hechos / total`. Guarda y repinta.
+3. **Al servidor:** `ApiServiceHabitos.completarHabito(id)` (de veces: sin
+   `minutos`, `clave` ni fecha; el servidor resuelve hoy en la zona del usuario).
+   Sin token, no se llama y se deshace el paso 2.
+4. **Si falla**, deshace el paso 2 sobre lo que haya entonces en el almacén,
+   guarda `nori_aviso_widget` (hora local, ISO) y repinta. Si va bien no hace
+   más: Hoy lo recarga y vuelve a publicar la próxima vez que se abra la app.
+
+Un segundo toque al mismo hábito con el primero en vuelo se ignora (un `Set` de
+ids en memoria). **No hace** ni sonido, ni celebración, ni Analytics; las monedas
+y los logros los da el servidor igual. No marca hábitos de minutos ni con fecha.
+
+**El aviso:** si `nori_aviso_widget` es de hace menos de 2 minutos, el subtítulo
+de la cabecera del 4×2 dice «No se pudo marcar» (`widget_nori_no_se_pudo`) en el
+color suave, en lugar de «hábitos hoy». Más viejo, nada; no se borra.
+Tests: `test/marcar_desde_widget_test.dart` (con el almacén y el servidor
+sustituibles, `@visibleForTesting`).
 
 ## Dónde se ofrece el widget de Nori (T-009g)
 

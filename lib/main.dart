@@ -14,6 +14,7 @@ import 'l10n/textos_habits.dart';
 import 'entorno.dart';
 import 'orientacion.dart';
 import 'services/crashlytics_service.dart';
+import 'services/marcar_desde_widget.dart';
 import 'services/medir_widget_nori.dart';
 import 'services/widget_habits.dart';
 import 'package:shared_preferences/shared_preferences.dart';
@@ -43,6 +44,8 @@ void main() async {
   // El widget de Nori lee lo que el core deja con home_widget: hay que
   // arrancarlo aquí, después de los textos (los escribe al arrancar).
   iniciarWidgetHabits();
+  // Marcar desde el widget 4×2 (T-250): el toque llega en segundo plano.
+  registrarMarcarDesdeWidget();
   // Cada vez que la app vuelve a primer plano, si está por debajo de la
   // versión mínima que da el backend, se bloquea hasta actualizar. El
   // arranque lo comprueba el splash.

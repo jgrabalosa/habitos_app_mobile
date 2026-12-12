@@ -52,7 +52,9 @@ import es.antonborri.home_widget.HomeWidgetGlanceState
 import es.antonborri.home_widget.HomeWidgetGlanceStateDefinition
 import es.antonborri.home_widget.actionStartActivity
 import io.flutter.FlutterInjector
+import java.time.Duration
 import java.time.LocalDate
+import java.time.LocalDateTime
 
 /**
  * El widget de Nori (T-009a). No calcula nada: lee las claves que deja
@@ -171,6 +173,7 @@ class NoriWidget(private val diseno: Diseno = Diseno.DOS_DOS) : GlanceAppWidget(
                     pintado = pintado,
                     sinSesion = sinSesion,
                     textoSinSesion = textoSinSesion,
+                    avisoNoSePudo = hayAvisoReciente(prefs),
                     margen = margen,
                     colorTexto = colorTexto,
                     colorTextoSuave = colorTextoSuave,
@@ -386,6 +389,7 @@ class NoriWidget(private val diseno: Diseno = Diseno.DOS_DOS) : GlanceAppWidget(
         pintado: Pintado,
         sinSesion: Boolean,
         textoSinSesion: String,
+        avisoNoSePudo: Boolean,
         margen: Dp,
         colorTexto: Int,
         colorTextoSuave: Int,
@@ -445,7 +449,7 @@ class NoriWidget(private val diseno: Diseno = Diseno.DOS_DOS) : GlanceAppWidget(
                     )
                     return@Column
                 }
-                Cabecera(context, pintado, colorTexto, colorTextoSuave, colorHecho)
+                Cabecera(context, pintado, colorTexto, colorTextoSuave, colorHecho, avisoNoSePudo)
                 if (pintado.habitos.isEmpty()) {
                     pintado.frase?.let {
                         Spacer(modifier = GlanceModifier.height(4.dp))
@@ -484,6 +488,7 @@ class NoriWidget(private val diseno: Diseno = Diseno.DOS_DOS) : GlanceAppWidget(
         colorTexto: Int,
         colorTextoSuave: Int,
         colorHecho: Int,
+        avisoNoSePudo: Boolean,
     ) {
         if (!pintado.hayCifras) {
             pintado.textoProgresoCorto?.let {
@@ -505,7 +510,9 @@ class NoriWidget(private val diseno: Diseno = Diseno.DOS_DOS) : GlanceAppWidget(
         } else {
             pintado.textoProgresoCorto ?: pintado.cifrasEspaciadas ?: ""
         }
-        val subtitulo = if (todoHecho) {
+        val subtitulo = if (avisoNoSePudo) {
+            context.getString(R.string.widget_nori_no_se_pudo)
+        } else if (todoHecho) {
             context.getString(R.string.widget_nori_x_de_y_hoy, pintado.hechos, pintado.total)
         } else {
             context.getString(R.string.widget_nori_habitos_hoy)
@@ -808,6 +815,22 @@ class NoriWidget(private val diseno: Diseno = Diseno.DOS_DOS) : GlanceAppWidget(
         return Bitmap.createBitmap(original, minX, minY, maxX - minX + 1, maxY - minY + 1)
     }
 
+    /**
+     * Si Dart guardó `nori_aviso_widget` (la hora local en ISO, sin zona) hace
+     * menos de [MINUTOS_AVISO] minutos: un toque que no se pudo marcar. Más viejo,
+     * ilegible o del futuro: no hay aviso.
+     */
+    private fun hayAvisoReciente(prefs: android.content.SharedPreferences): Boolean {
+        val crudo = prefs.getString(CLAVE_AVISO_WIDGET, null) ?: return false
+        return try {
+            val hora = LocalDateTime.parse(crudo)
+            val pasado = Duration.between(hora, LocalDateTime.now())
+            !pasado.isNegative && pasado < Duration.ofMinutes(MINUTOS_AVISO)
+        } catch (e: Exception) {
+            false
+        }
+    }
+
     /** Un entero aunque Dart lo haya guardado como Int o como Long (los ARGB). */
     private fun android.content.SharedPreferences.entero(clave: String): Int? =
         (all[clave] as? Number)?.toInt()
@@ -819,6 +842,8 @@ class NoriWidget(private val diseno: Diseno = Diseno.DOS_DOS) : GlanceAppWidget(
         const val CLAVE_TOTAL = "nori_total"
         const val CLAVE_IMAGEN_CUARTO = "nori_imagen_cuarto"
         const val CLAVE_HABITOS_HOY = "nori_habitos_hoy"
+        const val CLAVE_AVISO_WIDGET = "nori_aviso_widget"
+        const val MINUTOS_AVISO = 2L
         const val CLAVE_COLOR_FONDO = "nori_color_fondo"
         const val CLAVE_COLOR_TEXTO = "nori_color_texto"
         const val CLAVE_COLOR_ACENTO = "nori_color_acento"
