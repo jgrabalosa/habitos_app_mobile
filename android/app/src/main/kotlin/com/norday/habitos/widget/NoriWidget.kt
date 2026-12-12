@@ -14,10 +14,14 @@ import androidx.glance.GlanceModifier
 import androidx.glance.Image
 import androidx.glance.ImageProvider
 import androidx.glance.LocalSize
+import androidx.glance.action.actionParametersOf
 import androidx.glance.action.clickable
 import androidx.glance.appwidget.GlanceAppWidget
 import androidx.glance.appwidget.SizeMode
+import androidx.glance.appwidget.action.actionRunCallback
 import androidx.glance.appwidget.cornerRadius
+import androidx.glance.appwidget.lazy.LazyColumn
+import androidx.glance.appwidget.lazy.items
 import androidx.glance.appwidget.provideContent
 import androidx.glance.background
 import androidx.glance.currentState
@@ -61,13 +65,15 @@ import java.time.LocalDate
  *  - 2×1 («Nori pequeño»): Nori a la izquierda y «1 / 3» grande a la derecha.
  *  - 2×2 («Nori», el de siempre): Nori de pie abajo a la izquierda y, arriba a la
  *    derecha, el anillo con «1/3» y «hoy» dentro.
- *  - 4×2 («Nori y tus hábitos»): a la izquierda, el rincón del cuarto con Nori;
- *    a la derecha, «1 de 3» y hasta 4 hábitos de hoy con su marca.
+ *  - 4×2 («Nori y tus hábitos», T-249): una sola pieza; a la izquierda, el rincón
+ *    del cuarto con Nori, fundido por la derecha; a la derecha, «1 de 5» y una
+ *    lista de hasta 20 hábitos que se desplaza (casilla redonda, nombre y «c/m»).
+ *    Tocar un hábito pendiente avisa a Dart para marcarlo; se estira hacia abajo.
  *
  * Fondo: el PNG del cuarto (`nori_imagen_cuarto`) recortado, limpio (solo el 2×1
  * lleva un velo del color de la identidad al 55 %); sin él, el de siempre (color y estrellas).
  * Sin sesión, el huevo dormido y un texto propio. Tocar en cualquier parte abre
- * la app; desde el widget no se marca nada.
+ * la app; solo las filas `tocable` del 4×2 marcan (el trabajo lo hace Dart, T-250).
  */
 class NoriWidget(private val diseno: Diseno = Diseno.DOS_DOS) : GlanceAppWidget() {
 
@@ -95,7 +101,8 @@ class NoriWidget(private val diseno: Diseno = Diseno.DOS_DOS) : GlanceAppWidget(
         val colorExito = prefs.entero(CLAVE_COLOR_EXITO)
         val colorHecho = EstiloWidget.colorHecho(colorExito, colorAcento)
 
-        val dibujo = leerDibujo(context, pintado)
+        // Con todo hecho, el 4×2 enseña a Nori exultante (si hay imagen de ese ánimo).
+        val dibujo = leerDibujo(context, pintado, exultante = diseno == Diseno.CUATRO_DOS && pintado.todoHecho)
         val cuarto = pintado.rutaCuarto?.let { BitmapFactory.decodeFile(it) }
         val sinSesion = pintado.estado == EstadoWidget.SIN_SESION
         val textoSinSesion = context.getString(R.string.widget_nori_sin_sesion)
@@ -156,10 +163,11 @@ class NoriWidget(private val diseno: Diseno = Diseno.DOS_DOS) : GlanceAppWidget(
                     colorTextoSuave = colorTextoSuave,
                 )
                 Diseno.CUATRO_DOS -> DisenoCuatroDos(
+                    context = context,
                     dibujo = dibujo,
                     cuarto = if (sinSesion) null else cuarto,
                     ancho = tamano.width,
-                    colorFondo = colorFondo,
+                    alto = tamano.height,
                     pintado = pintado,
                     sinSesion = sinSesion,
                     textoSinSesion = textoSinSesion,
@@ -167,6 +175,7 @@ class NoriWidget(private val diseno: Diseno = Diseno.DOS_DOS) : GlanceAppWidget(
                     colorTexto = colorTexto,
                     colorTextoSuave = colorTextoSuave,
                     colorHecho = colorHecho,
+                    colorAcento = colorAcento,
                 )
             }
         }
@@ -354,16 +363,26 @@ class NoriWidget(private val diseno: Diseno = Diseno.DOS_DOS) : GlanceAppWidget(
     }
 
     /**
-     * 4×2: a la izquierda, el rincón del cuarto (el 42 % del ancho) con Nori; a
-     * la derecha, «1 de 3» y hasta 4 hábitos de hoy, cada uno con su casilla (✓ si
-     * está hecho) y su nombre en una línea. Sin hábitos, la frase de hoy.
+     * 4×2 (H44, T-249): una sola pieza. A la izquierda, el rincón del cuarto (el
+     * 42 % del ancho) con Nori; el cuarto es un `Bitmap` con el borde derecho
+     * fundido al fondo ([Rincon]), sin esquina propia por la derecha, y debajo va el
+     * color de fondo de la identidad en todo el widget. A la derecha:
+     *  - la cabecera, arriba a la izquierda (16 dp de margen arriba): «1 de 5» y
+     *    «hábitos hoy» debajo; con todo hecho, «¡Todo hecho!» en el color de lo
+     *    hecho y «3 de 3 hábitos hoy» (y Nori `exultante` si hay imagen); sin cifras,
+     *    el texto de hoy;
+     *  - debajo (8 dp), la lista de hábitos: un `LazyColumn` que ocupa el resto del
+     *    alto y se desplaza. Cada fila ([FilaHabito]) es tocable entera: marca (avisa
+     *    a Dart) si es `tocable`, y si no abre la app.
+     * Sin hábitos, la frase de hoy ocupa el sitio de la lista.
      */
     @Composable
     private fun DisenoCuatroDos(
+        context: Context,
         dibujo: Bitmap?,
         cuarto: Bitmap?,
         ancho: Dp,
-        colorFondo: Int,
+        alto: Dp,
         pintado: Pintado,
         sinSesion: Boolean,
         textoSinSesion: String,
@@ -371,14 +390,25 @@ class NoriWidget(private val diseno: Diseno = Diseno.DOS_DOS) : GlanceAppWidget(
         colorTexto: Int,
         colorTextoSuave: Int,
         colorHecho: Int,
+        colorAcento: Int,
     ) {
         val anchoRincon = ancho * FRACCION_RINCON
+        val densidad = context.resources.displayMetrics.density
+        // El rincón, ya recortado y con el fundido, al tamaño exacto que ocupa.
+        val rincon = cuarto?.let {
+            Rincon.dibujar(
+                it,
+                (anchoRincon.value * densidad).toInt(),
+                (alto.value * densidad).toInt(),
+                (Rincon.FUNDIDO_DP * densidad).toInt(),
+            )
+        }
         Row(modifier = GlanceModifier.fillMaxSize()) {
             Box(
                 modifier = GlanceModifier.width(anchoRincon).fillMaxHeight(),
                 contentAlignment = Alignment.BottomCenter,
             ) {
-                cuarto?.let {
+                rincon?.let {
                     Image(
                         provider = ImageProvider(it),
                         contentDescription = null,
@@ -397,12 +427,11 @@ class NoriWidget(private val diseno: Diseno = Diseno.DOS_DOS) : GlanceAppWidget(
             }
             Column(
                 modifier = GlanceModifier.defaultWeight().fillMaxHeight().padding(
-                    start = ESPACIO,
-                    end = ESPACIO,
-                    top = margen * 2,
-                    bottom = margen * 2,
+                    start = SEPARACION_FUNDIDO,
+                    end = MARGEN_DERECHO_LISTA,
+                    top = MARGEN_CABECERA,
                 ),
-                verticalAlignment = Alignment.CenterVertically,
+                verticalAlignment = Alignment.Top,
                 horizontalAlignment = Alignment.Start,
             ) {
                 if (sinSesion) {
@@ -416,17 +445,7 @@ class NoriWidget(private val diseno: Diseno = Diseno.DOS_DOS) : GlanceAppWidget(
                     )
                     return@Column
                 }
-                pintado.textoProgresoCorto?.let {
-                    Text(
-                        text = it,
-                        style = TextStyle(
-                            color = ColorProvider(Color(colorTexto)),
-                            fontSize = EstiloWidget.LETRA_GRANDE_SP.sp,
-                            fontWeight = FontWeight.Bold,
-                        ),
-                        maxLines = 1,
-                    )
-                }
+                Cabecera(context, pintado, colorTexto, colorTextoSuave, colorHecho)
                 if (pintado.habitos.isEmpty()) {
                     pintado.frase?.let {
                         Spacer(modifier = GlanceModifier.height(4.dp))
@@ -440,63 +459,138 @@ class NoriWidget(private val diseno: Diseno = Diseno.DOS_DOS) : GlanceAppWidget(
                         )
                     }
                 } else {
-                    Spacer(modifier = GlanceModifier.height(4.dp))
-                    pintado.habitos.forEach { h ->
-                        FilaHabito(h, colorFondo, colorTexto, colorTextoSuave, colorHecho)
+                    Spacer(modifier = GlanceModifier.height(SEPARACION_LISTA))
+                    LazyColumn(modifier = GlanceModifier.fillMaxWidth().defaultWeight()) {
+                        items(pintado.habitos) { h ->
+                            FilaHabito(context, h, colorTexto, colorTextoSuave, colorHecho)
+                        }
                     }
                 }
             }
         }
+        // El filo de Neotokyo+ va por encima del rincón, como en los demás tamaños.
+        if (pintado.fondo == FondoWidget.NEOTOKYO && rincon != null) MarcoNeon(colorAcento)
     }
 
     /**
-     * Un hábito: la casilla redonda (llena en el color de lo hecho y con el check
-     * dibujado si está hecho; un aro si no) y su nombre en una línea, con puntos
-     * suspensivos. Hecho, el nombre va tachado y más suave, como en la app.
+     * La cabecera del 4×2: con cifras, «1 de 5» (17 sp, negrita) y «hábitos hoy»
+     * (12 sp, suave) debajo; con todo hecho, «¡Todo hecho!» en el color de lo hecho
+     * y «3 de 3 hábitos hoy». Sin cifras (día nuevo), el texto de hoy en su sitio.
      */
     @Composable
-    private fun FilaHabito(h: HabitoWidget, colorFondo: Int, colorTexto: Int, colorTextoSuave: Int, colorHecho: Int) {
+    private fun Cabecera(
+        context: Context,
+        pintado: Pintado,
+        colorTexto: Int,
+        colorTextoSuave: Int,
+        colorHecho: Int,
+    ) {
+        if (!pintado.hayCifras) {
+            pintado.textoProgresoCorto?.let {
+                Text(
+                    text = it,
+                    style = TextStyle(
+                        color = ColorProvider(Color(colorTexto)),
+                        fontSize = EstiloWidget.LETRA_PEQUENA_SP.sp,
+                        fontWeight = FontWeight.Medium,
+                    ),
+                    maxLines = 2,
+                )
+            }
+            return
+        }
+        val todoHecho = pintado.todoHecho
+        val titular = if (todoHecho) {
+            context.getString(R.string.widget_nori_todo_hecho)
+        } else {
+            pintado.textoProgresoCorto ?: pintado.cifrasEspaciadas ?: ""
+        }
+        val subtitulo = if (todoHecho) {
+            context.getString(R.string.widget_nori_x_de_y_hoy, pintado.hechos, pintado.total)
+        } else {
+            context.getString(R.string.widget_nori_habitos_hoy)
+        }
+        Text(
+            text = titular,
+            style = TextStyle(
+                color = ColorProvider(Color(if (todoHecho) colorHecho else colorTexto)),
+                fontSize = EstiloWidget.LETRA_CABECERA_SP.sp,
+                fontWeight = FontWeight.Bold,
+            ),
+            maxLines = 1,
+        )
+        Text(
+            text = subtitulo,
+            style = TextStyle(
+                color = ColorProvider(Color(colorTextoSuave)),
+                fontSize = EstiloWidget.LETRA_PEQUENA_SP.sp,
+            ),
+            maxLines = 1,
+        )
+    }
+
+    /**
+     * Un hábito del 4×2 (31 dp de alto): la casilla de [Casilla] (aro vacío,
+     * aro a medias o círculo con check), el nombre a 10 dp en 14 sp y una línea con
+     * puntos suspensivos (hecho: suave y tachado) y, a la derecha, «c/m» si lleva
+     * veces. La fila entera es la zona tocable: `tocable` y con id avisa a Dart
+     * ([MarcarHabitoAction], que no marca nada aquí); lo demás abre la app.
+     */
+    @Composable
+    private fun FilaHabito(
+        context: Context,
+        h: HabitoWidget,
+        colorTexto: Int,
+        colorTextoSuave: Int,
+        colorHecho: Int,
+    ) {
+        val id = h.id
+        val accion = if (h.tocable && id != null) {
+            actionRunCallback<MarcarHabitoAction>(actionParametersOf(CLAVE_ID_HABITO to id))
+        } else {
+            actionStartActivity<MainActivity>(context)
+        }
+        val fraccion = if (h.completados != null && h.meta != null && h.meta > 0) {
+            h.completados.toFloat() / h.meta
+        } else {
+            0f
+        }
         Row(
-            modifier = GlanceModifier.fillMaxWidth().padding(vertical = 2.dp),
+            modifier = GlanceModifier
+                .fillMaxWidth()
+                .height(EstiloWidget.FILA_HABITO_DP.dp)
+                .clickable(onClick = accion),
             verticalAlignment = Alignment.CenterVertically,
         ) {
-            Box(
+            Image(
+                provider = ImageProvider(
+                    Casilla.dibujar(context, h.estadoCasilla, fraccion, colorHecho, colorTextoSuave),
+                ),
+                contentDescription = null,
                 modifier = GlanceModifier.size(EstiloWidget.CASILLA_DP.dp),
-                contentAlignment = Alignment.Center,
-            ) {
-                if (h.hecho) {
-                    Image(
-                        provider = ImageProvider(R.drawable.widget_casilla_llena),
-                        contentDescription = null,
-                        modifier = GlanceModifier.fillMaxSize(),
-                        colorFilter = ColorFilter.tint(ColorProvider(Color(colorHecho))),
-                    )
-                    Image(
-                        provider = ImageProvider(R.drawable.widget_check),
-                        contentDescription = null,
-                        modifier = GlanceModifier.fillMaxSize(),
-                        colorFilter = ColorFilter.tint(ColorProvider(Color(colorFondo))),
-                    )
-                } else {
-                    Image(
-                        provider = ImageProvider(R.drawable.widget_casilla_aro),
-                        contentDescription = null,
-                        modifier = GlanceModifier.fillMaxSize(),
-                        colorFilter = ColorFilter.tint(ColorProvider(Color(colorTextoSuave))),
-                    )
-                }
-            }
-            Spacer(modifier = GlanceModifier.width(8.dp))
+            )
+            Spacer(modifier = GlanceModifier.width(10.dp))
             Text(
                 text = h.nombre,
-                modifier = GlanceModifier.fillMaxWidth(),
+                modifier = GlanceModifier.defaultWeight(),
                 style = TextStyle(
                     color = ColorProvider(Color(if (h.hecho) colorTextoSuave else colorTexto)),
-                    fontSize = EstiloWidget.LETRA_PEQUENA_SP.sp,
+                    fontSize = EstiloWidget.LETRA_HABITO_SP.sp,
                     textDecoration = if (h.hecho) TextDecoration.LineThrough else TextDecoration.None,
                 ),
                 maxLines = 1,
             )
+            h.textoCifras?.let {
+                Spacer(modifier = GlanceModifier.width(8.dp))
+                Text(
+                    text = it,
+                    style = TextStyle(
+                        color = ColorProvider(Color(colorTextoSuave)),
+                        fontSize = EstiloWidget.LETRA_PEQUENA_SP.sp,
+                    ),
+                    maxLines = 1,
+                )
+            }
         }
     }
 
@@ -652,8 +746,18 @@ class NoriWidget(private val diseno: Diseno = Diseno.DOS_DOS) : GlanceAppWidget(
      * El dibujo de Nori. Primero el PNG vestido (fichero absoluto, ya recortado
      * por el core); si no se abre, el asset sin prendas, recortado para que se
      * vea tan grande como el vestido; si tampoco, el huevo; si tampoco, null.
+     * Con [exultante] (4×2 con todo hecho) se prueba antes la vestida y el asset
+     * de ese ánimo; si no hay ninguno, sigue lo de siempre.
      */
-    private fun leerDibujo(context: Context, pintado: Pintado): Bitmap? {
+    private fun leerDibujo(context: Context, pintado: Pintado, exultante: Boolean = false): Bitmap? {
+        if (exultante) {
+            pintado.rutaFicheroExultante?.let { ruta ->
+                BitmapFactory.decodeFile(ruta)?.let { return it }
+            }
+            pintado.rutaDibujoExultante?.let { ruta ->
+                leerAsset(context, ruta)?.let { return recortarTransparente(it) }
+            }
+        }
         pintado.rutaFichero?.let { ruta ->
             BitmapFactory.decodeFile(ruta)?.let { return it }
         }
@@ -732,6 +836,13 @@ class NoriWidget(private val diseno: Diseno = Diseno.DOS_DOS) : GlanceAppWidget(
         val MARGEN_GRANDE = 8.dp
         val ESPACIO = 12.dp
         val ANCHO_TEXTO_SIN_CIFRAS = 60.dp
+
+        // La parte de texto del 4×2 (T-249): 4 dp tras el fundido, 16 arriba, 12 a la
+        // derecha, y 8 entre la cabecera y la lista.
+        val SEPARACION_FUNDIDO = 4.dp
+        val MARGEN_CABECERA = 16.dp
+        val MARGEN_DERECHO_LISTA = 12.dp
+        val SEPARACION_LISTA = 8.dp
 
         /** El velo del color de fondo sobre el cuarto del 2×1: el 55 %. */
         const val ALFA_VELO = 0.55f

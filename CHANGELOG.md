@@ -4,6 +4,7 @@
 
 ### Cambios
 
+- El widget grande (4×2) se rehace como una sola pieza: el cuarto de Nori se funde por la derecha con el fondo, la cabecera dice «1 de 5 / hábitos hoy» (o «¡Todo hecho!» con Nori exultante) y debajo hay una lista de hasta 20 hábitos que se desplaza, con casillas en aro (a medias, con sector) y el nombre tachado si está hecho. Se estira hacia abajo y tocar un hábito pendiente avisa a la app para marcarlo (el marcado llega en T-250); lo demás abre la app (H44, T-249).
 - El widget mediano (2×2) pasa el anillo de hábitos arriba a la derecha, algo más pequeño (56 dp) y sobre un disco del color de la identidad, con «1/3» y «hoy» dentro; el cuarto se ve limpio, sin el velo oscuro, y Nori crece un poco (H44, T-247).
 - El cuarto de Nori se abre ya listo: al abrir la app, mientras estás en Hoy, se preparan las imágenes de la casa y de la ropa puesta, para que la primera entrada en la pestaña de Nori no vaya pieza a pieza (H39).
 - Cada identidad firma sus títulos de sección y su pestaña activa: Profundidad, estrellita, línea dorada y un punto con resplandor; Neotokyo+, neón; Dulce, subrayado y trazo a lápiz. Propuesta para probar en el móvil (H38).

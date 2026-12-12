@@ -1,5 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
-<!-- El 4×2 («Nori y tus hábitos»): 250×110 dp, sin redimensionar (T-166). -->
+<!-- El 4×2 («Nori y tus hábitos»): 250×110 dp (T-166). Desde T-249 se estira hacia
+     abajo (de 110 a 400 dp) para ver más hábitos; el ancho es fijo. -->
 <appwidget-provider xmlns:android="http://schemas.android.com/apk/res/android"
     android:description="@string/widget_nori_ancho_descripcion"
     android:initialLayout="@layout/widget_nori_preview_ancho"
@@ -9,6 +10,8 @@
     android:minHeight="110dp"
     android:targetCellWidth="4"
     android:targetCellHeight="2"
-    android:resizeMode="none"
+    android:resizeMode="vertical"
+    android:minResizeHeight="110dp"
+    android:maxResizeHeight="400dp"
     android:updatePeriodMillis="1800000"
     android:widgetCategory="home_screen" />

@@ -75,6 +75,15 @@
                 android:name="android.appwidget.provider"
                 android:resource="@xml/nori_widget_ancho_info" />
         </receiver>
+        <!-- Trabajo en segundo plano de home_widget (T-249): un toque en una fila
+             del 4×2 llega a Dart por aquí (MarcarHabitoAction). -->
+        <receiver
+            android:name="es.antonborri.home_widget.HomeWidgetBackgroundReceiver"
+            android:exported="true">
+            <intent-filter>
+                <action android:name="es.antonborri.home_widget.action.BACKGROUND" />
+            </intent-filter>
+        </receiver>
         <!-- El icono pequeño de las notificaciones (FCM: recordatorios, avisos
              de la app y campañas): blanco sobre transparente, porque Android
              lo pinta solo con su transparencia; con el de la app salía un

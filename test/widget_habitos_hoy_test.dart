@@ -37,9 +37,91 @@ void main() {
       FilaHoy.fromJson(fila(3, 'Correr', hecho: false)),
     ];
     expect(habitosParaElWidget(filas), const [
-      HabitoDelDia(nombre: 'Leer', hecho: false),
-      HabitoDelDia(nombre: 'Correr', hecho: false),
-      HabitoDelDia(nombre: 'Beber agua', hecho: true),
+      HabitoDelDia(nombre: 'Leer', hecho: false, id: 2, tocable: true),
+      HabitoDelDia(nombre: 'Correr', hecho: false, id: 3, tocable: true),
+      HabitoDelDia(nombre: 'Beber agua', hecho: true, id: 1),
+    ]);
+  });
+
+  FilaHoy filaCon(
+    int id,
+    String nombre, {
+    String frecuencia = 'DIARIO',
+    int meta = 1,
+    int completados = 0,
+    bool hecho = false,
+    bool completadoEnFecha = false,
+    String? unidad,
+  }) => FilaHoy.fromJson({
+    'habito': {
+      'habitoId': id,
+      'nombre': nombre,
+      'frecuencia': frecuencia,
+      'meta': meta,
+      'activo': true,
+      'unidad': ?unidad,
+    },
+    'completados': completados,
+    'meta': meta,
+    'hecho': hecho,
+    'completadoEnFecha': completadoEnFecha,
+    'ritmoNivel': 2,
+    'fechasCompletadas': <String>[],
+  });
+
+  test(
+    'habitosParaElWidget: un hábito normal pendiente es tocable y lleva id',
+    () {
+      expect(habitosParaElWidget([filaCon(7, 'Leer')]), const [
+        HabitoDelDia(nombre: 'Leer', hecho: false, id: 7, tocable: true),
+      ]);
+    },
+  );
+
+  test('habitosParaElWidget: de veces 1/3 lleva completados y meta', () {
+    final filas = [filaCon(8, 'Agua', meta: 3, completados: 1)];
+    expect(habitosParaElWidget(filas), const [
+      HabitoDelDia(
+        nombre: 'Agua',
+        hecho: false,
+        id: 8,
+        tocable: true,
+        completados: 1,
+        meta: 3,
+      ),
+    ]);
+  });
+
+  test('habitosParaElWidget: de minutos no es tocable', () {
+    final filas = [filaCon(9, 'Meditar', meta: 20, unidad: 'MINUTOS')];
+    expect(filas.single.esMinutos, isTrue);
+    expect(habitosParaElWidget(filas), const [
+      HabitoDelDia(nombre: 'Meditar', hecho: false, id: 9, tocable: false),
+    ]);
+  });
+
+  test('habitosParaElWidget: semanal ya marcado hoy no es tocable', () {
+    final filas = [
+      filaCon(
+        10,
+        'Correr',
+        frecuencia: 'SEMANAL',
+        meta: 3,
+        completados: 1,
+        completadoEnFecha: true,
+      ),
+    ];
+    expect(habitosParaElWidget(filas), const [
+      HabitoDelDia(nombre: 'Correr', hecho: false, id: 10, tocable: false),
+    ]);
+  });
+
+  test('habitosParaElWidget: un hecho no es tocable', () {
+    final filas = [
+      filaCon(11, 'Leer', completados: 1, hecho: true, completadoEnFecha: true),
+    ];
+    expect(habitosParaElWidget(filas), const [
+      HabitoDelDia(nombre: 'Leer', hecho: true, id: 11, tocable: false),
     ]);
   });
 
@@ -104,8 +186,8 @@ void main() {
         await tester.pump(const Duration(milliseconds: 500));
       }
       expect(progresoDiaNotifier.value.habitos, const [
-        HabitoDelDia(nombre: 'Leer', hecho: false),
-        HabitoDelDia(nombre: 'Beber agua', hecho: true),
+        HabitoDelDia(nombre: 'Leer', hecho: false, id: 2, tocable: true),
+        HabitoDelDia(nombre: 'Beber agua', hecho: true, id: 1),
       ]);
       expect(progresoDiaNotifier.value.hechos, 1);
       expect(progresoDiaNotifier.value.total, 2);
