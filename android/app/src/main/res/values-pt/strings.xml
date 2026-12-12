@@ -11,7 +11,7 @@
     <string name="widget_nori_pequeno_nombre">Nori pequeno</string>
     <string name="widget_nori_pequeno_descripcion">O Nori e quantos já fizeste hoje.</string>
     <string name="widget_nori_ancho_nombre">Nori e os teus hábitos</string>
-    <string name="widget_nori_ancho_descripcion">Seus hábitos de hoje. Toque para marcá-los sem abrir o app.</string>
+    <string name="widget_nori_ancho_descripcion">Os teus hábitos de hoje. Toca para os marcares sem abrir a app.</string>
     <string name="widget_nori_muestra_fraccion">1/3</string>
     <string name="widget_nori_muestra_fraccion_pequeno">1 / 3</string>
     <string name="widget_nori_muestra_x_de_y">1 de 3</string>
