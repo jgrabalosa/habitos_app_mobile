@@ -1,40 +1,5 @@
 # Norday Habits — Historial de cambios
 
-## Sin publicar
-
-### Cambios
-
-- El selector de widgets de Android (12+) enseña ya cómo es cada widget —2×1 con «1 / 3», 2×2 con Nori y el anillo, 4×2 con tres hábitos— en lugar de Nori sola; en el escritorio, hasta el primer pintado, sigue la vista neutra sin cifras. Las descripciones de los tres, al día (T-257).
-- La hoja «Nori en tu pantalla de inicio» deja elegir entre el widget pequeño (2×1), el mediano (2×2) y el grande (4×2): Habits le dice al core qué receptor es cada tamaño, con la línea del grande en los tres idiomas. `widget_anadido` lleva ahora `tamanos` con lo puesto (`grande,mediano`) (T-256b).
-- Neotokyo+ separa lo hecho de lo semanal: lo hecho va en cian (y solo lo hecho) y lo semanal —chip, «Esta semana», objetivo programado— pasa a rosa; la pestaña activa de la barra también va en cian, y el check del widget grande se lee sobre el cian con tinta oscura. Profundidad y Dulce no cambian (T-252).
-- Desde el widget grande (4×2) ya se marcan los hábitos: tocar uno pendiente lo deja hecho al momento y avisa al servidor sin abrir la app (en los de varias veces sube una). Si no se pudo, vuelve a como estaba y el widget dice «No se pudo marcar» un par de minutos. Los de minutos siguen abriendo la app; sin sonido ni celebración (H44, T-250).
-- El widget grande (4×2) se rehace como una sola pieza: el cuarto de Nori se funde por la derecha con el fondo, la cabecera dice «1 de 5 / hábitos hoy» (o «¡Todo hecho!» con Nori exultante) y debajo hay una lista de hasta 20 hábitos que se desplaza, con casillas en aro (a medias, con sector) y el nombre tachado si está hecho. Se estira hacia abajo y tocar un hábito pendiente avisa a la app para marcarlo (el marcado llega en T-250); lo demás abre la app (H44, T-249).
-- El widget mediano (2×2) pasa el anillo de hábitos arriba a la derecha, algo más pequeño (56 dp) y sobre un disco del color de la identidad, con «1/3» y «hoy» dentro; el cuarto se ve limpio, sin el velo oscuro, y Nori crece un poco (H44, T-247).
-- El cuarto de Nori se abre ya listo: al abrir la app, mientras estás en Hoy, se preparan las imágenes de la casa y de la ropa puesta, para que la primera entrada en la pestaña de Nori no vaya pieza a pieza (H39).
-- Cada identidad firma sus títulos de sección y su pestaña activa: Profundidad, estrellita, línea dorada y un punto con resplandor; Neotokyo+, neón; Dulce, subrayado y trazo a lápiz. Propuesta para probar en el móvil (H38).
-- El Menú recupera su toque de antes: iconos en el color de las monedas, un filo corto que se desvanece por los lados como separador, y entradas algo más pequeñas (H37).
-- Las pistas de Nori llegan al cuarto (con la misma regla: una vez por cuenta, una al día, nunca con la guía) y Hoy estrena una tras un logro: «¡Una serie nueva! En Menú › Mis logros las tienes todas.» (T-208).
-- «Cómo funciona» pasa a ocho apartados, en el orden de la app (Hoy, Tus hábitos, Nori y su cuarto, Monedas y tienda, Logros, El ritmo, Nori en tu pantalla, Tu cuenta), y «Ver otra vez la pista» pasa a «Ver otra vez la guía» (T-206).
-- Las ayudas dicen la verdad: la satisfacción habla de «¿Cómo te ha ido?» y no de «al marcar», «Cómo funciona» → La tienda habla de identidades y de los muebles del cuarto, y Nori cuenta que vive en su cuarto (T-203).
-- En el widget, las cifras de hoy llevan «hábitos hoy» al lado: bajo «1 / 3» en el pequeño y bajo el anillo en el de 2×2, para que se entienda qué cuentan (T-204).
-
-### Mejoras
-
-- En la pestaña de Nori con el cuarto, la barra de estado del sistema ya no enseña el cielo de estrellas sobre el techo: una franja del color del techo la cubre y sus iconos pasan a oscuros; en las demás pestañas, igual que antes (T-198).
-- Con la letra del sistema al máximo (2,0) nada se desborda ni se pisa: el título de sección de Hoy, el Menú (nunca más ancho que la pantalla), la cabecera de otro día (el mes se centra en el sitio que deja «Hoy»), el Detalle y el desplegable de categoría del formulario; lo que no cabe baja de línea o se corta con «…», nunca se encoge (T-197).
-- El widget de Android: la casilla del 4×2 es un círculo de 16 con el check dibujado, lo hecho va en el color de «hecho» y con el nombre tachado, solo hay dos tamaños de letra, el filo de Neotokyo+ es más fino y suave, cada tamaño tiene su previsualización y, sin sesión, invita a abrir Norday en vez de a iniciar sesión (T-196).
-- Los espacios del Detalle, Hoy, Hábitos y los estados vuelven a la rejilla de 4 (nada se mueve más de 2 dp), las transiciones usan las duraciones y la curva comunes de `AppMovimiento`, y del arranque a la app se pasa con un fundido (T-195b).
-- El acento como texto (la palabra del ritmo, el chip elegido y «En pausa») usa su variante de texto, que contrasta en las tres identidades; cada estilo de letra va en su papel (antetítulos con `Antetitulo`, nombres en `titleMedium`, título del Detalle en `headlineSmall`, sin tamaños a mano) y el icono del hábito mide 20 en todas las pantallas (T-195a).
-- Las tarjetas de novedad (presentación, gorro, permiso de avisos y «Así fue tu semana») son una sola, con la fase real de Nori; el gorro tiene «Ahora no» y avisa si falla; y la presentación del alta enseña tu Nori en el huevo en vez de volver a presentarla (T-194).
-- En Hoy, Nori pequeña se queda en una franja de abajo y ya no tapa filas, la constelación de Profundidad va detrás del texto con el día abierto, y el sitio del letrero/ramo del día es más bajo (T-193b).
-- La fila de Hoy respira más (relleno de 16 × 12), sin el texto «Ver detalle» (queda el chevron junto al nombre), con el mapa de la semana y el ritmo en la misma línea; los títulos de sección son texto normal en mayúsculas por estilo, y el esqueleto de carga tiene la forma real de Hoy (T-193a).
-- Tras marcar un hábito sale como mucho un modal (logro > cierre del día; lo que no sale se aplaza a la próxima vez que vuelvas a Hoy) y la valoración pasa al Detalle como «¿Cómo te ha ido?» (T-192b).
-- El check de Hoy se pinta al momento, sin esperar a la red; si falla, vuelve a pendiente con un aviso, como deshacer (T-192a).
-- Tocar un hábito abre siempre el Detalle (también desde Hábitos) y «Pausar» vive solo ahí; Hoy y Hábitos sin hábitos enseñan a Nori con «Crear mi primer hábito», y el Detalle carga con esqueleto y, si falla, con «Reintentar» (T-191).
-- Todas las hojas de abajo (Minutos, Ritmo, Meta, Categoría, Icono y las acciones de una categoría) salen de una sola función, con la forma, el fondo y la barrita de la identidad; la celda elegible de emojis e iconos comparte forma, y el permiso de avisos del formulario es la tarjeta de Nori de siempre (T-190).
-- Detalle, Formulario, Ideas, Cómo funciona e Invitar llevan el cielo de la identidad con la barra transparente, como Logros y Tienda; el formulario toma la forma de la identidad y sus campos, el borde del tema. «Empieza con una idea» ya no repite el título (T-189).
-- El Menú: entradas más cómodas, iconos neutros, forma de la identidad sin sombra negra, y «Cerrar sesión» pide confirmación. Con una hoja de Nori abierta, atrás solo la cierra (T-188).
-
 ## 1.0.0 (3) — 2026-09-24
 
 Estado: publicada en Alpha.
@@ -216,7 +181,9 @@ Estado: publicada en Producción el 23-nov-2026 a las 12:24, al 100 % (la primer
 
 Para anunciar: nada.
 
-## Sin publicar
+## 2.0.0 (13) — 19-dic-2026
+
+Estado: preparada, sin publicar. Sale con el core 0.65.0 y el backend de la V33 a la V49 (D-114: un solo PR por repo).
 
 ### Novedades
 
@@ -232,6 +199,17 @@ Para anunciar: nada.
 - La identidad se cambia en Apariencia (en el Menú), con la vista previa de cada una. Colección desaparece: la ropa y los objetos se ponen en la pantalla de Nori, y la comida, en Comer.
 
 - El widget de Nori pasa a ser dos, uno por tamaño: «Nori pequeño» (2×1) y «Nori» (2×2), con Nori en un rincón de su cuarto y el progreso en un anillo (con «1/3» dentro). Tocar el widget abre la app. «Nori y tus hábitos» (4×2) llega más adelante.
+- El selector de widgets de Android (12+) enseña ya cómo es cada widget —2×1 con «1 / 3» y 2×2 con Nori y el anillo— en lugar de Nori sola; en el escritorio, hasta el primer pintado, sigue la vista neutra sin cifras (T-257).
+- La hoja «Nori en tu pantalla de inicio» deja elegir entre el widget pequeño (2×1) y el mediano (2×2), con el mediano elegido al abrir. `widget_anadido` lleva ahora `tamanos` con lo puesto (T-256b).
+- Neotokyo+ separa lo hecho de lo semanal: lo hecho va en cian (y solo lo hecho) y lo semanal —chip, «Esta semana», objetivo programado— pasa a rosa; la pestaña activa de la barra también va en cian. Profundidad y Dulce no cambian (T-252).
+- El widget mediano (2×2) pasa el anillo de hábitos arriba a la derecha, algo más pequeño (56 dp) y sobre un disco del color de la identidad, con «1/3» y «hoy» dentro; el cuarto se ve limpio, sin el velo oscuro, y Nori crece un poco (H44, T-247).
+- El cuarto de Nori se abre ya listo: al abrir la app, mientras estás en Hoy, se preparan las imágenes de la casa y de la ropa puesta, para que la primera entrada en la pestaña de Nori no vaya pieza a pieza (H39).
+- Cada identidad firma sus títulos de sección y su pestaña activa: Profundidad, estrellita, línea dorada y un punto con resplandor; Neotokyo+, neón; Dulce, subrayado y trazo a lápiz. Propuesta para probar en el móvil (H38).
+- El Menú recupera su toque de antes: iconos en el color de las monedas, un filo corto que se desvanece por los lados como separador, y entradas algo más pequeñas (H37).
+- Las pistas de Nori llegan al cuarto (con la misma regla: una vez por cuenta, una al día, nunca con la guía) y Hoy estrena una tras un logro: «¡Una serie nueva! En Menú › Mis logros las tienes todas.» (T-208).
+- «Cómo funciona» pasa a ocho apartados, en el orden de la app (Hoy, Tus hábitos, Nori y su cuarto, Monedas y tienda, Logros, El ritmo, Nori en tu pantalla, Tu cuenta), y «Ver otra vez la pista» pasa a «Ver otra vez la guía» (T-206).
+- Las ayudas dicen la verdad: la satisfacción habla de «¿Cómo te ha ido?» y no de «al marcar», «Cómo funciona» → La tienda habla de identidades y de los muebles del cuarto, y Nori cuenta que vive en su cuarto (T-203).
+- En el widget, las cifras de hoy llevan «hábitos hoy» al lado: bajo «1 / 3» en el pequeño y bajo el anillo en el de 2×2, para que se entienda qué cuentan (T-204).
 
 ### Mejoras
 
@@ -242,3 +220,17 @@ Para anunciar: nada.
 - Fuera código del Hoy de antes del rediseño que ya no se usaba (no cambia nada para ti).
 - Las ayudas de la experiencia de Nori (el «?» de la mascota y «Cómo funciona») dicen el tope de las comidas: 15 por cada comida, hasta 3 al día.
 - Sin pausas, «Ir a la tienda» al pausar un hábito abre la tienda nueva directamente en «Comida y pausas».
+- En la pestaña de Nori con el cuarto, la barra de estado del sistema ya no enseña el cielo de estrellas sobre el techo: una franja del color del techo la cubre y sus iconos pasan a oscuros; en las demás pestañas, igual que antes (T-198).
+- Con la letra del sistema al máximo (2,0) nada se desborda ni se pisa: el título de sección de Hoy, el Menú (nunca más ancho que la pantalla), la cabecera de otro día (el mes se centra en el sitio que deja «Hoy»), el Detalle y el desplegable de categoría del formulario; lo que no cabe baja de línea o se corta con «…», nunca se encoge (T-197).
+- El widget de Android: lo hecho va en el color de «hecho», solo hay dos tamaños de letra, el filo de Neotokyo+ es más fino y suave, cada tamaño tiene su previsualización y, sin sesión, invita a abrir Norday en vez de a iniciar sesión (T-196).
+- Los espacios del Detalle, Hoy, Hábitos y los estados vuelven a la rejilla de 4 (nada se mueve más de 2 dp), las transiciones usan las duraciones y la curva comunes de `AppMovimiento`, y del arranque a la app se pasa con un fundido (T-195b).
+- El acento como texto (la palabra del ritmo, el chip elegido y «En pausa») usa su variante de texto, que contrasta en las tres identidades; cada estilo de letra va en su papel (antetítulos con `Antetitulo`, nombres en `titleMedium`, título del Detalle en `headlineSmall`, sin tamaños a mano) y el icono del hábito mide 20 en todas las pantallas (T-195a).
+- Las tarjetas de novedad (presentación, gorro, permiso de avisos y «Así fue tu semana») son una sola, con la fase real de Nori; el gorro tiene «Ahora no» y avisa si falla; y la presentación del alta enseña tu Nori en el huevo en vez de volver a presentarla (T-194).
+- En Hoy, Nori pequeña se queda en una franja de abajo y ya no tapa filas, la constelación de Profundidad va detrás del texto con el día abierto, y el sitio del letrero/ramo del día es más bajo (T-193b).
+- La fila de Hoy respira más (relleno de 16 × 12), sin el texto «Ver detalle» (queda el chevron junto al nombre), con el mapa de la semana y el ritmo en la misma línea; los títulos de sección son texto normal en mayúsculas por estilo, y el esqueleto de carga tiene la forma real de Hoy (T-193a).
+- Tras marcar un hábito sale como mucho un modal (logro > cierre del día; lo que no sale se aplaza a la próxima vez que vuelvas a Hoy) y la valoración pasa al Detalle como «¿Cómo te ha ido?» (T-192b).
+- El check de Hoy se pinta al momento, sin esperar a la red; si falla, vuelve a pendiente con un aviso, como deshacer (T-192a).
+- Tocar un hábito abre siempre el Detalle (también desde Hábitos) y «Pausar» vive solo ahí; Hoy y Hábitos sin hábitos enseñan a Nori con «Crear mi primer hábito», y el Detalle carga con esqueleto y, si falla, con «Reintentar» (T-191).
+- Todas las hojas de abajo (Minutos, Ritmo, Meta, Categoría, Icono y las acciones de una categoría) salen de una sola función, con la forma, el fondo y la barrita de la identidad; la celda elegible de emojis e iconos comparte forma, y el permiso de avisos del formulario es la tarjeta de Nori de siempre (T-190).
+- Detalle, Formulario, Ideas, Cómo funciona e Invitar llevan el cielo de la identidad con la barra transparente, como Logros y Tienda; el formulario toma la forma de la identidad y sus campos, el borde del tema. «Empieza con una idea» ya no repite el título (T-189).
+- El Menú: entradas más cómodas, iconos neutros, forma de la identidad sin sombra negra, y «Cerrar sesión» pide confirmación. Con una hoja de Nori abierta, atrás solo la cierra (T-188).
