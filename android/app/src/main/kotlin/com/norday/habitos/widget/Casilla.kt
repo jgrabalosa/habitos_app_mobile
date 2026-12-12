@@ -14,11 +14,12 @@ import android.graphics.RectF
  *  - Pendiente: un aro vacío de [EstiloWidget.CASILLA_ARO_DP] en [colorAro].
  *  - A medias: el mismo aro con un arco de [colorHecho] desde arriba, en sentido
  *    horario, de `completados / meta` de la vuelta.
- *  - Hecha: un círculo relleno de [colorHecho] con el check en blanco.
+ *  - Hecha: un círculo relleno de [colorHecho] con el check en [colorCheck]
+ *    (la tinta de lo hecho de la identidad; blanco por defecto).
  */
 object Casilla {
 
-    /** El check de la casilla hecha. */
+    /** El check por defecto de la casilla hecha, si el core no manda tinta. */
     private const val COLOR_CHECK = 0xFFFFFFFF.toInt()
 
     /** [fraccion] (de 0 a 1) solo cuenta en [EstadoCasilla.A_MEDIAS]. */
@@ -28,6 +29,7 @@ object Casilla {
         fraccion: Float,
         colorHecho: Int,
         colorAro: Int,
+        colorCheck: Int = COLOR_CHECK,
     ): Bitmap {
         val densidad = context.resources.displayMetrics.density
         val lado = (EstiloWidget.CASILLA_DP * densidad).toInt().coerceAtLeast(1)
@@ -46,7 +48,7 @@ object Casilla {
                 strokeWidth = ladoF * 0.11f
                 strokeCap = Paint.Cap.ROUND
                 strokeJoin = Paint.Join.ROUND
-                color = COLOR_CHECK
+                color = colorCheck
             }
             val check = Path().apply {
                 moveTo(ladoF * 0.28f, ladoF * 0.52f)

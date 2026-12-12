@@ -102,6 +102,8 @@ class NoriWidget(private val diseno: Diseno = Diseno.DOS_DOS) : GlanceAppWidget(
         // Lo hecho va en `success`; si el core aún no lo manda, en el acento.
         val colorExito = prefs.entero(CLAVE_COLOR_EXITO)
         val colorHecho = EstiloWidget.colorHecho(colorExito, colorAcento)
+        // Lo que va encima de lo hecho (el check): blanco salvo que la identidad mande otra tinta.
+        val colorTintaExito = prefs.entero(CLAVE_COLOR_TINTA_EXITO) ?: 0xFFFFFFFF.toInt()
 
         // Con todo hecho, el 4×2 enseña a Nori exultante (si hay imagen de ese ánimo).
         val dibujo = leerDibujo(context, pintado, exultante = diseno == Diseno.CUATRO_DOS && pintado.todoHecho)
@@ -178,6 +180,7 @@ class NoriWidget(private val diseno: Diseno = Diseno.DOS_DOS) : GlanceAppWidget(
                     colorTexto = colorTexto,
                     colorTextoSuave = colorTextoSuave,
                     colorHecho = colorHecho,
+                    colorTintaExito = colorTintaExito,
                     colorAcento = colorAcento,
                 )
             }
@@ -394,6 +397,7 @@ class NoriWidget(private val diseno: Diseno = Diseno.DOS_DOS) : GlanceAppWidget(
         colorTexto: Int,
         colorTextoSuave: Int,
         colorHecho: Int,
+        colorTintaExito: Int,
         colorAcento: Int,
     ) {
         val anchoRincon = ancho * FRACCION_RINCON
@@ -466,7 +470,7 @@ class NoriWidget(private val diseno: Diseno = Diseno.DOS_DOS) : GlanceAppWidget(
                     Spacer(modifier = GlanceModifier.height(SEPARACION_LISTA))
                     LazyColumn(modifier = GlanceModifier.fillMaxWidth().defaultWeight()) {
                         items(pintado.habitos) { h ->
-                            FilaHabito(context, h, colorTexto, colorTextoSuave, colorHecho)
+                            FilaHabito(context, h, colorTexto, colorTextoSuave, colorHecho, colorTintaExito)
                         }
                     }
                 }
@@ -550,6 +554,7 @@ class NoriWidget(private val diseno: Diseno = Diseno.DOS_DOS) : GlanceAppWidget(
         colorTexto: Int,
         colorTextoSuave: Int,
         colorHecho: Int,
+        colorTintaExito: Int,
     ) {
         val id = h.id
         val accion = if (h.tocable && id != null) {
@@ -571,7 +576,7 @@ class NoriWidget(private val diseno: Diseno = Diseno.DOS_DOS) : GlanceAppWidget(
         ) {
             Image(
                 provider = ImageProvider(
-                    Casilla.dibujar(context, h.estadoCasilla, fraccion, colorHecho, colorTextoSuave),
+                    Casilla.dibujar(context, h.estadoCasilla, fraccion, colorHecho, colorTextoSuave, colorTintaExito),
                 ),
                 contentDescription = null,
                 modifier = GlanceModifier.size(EstiloWidget.CASILLA_DP.dp),
@@ -849,6 +854,7 @@ class NoriWidget(private val diseno: Diseno = Diseno.DOS_DOS) : GlanceAppWidget(
         const val CLAVE_COLOR_ACENTO = "nori_color_acento"
         const val CLAVE_COLOR_TEXTO_SUAVE = "nori_color_texto_suave"
         const val CLAVE_COLOR_EXITO = "nori_color_exito"
+        const val CLAVE_COLOR_TINTA_EXITO = "nori_color_tinta_exito"
 
         // Colores de la identidad si la app aún no los ha dado: el de la marca.
         const val COLOR_FONDO_POR_DEFECTO = 0xFF0A1628.toInt()

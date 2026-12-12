@@ -437,7 +437,9 @@ class _PanelMinutosVistaState extends State<_PanelMinutosVista> {
                               locale,
                             ).format(DateTime.parse(widget.fechaDia)),
                           ),
-                          style: texto.bodySmall?.copyWith(color: t.streakText),
+                          style: texto.bodySmall?.copyWith(
+                            color: t.semanalText,
+                          ),
                         ),
                     ],
                   ),

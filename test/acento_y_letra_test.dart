@@ -291,6 +291,46 @@ void main() {
     });
   });
 
+  // T-252: lo semanal, con `semanal` (en Neotokyo+, rosa; el cian es de lo hecho).
+  testWidgets('Neotokyo+: «Esta semana» de Hoy lleva el acento rosa', (
+    tester,
+  ) async {
+    aplicarIdentidadEquipada('TEMA_NEOTOKYO_PLUS');
+    final semanal = filaJson();
+    (semanal['habito'] as Map<String, dynamic>)['frecuencia'] = 'SEMANAL';
+    final json = hoyJson();
+    json['deLaSemana'] = {
+      'hechos': 0,
+      'total': 1,
+      'habitos': [semanal],
+    };
+    DashboardScreen.cargarUsuario = () async => {'usuarioId': 7};
+    DashboardScreen.cargarHoy = (int usuarioId, {String? fecha}) async => json;
+    tester.view.physicalSize = const Size(1080, 4000);
+    addTearDown(tester.view.reset);
+    await tester.pumpWidget(
+      MaterialApp(
+        builder: (context, child) => MediaQuery(
+          data: MediaQuery.of(context).copyWith(disableAnimations: true),
+          child: child!,
+        ),
+        theme: AppTheme.deTema(temaEquipadoNotifier.value),
+        locale: const Locale('es'),
+        localizationsDelegates: [
+          ...AppLocalizations.localizationsDelegates,
+          ...NordayCoreLocalizations.localizationsDelegates,
+        ],
+        supportedLocales: AppLocalizations.supportedLocales,
+        home: const Scaffold(body: DashboardScreen()),
+      ),
+    );
+    await esperar(tester);
+    final titulo = find.text(l.dashFlexiblesTitulo.toUpperCase());
+    expect(titulo, findsOneWidget);
+    expect(colorDe(tester, titulo), const Color(0xFFFF2E88));
+    expect(colorDe(tester, titulo), tokensDe(tester).semanalText);
+  });
+
   // ── b. La letra en su papel ──────────────────────────────────────────────
   group('la letra en su papel', () {
     testWidgets('Detalle: el título del AppBar es headlineSmall', (

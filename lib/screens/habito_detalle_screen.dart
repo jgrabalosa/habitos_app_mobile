@@ -410,7 +410,7 @@ class _HabitoDetalleScreenState extends State<HabitoDetalleScreen> {
       padding: const EdgeInsets.only(bottom: AppSpacing.ms),
       child: Row(
         children: [
-          Icon(LucideIcons.calendarClock, size: 14, color: t.streakText),
+          Icon(LucideIcons.calendarClock, size: 14, color: t.semanalText),
           const SizedBox(width: AppSpacing.sm),
           Flexible(
             child: Text(
@@ -423,7 +423,7 @@ class _HabitoDetalleScreenState extends State<HabitoDetalleScreen> {
               ),
               style: Theme.of(
                 context,
-              ).textTheme.bodySmall?.copyWith(color: t.streakText),
+              ).textTheme.bodySmall?.copyWith(color: t.semanalText),
             ),
           ),
         ],

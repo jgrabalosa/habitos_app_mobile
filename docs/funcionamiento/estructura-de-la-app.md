@@ -343,8 +343,10 @@ párrafo de este fichero.
 - `l10n/` — `AppLocalizations` y `Catalogos` (categorías y logros de hábito).
 - `widgets/` — ver abajo.
 - **El widget de Android** (`android/…/widget/NoriWidget.kt`, T-196): casilla
-  redonda de 20 (T-249) con el check dibujado, lo hecho en `success` (clave
-  `nori_color_exito`, que aún tiene que mandar el core: mientras, el acento),
+  redonda de 20 (T-249) con el check dibujado en la tinta de lo hecho (clave
+  `nori_color_tinta_exito`, `tintaExito` del core: blanco, y `#00141A` en
+  Neotokyo+ para leerse sobre el cian; T-252), lo hecho en `success` (clave
+  `nori_color_exito`; si falta, el acento),
   dos tamaños de letra (`EstiloWidget`, en `QuePintar.kt`) y una
   previsualización por tamaño.
 - `assets/branding/` — lo único de assets que **no** se comparte.

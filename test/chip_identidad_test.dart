@@ -12,7 +12,7 @@ void main() {
   Color colorDelTexto(WidgetTester tester) =>
       tester.widget<Text>(find.byType(Text)).style!.color!;
 
-  testWidgets('el chip de un semanal escribe en streakText', (tester) async {
+  testWidgets('el chip de un semanal escribe en semanalText', (tester) async {
     for (final codigo in catalogoIdentidades.keys) {
       aplicarIdentidadEquipada(codigo);
       final t = temaEquipadoNotifier.value;
@@ -21,8 +21,34 @@ void main() {
           home: Scaffold(body: ChipIdentidad(texto: 'Semanal', semanal: true)),
         ),
       );
-      expect(colorDelTexto(tester), t.streakText, reason: codigo);
+      expect(colorDelTexto(tester), t.semanalText, reason: codigo);
+      // Profundidad y Dulce no cambian: `semanalText` sigue a `streakText`.
+      if (codigo != 'TEMA_NEOTOKYO_PLUS') {
+        expect(colorDelTexto(tester), t.streakText, reason: codigo);
+      }
     }
+  });
+
+  testWidgets('Neotokyo+: el chip semanal, filo y texto en rosa', (
+    tester,
+  ) async {
+    aplicarIdentidadEquipada('TEMA_NEOTOKYO_PLUS');
+    await tester.pumpWidget(
+      MaterialApp(
+        builder: (context, child) => MediaQuery(
+          data: MediaQuery.of(context).copyWith(disableAnimations: true),
+          child: child!,
+        ),
+        home: Scaffold(body: ChipIdentidad(texto: 'Semanal', semanal: true)),
+      ),
+    );
+    await tester.pumpAndSettle();
+    const rosa = Color(0xFFFF2E88);
+    expect(colorDelTexto(tester), rosa);
+    final deco =
+        tester.widget<Container>(find.byType(Container).first).decoration!
+            as ShapeDecoration;
+    expect((deco.shape as OutlinedBorder).side.color, rosa);
   });
 
   testWidgets('el chip de un diario no cambia', (tester) async {

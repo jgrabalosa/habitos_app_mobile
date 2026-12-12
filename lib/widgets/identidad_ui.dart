@@ -227,7 +227,8 @@ class ChipIdentidad extends StatelessWidget {
   final String texto;
 
   /// Si el hábito es semanal. Lo semanal se marca con el tercer color de la
-  /// identidad (`streak`; como texto, `streakText`); lo diario, con el acento
+  /// identidad (`semanal`; como texto, `semanalText`: en Neotokyo+ rosa, para
+  /// no confundirse con el cian de lo hecho); lo diario, con el acento
   /// principal.
   final bool semanal;
 
@@ -238,7 +239,7 @@ class ChipIdentidad extends StatelessWidget {
     final id = identidad(context);
     final t = tokens(context);
 
-    final acento = semanal ? t.streak : t.primary;
+    final acento = semanal ? t.semanal : t.primary;
     final relleno = acento.withValues(alpha: 0.12);
 
     return Container(
@@ -267,7 +268,7 @@ class ChipIdentidad extends StatelessWidget {
           // Aquí el primario va como TEXTO, así que en las identidades claras
           // manda la variante que contrasta.
           color: semanal
-              ? t.streakText
+              ? t.semanalText
               : (id.forma == FormaIdentidad.pill ? t.successText : t.primary),
           // El espaciado de etiqueta de la identidad, a su tamaño (11).
           letterSpacing: id.forma == FormaIdentidad.chamfer
@@ -405,12 +406,13 @@ Widget iconoPestanaActiva(
         ),
       ],
     ),
+    // Neotokyo+ (Quim, 12-dic): la pestaña activa, en el cian de lo hecho.
     FondoIdentidadTipo.ciudad => Icon(
       icono,
-      color: t.primary,
+      color: t.successText,
       shadows: [
         Shadow(
-          color: t.primary.withValues(alpha: pestanaNeonAlfa),
+          color: t.successText.withValues(alpha: pestanaNeonAlfa),
           blurRadius: pestanaNeonDifuminado,
         ),
       ],

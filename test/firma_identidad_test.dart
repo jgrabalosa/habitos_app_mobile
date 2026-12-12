@@ -136,17 +136,20 @@ void main() {
     expect(icono.color, id.tokens.points);
   });
 
-  testWidgets('Neotokyo+: icono en primary con sombra y sin punto', (
-    tester,
-  ) async {
-    aplicarIdentidadEquipada('TEMA_NEOTOKYO_PLUS');
-    final id = identidadEquipadaNotifier.value;
-    await tester.pumpWidget(barra(id));
-    final icono = tester.widget<Icon>(find.byIcon(Icons.home));
-    expect(icono.color, id.tokens.primary);
-    expect(icono.shadows, isNotEmpty);
-    expect(find.byKey(const ValueKey('pestanaMarca')), findsNothing);
-  });
+  testWidgets(
+    'Neotokyo+: icono en el cian de lo hecho, con sombra y sin punto',
+    (tester) async {
+      aplicarIdentidadEquipada('TEMA_NEOTOKYO_PLUS');
+      final id = identidadEquipadaNotifier.value;
+      await tester.pumpWidget(barra(id));
+      final icono = tester.widget<Icon>(find.byIcon(Icons.home));
+      expect(icono.color, const Color(0xFF00E5FF));
+      expect(icono.color, id.tokens.successText);
+      expect(icono.shadows!.first.color.toARGB32() & 0xFFFFFF, 0x00E5FF);
+      expect(icono.shadows, isNotEmpty);
+      expect(find.byKey(const ValueKey('pestanaMarca')), findsNothing);
+    },
+  );
 
   testWidgets('Dulce: icono en primaryTrazo, trazo corto y la píldora sigue', (
     tester,

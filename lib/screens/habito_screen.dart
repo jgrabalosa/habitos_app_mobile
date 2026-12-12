@@ -880,7 +880,7 @@ class _HabitoScreenState extends State<HabitoScreen> {
         children: [
           Row(
             children: [
-              Icon(LucideIcons.calendarClock, size: 18, color: t.streakText),
+              Icon(LucideIcons.calendarClock, size: 18, color: t.semanalText),
               const SizedBox(width: AppSpacing.sm),
               Expanded(
                 child: Text(

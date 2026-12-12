@@ -1416,7 +1416,7 @@ class _DashboardScreenState extends State<DashboardScreen>
             alSaberMas: () =>
                 abrirComoFunciona(context, ApartadoComoFunciona.diarios),
           ),
-          acento: t.streakText,
+          acento: t.semanalText,
         ),
         _notaDePista(l, PistasNori.estaSemana),
         const SizedBox(height: 8),
