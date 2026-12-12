@@ -82,6 +82,12 @@ class HomeShell extends StatefulWidget {
   static Future<void> Function(BuildContext context) comprobarActualizacion =
       AvisoActualizacion.comprobar;
 
+  /// La precarga del cuarto de Nori del core (T-241). Seam para los tests.
+  @visibleForTesting
+  static Future<void> Function(BuildContext context, int usuarioId)
+  precargarElCuarto = (context, usuarioId) =>
+      precargarCuarto(context, usuarioId: usuarioId);
+
   /// La pantalla de Nori nueva (la casa, la tarjeta del momento y las hojas, T-065). Apagado hasta la versión grande: sale todo junto. Para probarlo, cambiar false por true en una rama `wip-prueba-`; los tests lo encienden en `setUp`.
   @visibleForTesting
   static bool pantallaNoriZona = true;
@@ -105,6 +111,9 @@ class _HomeShellState extends State<HomeShell> with WidgetsBindingObserver {
       _hojaNoriAbierta && _tabIndex == 1 && !_recorrido.activo;
   int _usuarioId = 0;
   bool _loading = true;
+
+  /// La precarga del cuarto de Nori sólo se pide una vez por vida del shell.
+  bool _cuartoPrecargado = false;
 
   /// La cuenta es de invitado: el Menú ofrece guardarla y no cerrar sesión.
   bool _esInvitado = false;
@@ -275,6 +284,16 @@ class _HomeShellState extends State<HomeShell> with WidgetsBindingObserver {
     if (_usuarioId > 0) {
       unawaited(CrashlyticsService.identificarUsuario(_usuarioId));
       CelebracionService.alVerLogros = _abrirLogros;
+    }
+
+    // El cuarto de Nori se calienta mientras el usuario está en Hoy (H39). El
+    // id sólo se sabe aquí, no en `initState`.
+    if (HomeShell.pantallaNoriZona && _usuarioId > 0 && !_cuartoPrecargado) {
+      _cuartoPrecargado = true;
+      WidgetsBinding.instance.addPostFrameCallback((_) {
+        if (!mounted) return;
+        unawaited(HomeShell.precargarElCuarto(context, _usuarioId));
+      });
     }
 
     if (widget.mostrarOnboarding) {
