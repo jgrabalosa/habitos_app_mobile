@@ -4,6 +4,7 @@
 
 ### Cambios
 
+- Desde el widget grande (4×2) ya se marcan los hábitos: tocar uno pendiente lo deja hecho al momento y avisa al servidor sin abrir la app (en los de varias veces sube una). Si no se pudo, vuelve a como estaba y el widget dice «No se pudo marcar» un par de minutos. Los de minutos siguen abriendo la app; sin sonido ni celebración (H44, T-250).
 - El widget grande (4×2) se rehace como una sola pieza: el cuarto de Nori se funde por la derecha con el fondo, la cabecera dice «1 de 5 / hábitos hoy» (o «¡Todo hecho!» con Nori exultante) y debajo hay una lista de hasta 20 hábitos que se desplaza, con casillas en aro (a medias, con sector) y el nombre tachado si está hecho. Se estira hacia abajo y tocar un hábito pendiente avisa a la app para marcarlo (el marcado llega en T-250); lo demás abre la app (H44, T-249).
 - El widget mediano (2×2) pasa el anillo de hábitos arriba a la derecha, algo más pequeño (56 dp) y sobre un disco del color de la identidad, con «1/3» y «hoy» dentro; el cuarto se ve limpio, sin el velo oscuro, y Nori crece un poco (H44, T-247).
 - El cuarto de Nori se abre ya listo: al abrir la app, mientras estás en Hoy, se preparan las imágenes de la casa y de la ropa puesta, para que la primera entrada en la pestaña de Nori no vaya pieza a pieza (H39).
