@@ -406,10 +406,67 @@ class QuePintarTest {
     }
 
     @Test
-    fun como_mucho_cuatro_habitos() {
-        val seis = (1..6).joinToString(",", "[", "]") { """{"n":"H$it","h":false}""" }
-        val p = QuePintar.calcular(datos(habitosHoy = seis), hoy)
-        assertEquals(listOf("H1", "H2", "H3", "H4"), p.habitos.map { it.nombre })
+    fun como_mucho_veinte_habitos() {
+        val treinta = (1..30).joinToString(",", "[", "]") { """{"n":"H$it","h":false}""" }
+        val p = QuePintar.calcular(datos(habitosHoy = treinta), hoy)
+        assertEquals(20, QuePintar.MAX_HABITOS)
+        assertEquals((1..20).map { "H$it" }, p.habitos.map { it.nombre })
+    }
+
+    // ---- T-249: id, tocable, completados/meta y el orden ----
+
+    @Test
+    fun el_json_nuevo_trae_id_tocable_completados_y_meta() {
+        val json = """[{"n":"Agua","h":false,"i":8,"t":true,"c":1,"m":3},""" +
+            """{"n":"Leer","h":true,"i":11,"t":false}]"""
+        assertEquals(
+            listOf(
+                HabitoWidget("Agua", false, id = 8L, tocable = true, completados = 1, meta = 3),
+                HabitoWidget("Leer", true, id = 11L, tocable = false),
+            ),
+            QuePintar.calcular(datos(habitosHoy = json), hoy).habitos,
+        )
+    }
+
+    @Test
+    fun el_json_viejo_sin_campos_nuevos_sigue_valiendo() {
+        val h = QuePintar.calcular(datos(habitosHoy = """[{"n":"Leer","h":false}]"""), hoy).habitos.single()
+        assertNull(h.id)
+        assertFalse(h.tocable)
+        assertNull(h.completados)
+        assertNull(h.meta)
+    }
+
+    @Test
+    fun los_no_hechos_van_primero_y_los_hechos_despues_con_su_orden_relativo() {
+        val json = """[{"n":"A","h":true},{"n":"B","h":false},{"n":"C","h":true},{"n":"D","h":false}]"""
+        val p = QuePintar.calcular(datos(habitosHoy = json), hoy)
+        assertEquals(listOf("B", "D", "A", "C"), p.habitos.map { it.nombre })
+    }
+
+    @Test
+    fun un_nombre_con_forma_de_campo_o_llaves_no_confunde_el_parseo() {
+        val json = """[{"n":"x \"i\":5 {y}","h":false,"i":2}]"""
+        val h = QuePintar.calcular(datos(habitosHoy = json), hoy).habitos.single()
+        assertEquals("x \"i\":5 {y}", h.nombre)
+        assertEquals(2L, h.id)
+    }
+
+    @Test
+    fun la_casilla_es_pendiente_a_medias_o_hecha() {
+        assertEquals(EstadoCasilla.PENDIENTE, HabitoWidget("A", false).estadoCasilla)
+        assertEquals(EstadoCasilla.PENDIENTE, HabitoWidget("A", false, completados = 0, meta = 3).estadoCasilla)
+        assertEquals(EstadoCasilla.A_MEDIAS, HabitoWidget("A", false, completados = 1, meta = 3).estadoCasilla)
+        assertEquals(EstadoCasilla.HECHO, HabitoWidget("A", true, completados = 3, meta = 3).estadoCasilla)
+        assertEquals("1/3", HabitoWidget("A", false, completados = 1, meta = 3).textoCifras)
+        assertNull(HabitoWidget("A", false).textoCifras)
+    }
+
+    @Test
+    fun todo_hecho_solo_con_cifras_y_todos_hechos() {
+        assertTrue(QuePintar.calcular(datos(hechos = 4, total = 4, avance = 1.0), hoy).todoHecho)
+        assertFalse(QuePintar.calcular(datos(hechos = 2, total = 4, avance = 0.5), hoy).todoHecho)
+        assertFalse(QuePintar.calcular(datos(hechos = 0, total = 0, avance = 0.0), hoy).todoHecho)
     }
 
     @Test

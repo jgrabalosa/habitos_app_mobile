@@ -52,7 +52,15 @@ data class Pintado(
     val rutaCuarto: String? = null,
     /** Hasta [MAX_HABITOS] hábitos de hoy (nori_habitos_hoy). Vacío sin ellos o si no son de hoy. */
     val habitos: List<HabitoWidget> = emptyList(),
+    /** Ruta absoluta de Nori vestida con el ánimo `exultante`, si vale para la fase (T-249). */
+    val rutaFicheroExultante: String? = null,
+    /** Ruta del asset de `exultante`, relativa a packages/norday_flutter_core/ (T-249). */
+    val rutaDibujoExultante: String? = null,
 ) {
+    /** Todo hecho hoy: hay cifras y se han hecho todos. */
+    val todoHecho: Boolean
+        get() = hayCifras && hechos >= total
+
     /** El arco del anillo, en grados (0 a 360): lo hecho de hoy. 0 sin cifras (0/0). */
     val barridoAnillo: Float
         get() = if (hayCifras) avance.coerceIn(0f, 1f) * 360f else 0f
@@ -74,8 +82,36 @@ data class Pintado(
     }
 }
 
-/** Un hábito de hoy en el widget: el nombre que se ve y si está hecho. */
-data class HabitoWidget(val nombre: String, val hecho: Boolean)
+/**
+ * Un hábito de hoy en el widget: el nombre que se ve y si está hecho. Desde T-249
+ * también el [id] (clave `i`), si un toque lo marca ([tocable], `t`) y, en un
+ * diario de veces, [completados] y [meta] (`c` y `m`) para el aro a medias. Un
+ * JSON anterior no los trae: quedan null / `false`.
+ */
+data class HabitoWidget(
+    val nombre: String,
+    val hecho: Boolean,
+    val id: Long? = null,
+    val tocable: Boolean = false,
+    val completados: Int? = null,
+    val meta: Int? = null,
+) {
+    /** Cómo se dibuja su casilla: hecho, a medias (`0 < c < m`) o pendiente. */
+    val estadoCasilla: EstadoCasilla
+        get() = when {
+            hecho -> EstadoCasilla.HECHO
+            completados != null && meta != null && completados > 0 && completados < meta ->
+                EstadoCasilla.A_MEDIAS
+            else -> EstadoCasilla.PENDIENTE
+        }
+
+    /** «1/3» a la derecha de la fila, si lleva `completados` y `meta`. */
+    val textoCifras: String?
+        get() = if (completados != null && meta != null) "$completados/$meta" else null
+}
+
+/** Los tres aspectos de la casilla de un hábito del 4×2 (T-249). */
+enum class EstadoCasilla { PENDIENTE, A_MEDIAS, HECHO }
 
 /** Lo que hay en el almacén del widget, ya leído. Las claves, sin el prefijo de Android. */
 data class DatosWidget(
@@ -116,6 +152,12 @@ object EstiloWidget {
     /// El tamaño de letra grande: cifras, progreso del 4×2 y anillo.
     const val LETRA_GRANDE_SP = 16f
 
+    /// El titular de la cabecera del 4×2 («1 de 5», «¡Todo hecho!»): un paso más.
+    const val LETRA_CABECERA_SP = LETRA_GRANDE_SP + 1f
+
+    /// El nombre de cada hábito del 4×2.
+    const val LETRA_HABITO_SP = 14f
+
     /// El tamaño de letra pequeño: frases, nombres, «hoy» y textos sin cifras.
     const val LETRA_PEQUENA_SP = 12f
 
@@ -123,8 +165,12 @@ object EstiloWidget {
     const val LETRA_ANILLO_SP = 15f
     const val LETRA_ANILLO_HOY_SP = 10.5f
 
-    /// El lado de la casilla redonda de cada hábito del 4×2.
-    const val CASILLA_DP = 16f
+    /// El lado de la casilla redonda de cada hábito del 4×2 (T-249: 20) y su aro.
+    const val CASILLA_DP = 20f
+    const val CASILLA_ARO_DP = 2f
+
+    /// El alto mínimo de una fila de hábito del 4×2.
+    const val FILA_HABITO_DP = 31f
 
     /// El grosor del filo de Neotokyo+.
     const val FILO_NEON_DP = 1f
@@ -144,8 +190,8 @@ object QuePintar {
     /** El huevo dormido: lo que sale sin sesión y cuando no hay dibujo. */
     const val RUTA_HUEVO_DORMIDO = "assets/mascota/Nori_huevo_dormido.png"
 
-    /** Los hábitos que caben en el widget 4×2. */
-    const val MAX_HABITOS = 4
+    /** Los hábitos que lleva el widget 4×2 (T-249: una lista que se desplaza). */
+    const val MAX_HABITOS = 20
 
     private val ANIMOS =setOf("dormida", "feliz", "exultante", "triste")
 
@@ -232,19 +278,41 @@ object QuePintar {
             rutaCuarto = datos.rutaCuarto?.takeIf { it.isNotBlank() },
             // Los hábitos son del día de nori_progreso_fecha: de otro día, no se enseñan.
             habitos = if (progresoDeHoy) parsearHabitos(datos.habitosHoy) else emptyList(),
+            rutaFicheroExultante = if (datos.imagenFase == faseActual) {
+                datos.rutasImagen["nori_imagen_exultante"]
+            } else {
+                null
+            },
+            rutaDibujoExultante = datos.rutasDibujo["nori_asset_exultante"],
         )
     }
 
     /**
      * Lee nori_habitos_hoy. Vacío si falta o está roto; las entradas que no
-     * encajan se saltan; como mucho [MAX_HABITOS].
+     * encajan (sin `n` o sin `h`) se saltan. Los no hechos van primero y luego los
+     * hechos, **conservando el orden relativo** del JSON; como mucho [MAX_HABITOS].
+     * Los campos `i`, `t`, `c` y `m` son opcionales (un JSON anterior no los trae).
      */
     internal fun parsearHabitos(json: String?): List<HabitoWidget> {
         if (json.isNullOrBlank()) return emptyList()
-        return HABITO.findAll(json).mapNotNull { m ->
-            val nombre = desescapar(m.groupValues[1]).trim()
-            if (nombre.isEmpty()) null else HabitoWidget(nombre, m.groupValues[2] == "true")
-        }.take(MAX_HABITOS).toList()
+        val todos = OBJETO_HABITO.findAll(json).mapNotNull { objeto ->
+            val cuerpo = objeto.groupValues[1]
+            val n = NOMBRE.find(cuerpo) ?: return@mapNotNull null
+            val nombre = desescapar(n.groupValues[1]).trim()
+            // Sin el nombre delante, para que un texto con forma de campo no se lea como tal.
+            val resto = cuerpo.removeRange(n.range)
+            val hecho = HECHO.find(resto)?.groupValues?.get(1) ?: return@mapNotNull null
+            if (nombre.isEmpty()) return@mapNotNull null
+            HabitoWidget(
+                nombre = nombre,
+                hecho = hecho == "true",
+                id = ID.find(resto)?.groupValues?.get(1)?.toLongOrNull(),
+                tocable = TOCABLE.find(resto)?.groupValues?.get(1) == "true",
+                completados = COMPLETADOS.find(resto)?.groupValues?.get(1)?.toIntOrNull(),
+                meta = META.find(resto)?.groupValues?.get(1)?.toIntOrNull(),
+            )
+        }.toList()
+        return (todos.filter { !it.hecho } + todos.filter { it.hecho }).take(MAX_HABITOS)
     }
 
     /** Deshace los escapes de una cadena JSON (`\"`, `\\`, `\n`, `\uXXXX`…). */
@@ -355,9 +423,16 @@ object QuePintar {
     )
     private val OBJETO = Regex("\\{([^{}]*)\\}")
 
-    /** Un hábito de nori_habitos_hoy: `{"n": "Leer", "h": true}` (el nombre admite `\"`). */
-    private val HABITO = Regex(
-        "\\{\\s*\"n\"\\s*:\\s*\"((?:[^\"\\\\]|\\\\.)*)\"\\s*,\\s*\"h\"\\s*:\\s*(true|false)\\s*\\}"
-    )
+    /**
+     * Un objeto de nori_habitos_hoy, `{"n": "Leer", "h": true, "i": 7, …}`: el cuerpo
+     * admite cadenas con comillas escapadas y llaves dentro.
+     */
+    private val OBJETO_HABITO = Regex("\\{((?:[^{}\"]|\"(?:[^\"\\\\]|\\\\.)*\")*)\\}")
+    private val NOMBRE = Regex("\"n\"\\s*:\\s*\"((?:[^\"\\\\]|\\\\.)*)\"")
+    private val HECHO = Regex("\"h\"\\s*:\\s*(true|false)")
+    private val ID = Regex("\"i\"\\s*:\\s*(\\d+)")
+    private val TOCABLE = Regex("\"t\"\\s*:\\s*(true|false)")
+    private val COMPLETADOS = Regex("\"c\"\\s*:\\s*(\\d+)")
+    private val META = Regex("\"m\"\\s*:\\s*(\\d+)")
     private val PAR = Regex("\"(\\w+)\"\\s*:\\s*\"([^\"]*)\"")
 }

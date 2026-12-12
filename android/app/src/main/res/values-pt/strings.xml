@@ -4,6 +4,8 @@
     <string name="widget_nori_descripcion">O Nori e como vai o teu dia, sempre à vista</string>
     <string name="widget_nori_habitos_hoy">hábitos hoje</string>
     <string name="widget_nori_hoy">hoje</string>
+    <string name="widget_nori_todo_hecho">Tudo feito!</string>
+    <string name="widget_nori_x_de_y_hoy">%1$d de %2$d hábitos hoje</string>
     <string name="widget_nori_habito_hecho">feito</string>
     <string name="widget_nori_habito_pendiente">por fazer</string>
     <string name="widget_nori_pequeno_nombre">Nori pequeno</string>

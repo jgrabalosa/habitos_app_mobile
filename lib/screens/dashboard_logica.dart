@@ -137,10 +137,25 @@ bool entradaDejaDiaHecho(FilaHoy antes, int minutos) =>
 
 /// Los hábitos de hoy para el widget de Nori (`nori_habitos_hoy`), en el orden
 /// de la pantalla de Hoy: primero los pendientes y luego los hechos, cada grupo
-/// con el orden que trae `/hoy`. El core se queda con los cuatro primeros.
+/// con el orden que trae `/hoy`. El core se queda con los veinte primeros.
+///
+/// Cada uno lleva su `id`; `tocable` (un toque en el widget lo marca) solo si no
+/// está hecho, no es de minutos y no es un semanal ya marcado hoy; y
+/// `completados`/`meta` solo en un diario de veces con meta mayor que 1 (el aro
+/// a medias del widget).
 List<HabitoDelDia> habitosParaElWidget(List<FilaHoy> filas) => [
-  for (final f in filas.where((f) => !f.hecho))
-    HabitoDelDia(nombre: f.habito.nombre, hecho: false),
-  for (final f in filas.where((f) => f.hecho))
-    HabitoDelDia(nombre: f.habito.nombre, hecho: true),
+  for (final f in filas.where((f) => !f.hecho)) _habitoDelDia(f),
+  for (final f in filas.where((f) => f.hecho)) _habitoDelDia(f),
 ];
+
+HabitoDelDia _habitoDelDia(FilaHoy f) {
+  final conCifras = !f.esMinutos && !f.esSemanal && f.meta > 1;
+  return HabitoDelDia(
+    nombre: f.habito.nombre,
+    hecho: f.hecho,
+    id: f.habito.habitoId,
+    tocable: !f.hecho && !f.esMinutos && !(f.esSemanal && f.completadoEnFecha),
+    completados: conCifras ? f.completados : null,
+    meta: conCifras ? f.meta : null,
+  );
+}

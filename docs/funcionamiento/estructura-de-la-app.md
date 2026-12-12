@@ -343,7 +343,7 @@ párrafo de este fichero.
 - `l10n/` — `AppLocalizations` y `Catalogos` (categorías y logros de hábito).
 - `widgets/` — ver abajo.
 - **El widget de Android** (`android/…/widget/NoriWidget.kt`, T-196): casilla
-  redonda de 16 con el check dibujado, lo hecho en `success` (clave
+  redonda de 20 (T-249) con el check dibujado, lo hecho en `success` (clave
   `nori_color_exito`, que aún tiene que mandar el core: mientras, el acento),
   dos tamaños de letra (`EstiloWidget`, en `QuePintar.kt`) y una
   previsualización por tamaño.
@@ -489,7 +489,8 @@ receptor le da su `Diseno`, su `xml/…_info.xml` y su `<receiver>` del manifies
 | «Nori pequeño» | `NoriWidgetPequenoReceiver` | `DOS_UNO` | `nori_widget_pequeno_info.xml` | 2×1, 110 × 40 dp |
 | «Nori y tus hábitos» | `NoriWidgetAnchoReceiver` | `CUATRO_DOS` | `nori_widget_ancho_info.xml` | 4×2, 250 × 110 dp |
 
-Ninguno se redimensiona. Los tres nombres completos están en
+El 2×1 y el 2×2 no se redimensionan; el 4×2 se estira **hacia abajo** (de 110 a
+400 dp; el ancho, fijo: `resizeMode="vertical"`). Los tres nombres completos están en
 `lib/services/widget_habits.dart` (`receptoresWidgetNori`) y se pasan a
 `WidgetNori.iniciar(nombresAndroid: …)`; `anclar` usa el primero (el 2×2).
 
@@ -506,13 +507,28 @@ Sin sesión no hay cuarto.
   El anillo es un `Bitmap` pintado con `Canvas` (`Anillo.kt`): Glance no dibuja
   arcos. Sin cifras, el texto que toque va también arriba a la derecha.
 - **2×1:** Nori a la izquierda y «1 / 3» grande a la derecha, con «hoy» debajo.
-- **4×2:** el rincón con Nori y, a la derecha, `nori_texto_progreso_corto`
-  («1 de 3») y hasta 4 hábitos de `nori_habitos_hoy` (casilla con ✓ si `h`; el
-  nombre en una línea, con puntos suspensivos). Sin hábitos, la frase de hoy.
+- **4×2 (H44, T-249):** una sola pieza. El rincón del cuarto (42 % del ancho)
+  con Nori es un `Bitmap` con el borde derecho **fundido** al fondo (`Rincon.kt`:
+  degradado de alfa en los últimos 36 dp, `DST_IN`), sin esquina propia por la
+  derecha; debajo, el color de la identidad en todo el widget. A la derecha, la
+  cabecera (4 dp tras el fundido, 16 arriba): «1 de 5» (17 sp, negrita) y «hábitos
+  hoy» (12 sp); con todo hecho, «¡Todo hecho!» en el color de lo hecho, «3 de 3
+  hábitos hoy» y Nori `exultante` si hay imagen. Debajo (8 dp), un `LazyColumn`
+  con hasta 20 hábitos de `nori_habitos_hoy` que se desplaza (los no hechos
+  primero, conservando el orden del JSON). Fila de 31 dp: casilla de 20 dp
+  dibujada como `Bitmap` (`Casilla.kt`: aro vacío, aro con sector `c/m` o círculo
+  con check), nombre en 14 sp (hecho: suave y tachado) y «c/m» a la derecha.
+  Sin hábitos, la frase de hoy.
 - Sin sesión: el huevo dormido e «Inicia sesión para ver tu día». Un día nuevo:
   «Empieza cuando quieras», sin cifras ni anillo. TalkBack lee
   `nori_texto_accesible` y, en 4×2, los hábitos con «hecho»/«pendiente».
-- Desde el widget **no se marca nada**: tocar abre la app.
+- **Toques:** la fila entera es la zona tocable. Una fila `tocable` y con id
+  lanza `MarcarHabitoAction`, que manda
+  `HomeWidgetBackgroundIntent.getBroadcast(nordayhabitos://marcar?id=<id>)` al
+  receptor de `home_widget` (declarado en el manifiesto); **no marca nada** en
+  Kotlin ni llama al backend: marcar es del callback de Dart (T-250). Lo demás
+  (hecho, de minutos, semanal ya marcado, sin id) y todo lo que no es una fila
+  abren la app. El 2×1 y el 2×2 solo abren la app.
 
 **Claves que usa** (contrato del core, `docs/funcionamiento/widget-nori.md`):
 las de siempre más `nori_imagen_cuarto` y `nori_habitos_hoy`. Qué se pinta lo
@@ -521,7 +537,11 @@ decide `QuePintar.kt` (función pura, con tests JVM en `QuePintarTest.kt`).
 **Los hábitos de hoy** los publica `DashboardScreen._publicarProgreso` con
 `publicarProgresoDia(habitos: …)`: `habitosParaElWidget` (`dashboard_logica.dart`)
 da nombre y si está hecho, con los pendientes primero y luego los hechos, como en
-la pantalla de Hoy. El core se queda con 4 y solo escribe los del día de hoy.
+la pantalla de Hoy, y desde T-249 también `id` (`i`), `tocable` (`t`: no hecho, no
+de minutos y no un semanal ya marcado hoy) y, solo en un diario de veces con meta
+mayor que 1, `completados` y `meta` (`c`, `m`). El core se queda con 20 y solo
+escribe los del día de hoy. `QuePintar.parsearHabitos` acepta también el JSON
+viejo (sin `i`/`t`/`c`/`m`).
 
 ## Dónde se ofrece el widget de Nori (T-009g)
 

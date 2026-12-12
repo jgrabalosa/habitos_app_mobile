@@ -27,11 +27,66 @@ void main() {
 
     test('la casilla es dibujada y lo hecho usa el color de éxito', () {
       expect(kotlin, isNot(contains('"✓"')));
-      expect(kotlin, contains('widget_check'));
-      expect(kotlin, contains('widget_casilla_llena'));
-      expect(kotlin, contains('widget_casilla_aro'));
+      // Desde T-249 la casilla es un Bitmap de `Casilla`, no drawables.
+      expect(kotlin, contains('Casilla.dibujar'));
+      expect(kotlin, isNot(contains('widget_casilla_')));
       expect(kotlin, contains('TextDecoration.LineThrough'));
       expect(kotlin, contains('nori_color_exito'));
+    });
+  });
+
+  group('4×2 con lista (T-249)', () {
+    test('los textos de «todo hecho» existen en los tres idiomas', () {
+      const esperado = {
+        'values': ['¡Todo hecho!', r'%1$d de %2$d hábitos hoy'],
+        'values-en': ['All done!', r'%1$d of %2$d habits today'],
+        'values-pt': ['Tudo feito!', r'%1$d de %2$d hábitos hoje'],
+      };
+      for (final e in esperado.entries) {
+        final xml = _leer('$_res/${e.key}/strings.xml');
+        expect(
+          RegExp(
+            r'<string name="widget_nori_todo_hecho">([^<]*)</string>',
+          ).firstMatch(xml)?.group(1),
+          e.value[0],
+          reason: e.key,
+        );
+        expect(
+          RegExp(
+            r'<string name="widget_nori_x_de_y_hoy">([^<]*)</string>',
+          ).firstMatch(xml)?.group(1),
+          e.value[1],
+          reason: e.key,
+        );
+      }
+    });
+
+    test('el 4×2 se estira solo hacia abajo, de 110 a 400 dp', () {
+      final xml = _leer('$_res/xml/nori_widget_ancho_info.xml');
+      expect(xml, contains('android:resizeMode="vertical"'));
+      expect(xml, contains('android:minResizeHeight="110dp"'));
+      expect(xml, contains('android:maxResizeHeight="400dp"'));
+    });
+
+    test('el manifiesto trae el receptor de segundo plano de home_widget', () {
+      final manifiesto = _leer('android/app/src/main/AndroidManifest.xml');
+      expect(
+        manifiesto,
+        contains('es.antonborri.home_widget.HomeWidgetBackgroundReceiver'),
+      );
+      expect(
+        manifiesto,
+        contains('es.antonborri.home_widget.action.BACKGROUND'),
+      );
+    });
+
+    test('tocar una fila solo avisa a Dart: no marca ni llama al backend', () {
+      final accion = _leer(
+        'android/app/src/main/kotlin/com/norday/habitos/widget/MarcarHabitoAction.kt',
+      );
+      expect(accion, contains('nordayhabitos://marcar?id='));
+      expect(accion, contains('HomeWidgetBackgroundIntent.getBroadcast'));
+      expect(accion, isNot(contains('http')));
     });
   });
 
