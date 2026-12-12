@@ -44,9 +44,10 @@ void main() {
         ],
         supportedLocales: AppLocalizations.supportedLocales,
         builder: (context, app) => MediaQuery(
-          data: MediaQuery.of(
-            context,
-          ).copyWith(textScaler: TextScaler.linear(textScale)),
+          data: MediaQuery.of(context).copyWith(
+            textScaler: TextScaler.linear(textScale),
+            disableAnimations: true,
+          ),
           child: app!,
         ),
         home: child,

@@ -150,14 +150,19 @@ void main() {
           ...NordayCoreLocalizations.localizationsDelegates,
         ],
         supportedLocales: AppLocalizations.supportedLocales,
-        builder: conCapa
-            ? (context, child) => Stack(
-                children: [
-                  child!,
-                  const Positioned.fill(child: CapaCierreDelDia()),
-                ],
-              )
-            : null,
+        // H38: el fondo de la identidad anima en bucle y `pumpAndSettle` no
+        // terminaría; con «reducir movimiento» queda quieto.
+        builder: (context, child) => MediaQuery(
+          data: MediaQuery.of(context).copyWith(disableAnimations: true),
+          child: conCapa
+              ? Stack(
+                  children: [
+                    child!,
+                    const Positioned.fill(child: CapaCierreDelDia()),
+                  ],
+                )
+              : child!,
+        ),
         home: home,
       );
 

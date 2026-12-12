@@ -245,6 +245,20 @@ class _Apartado extends StatelessWidget {
     final id = identidad(context);
     final tema = Theme.of(context).textTheme;
     final reducir = MediaQuery.maybeDisableAnimationsOf(context) ?? false;
+    final Widget cuerpo = abierto
+        ? Padding(
+            padding: const EdgeInsets.fromLTRB(
+              AppSpacing.md,
+              0,
+              AppSpacing.md,
+              AppSpacing.md,
+            ),
+            child: Text(
+              apartado.cuerpo(l),
+              style: tema.bodyMedium?.copyWith(color: t.text),
+            ),
+          )
+        : const SizedBox(width: double.infinity);
 
     // La tarjeta de la identidad, no una caja a mano: en Dulce una caja
     // blanca sin el filo a lápiz tapaba las burbujas y parecía un corte. El
@@ -288,24 +302,16 @@ class _Apartado extends StatelessWidget {
                 ),
               ),
             ),
-            AnimatedSize(
-              duration: reducir ? Duration.zero : AppMovimiento.corto,
-              alignment: Alignment.topCenter,
-              child: abierto
-                  ? Padding(
-                      padding: const EdgeInsets.fromLTRB(
-                        AppSpacing.md,
-                        0,
-                        AppSpacing.md,
-                        AppSpacing.md,
-                      ),
-                      child: Text(
-                        apartado.cuerpo(l),
-                        style: tema.bodyMedium?.copyWith(color: t.text),
-                      ),
-                    )
-                  : const SizedBox(width: double.infinity),
-            ),
+            // Con «reducir movimiento», sin AnimatedSize: con duración cero
+            // se marca a sí mismo durante su layout (aserción de Flutter).
+            if (reducir)
+              cuerpo
+            else
+              AnimatedSize(
+                duration: AppMovimiento.corto,
+                alignment: Alignment.topCenter,
+                child: cuerpo,
+              ),
           ],
         ),
       ),
