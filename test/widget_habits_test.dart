@@ -21,7 +21,7 @@ void main() {
   });
 
   test(
-    'iniciarWidgetHabits arranca WidgetNori con los tres receptores',
+    'iniciarWidgetHabits arranca WidgetNori con el 2×2 y el 2×1 (el 4×2, apagado)',
     () async {
       final repintados = <String>[];
       WidgetNori.repintar = (nombre) async => repintados.add(nombre);
@@ -33,7 +33,6 @@ void main() {
       expect(repintados, [
         'com.norday.habitos.widget.NoriWidgetReceiver',
         'com.norday.habitos.widget.NoriWidgetPequenoReceiver',
-        'com.norday.habitos.widget.NoriWidgetAnchoReceiver',
       ]);
     },
   );
@@ -45,8 +44,12 @@ void main() {
     iniciarWidgetHabits();
     await WidgetNori.pendiente;
 
-    expect(WidgetNori.tamanosDisponibles, TamanoWidgetNori.values);
-    expect(await WidgetNori.tamanosPuestos(), {TamanoWidgetNori.grande});
+    // El 4×2, apagado para la 2.0: ni se ofrece ni cuenta como puesto.
+    expect(WidgetNori.tamanosDisponibles, [
+      TamanoWidgetNori.pequeno,
+      TamanoWidgetNori.mediano,
+    ]);
+    expect(await WidgetNori.tamanosPuestos(), isEmpty);
 
     WidgetNori.clasesInstaladas = () async => [receptorWidgetNoriPequeno];
     expect(await WidgetNori.tamanosPuestos(), {TamanoWidgetNori.pequeno});

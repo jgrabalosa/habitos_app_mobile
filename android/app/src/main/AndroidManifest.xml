@@ -63,9 +63,13 @@
                 android:name="android.appwidget.provider"
                 android:resource="@xml/nori_widget_pequeno_info" />
         </receiver>
-        <!-- 4×2 -->
+        <!-- 4×2: APAGADO para la 2.0 (Quim, 12-dic: marcar desde él falla y en
+             Dulce corta los hábitos; se retoma después). Para volver a ofrecerlo,
+             quitar android:enabled y poner widgetGrandeDisponible = true
+             (lib/services/widget_habits.dart). -->
         <receiver
             android:name=".widget.NoriWidgetAnchoReceiver"
+            android:enabled="false"
             android:exported="false"
             android:label="@string/widget_nori_ancho_nombre">
             <intent-filter>
