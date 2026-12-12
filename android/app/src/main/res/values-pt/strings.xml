@@ -1,7 +1,7 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
     <string name="widget_nori_nombre">Nori</string>
-    <string name="widget_nori_descripcion">O Nori e como vai o teu dia, sempre à vista</string>
+    <string name="widget_nori_descripcion">O Nori grande e o anel do dia.</string>
     <string name="widget_nori_habitos_hoy">hábitos hoje</string>
     <string name="widget_nori_hoy">hoje</string>
     <string name="widget_nori_todo_hecho">Tudo feito!</string>
@@ -9,9 +9,15 @@
     <string name="widget_nori_habito_hecho">feito</string>
     <string name="widget_nori_habito_pendiente">por fazer</string>
     <string name="widget_nori_pequeno_nombre">Nori pequeno</string>
-    <string name="widget_nori_pequeno_descripcion">O Nori e o teu progresso de hoje, numa tira pequena</string>
+    <string name="widget_nori_pequeno_descripcion">O Nori e quantos já fizeste hoje.</string>
     <string name="widget_nori_ancho_nombre">Nori e os teus hábitos</string>
-    <string name="widget_nori_ancho_descripcion">O quarto do Nori e os hábitos de hoje, num relance</string>
+    <string name="widget_nori_ancho_descripcion">Seus hábitos de hoje. Toque para marcá-los sem abrir o app.</string>
+    <string name="widget_nori_muestra_fraccion">1/3</string>
+    <string name="widget_nori_muestra_fraccion_pequeno">1 / 3</string>
+    <string name="widget_nori_muestra_x_de_y">1 de 3</string>
+    <string name="widget_nori_muestra_habito_1">Caminhar</string>
+    <string name="widget_nori_muestra_habito_2">Ler</string>
+    <string name="widget_nori_muestra_habito_3_hecho"><strike>Beber água</strike></string>
     <string name="widget_nori_no_se_pudo">Não foi possível marcar</string>
     <string name="widget_nori_sin_sesion">Abre o Norday e conhece o Nori</string>
 </resources>

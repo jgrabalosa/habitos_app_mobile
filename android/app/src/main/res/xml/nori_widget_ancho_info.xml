@@ -1,10 +1,13 @@
 <?xml version="1.0" encoding="utf-8"?>
 <!-- El 4×2 («Nori y tus hábitos»): 250×110 dp (T-166). Desde T-249 se estira hacia
-     abajo (de 110 a 400 dp) para ver más hábitos; el ancho es fijo. -->
+     abajo (de 110 a 400 dp) para ver más hábitos; el ancho es fijo.
+     `previewLayout` (Android 12+, el selector) lleva datos de ejemplo
+     (widget_nori_muestra_ancho); `initialLayout` (el escritorio hasta el primer
+     pintado) es neutro, sin cifras (widget_nori_preview_ancho) (T-257). -->
 <appwidget-provider xmlns:android="http://schemas.android.com/apk/res/android"
     android:description="@string/widget_nori_ancho_descripcion"
     android:initialLayout="@layout/widget_nori_preview_ancho"
-    android:previewLayout="@layout/widget_nori_preview_ancho"
+    android:previewLayout="@layout/widget_nori_muestra_ancho"
     android:previewImage="@drawable/widget_nori_muestra"
     android:minWidth="250dp"
     android:minHeight="110dp"
