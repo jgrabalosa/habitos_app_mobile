@@ -491,6 +491,19 @@ receptor le da su `Diseno`, su `xml/…_info.xml` y su `<receiver>` del manifies
 | «Nori pequeño» | `NoriWidgetPequenoReceiver` | `DOS_UNO` | `nori_widget_pequeno_info.xml` | 2×1, 110 × 40 dp |
 | «Nori y tus hábitos» | `NoriWidgetAnchoReceiver` | `CUATRO_DOS` | `nori_widget_ancho_info.xml` | 4×2, 250 × 110 dp |
 
+**Vistas previas (T-257).** Cada `*_info.xml` tiene tres cosas distintas:
+`previewLayout` (Android 12+, lo que enseña el selector de widgets) apunta a
+`layout/widget_nori_muestra.xml` (2×2, con el anillo `drawable/widget_muestra_anillo`),
+`…_muestra_pequeno.xml` (2×1) y `…_muestra_ancho.xml` (4×2): copian la disposición
+del widget de verdad con vistas de `RemoteViews` y datos de ejemplo («1 de 3»,
+Caminar / Leer / Beber agua, de `strings.xml`). `initialLayout` (lo que se ve en
+el escritorio hasta el primer pintado) **sigue en `widget_nori_preview*`, neutro y
+sin cifras**: unos datos de ejemplo allí parecerían del usuario. `previewImage`
+(Android 11 o menos) sigue siendo Nori sola (`widget_nori_muestra`); mostrar el
+widget de verdad ahí pide tres PNG renderizados. Las vistas previas generadas por
+Glance (Android 15+) no están hechas. Si cambia el diseño del widget, ponerlas al
+día a mano.
+
 El 2×1 y el 2×2 no se redimensionan; el 4×2 se estira **hacia abajo** (de 110 a
 400 dp; el ancho, fijo: `resizeMode="vertical"`). Los tres nombres completos están en
 `lib/services/widget_habits.dart` (`receptoresWidgetNori`) y se pasan a

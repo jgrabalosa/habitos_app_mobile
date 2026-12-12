@@ -162,13 +162,19 @@ void main() {
       'nori_widget_pequeno_info': 'widget_nori_preview_pequeno',
       'nori_widget_ancho_info': 'widget_nori_preview_ancho',
     };
+    const muestras = {
+      'nori_widget_info': 'widget_nori_muestra',
+      'nori_widget_pequeno_info': 'widget_nori_muestra_pequeno',
+      'nori_widget_ancho_info': 'widget_nori_muestra_ancho',
+    };
 
-    test('cada widget apunta a su propio layout', () {
+    test('el selector enseña el widget (previewLayout) y el escritorio, '
+        'un layout neutro (initialLayout) (T-257)', () {
       for (final e in infos.entries) {
         final xml = _leer('$_res/xml/${e.key}.xml');
         expect(
           xml,
-          contains('android:previewLayout="@layout/${e.value}"'),
+          contains('android:previewLayout="@layout/${muestras[e.key]}"'),
           reason: e.key,
         );
         expect(
@@ -176,12 +182,49 @@ void main() {
           contains('android:initialLayout="@layout/${e.value}"'),
           reason: e.key,
         );
+        expect(
+          File('$_res/layout/${muestras[e.key]}.xml').existsSync(),
+          isTrue,
+          reason: e.key,
+        );
+        expect(
+          File('$_res/layout/${e.value}.xml').existsSync(),
+          isTrue,
+          reason: e.key,
+        );
       }
       expect(infos.values.toSet().length, 3);
+      expect(muestras.values.toSet().length, 3);
+    });
+
+    test('descripciones y textos de ejemplo existen en los tres idiomas', () {
+      const nombres = [
+        'widget_nori_descripcion',
+        'widget_nori_pequeno_descripcion',
+        'widget_nori_ancho_descripcion',
+        'widget_nori_muestra_fraccion',
+        'widget_nori_muestra_fraccion_pequeno',
+        'widget_nori_muestra_x_de_y',
+        'widget_nori_muestra_habito_1',
+        'widget_nori_muestra_habito_2',
+        'widget_nori_muestra_habito_3_hecho',
+      ];
+      for (final idioma in ['values', 'values-en', 'values-pt']) {
+        final xml = _leer('$_res/$idioma/strings.xml');
+        for (final n in nombres) {
+          expect(xml, contains('<string name="$n">'), reason: '$idioma $n');
+        }
+      }
+      expect(
+        _leer('$_res/values/strings.xml'),
+        contains(
+          'Tus hábitos de hoy. Tócalos para marcarlos sin abrir la app.',
+        ),
+      );
     });
 
     test('los layouts no llevan el gris viejo y solo usan 12sp o 16sp', () {
-      for (final layout in infos.values) {
+      for (final layout in [...infos.values, ...muestras.values]) {
         final xml = _leer('$_res/layout/$layout.xml');
         expect(xml, isNot(contains('#FF1F2328')), reason: layout);
         final tamanos = RegExp(

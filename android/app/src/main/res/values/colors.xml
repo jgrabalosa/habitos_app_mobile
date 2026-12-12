@@ -8,4 +8,6 @@
     <color name="widget_fondo">#FF0A1628</color>
     <color name="widget_texto">#FFF5F5F5</color>
     <color name="widget_texto_suave">#FFAAB4C3</color>
+    <!-- «Hecho» en la vista previa del 4×2 (Verde Esmeralda). -->
+    <color name="widget_exito">#FF27C76F</color>
 </resources>

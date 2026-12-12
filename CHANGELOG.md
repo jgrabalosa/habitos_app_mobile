@@ -4,6 +4,7 @@
 
 ### Cambios
 
+- El selector de widgets de Android (12+) enseña ya cómo es cada widget —2×1 con «1 / 3», 2×2 con Nori y el anillo, 4×2 con tres hábitos— en lugar de Nori sola; en el escritorio, hasta el primer pintado, sigue la vista neutra sin cifras. Las descripciones de los tres, al día (T-257).
 - La hoja «Nori en tu pantalla de inicio» deja elegir entre el widget pequeño (2×1), el mediano (2×2) y el grande (4×2): Habits le dice al core qué receptor es cada tamaño, con la línea del grande en los tres idiomas. `widget_anadido` lleva ahora `tamanos` con lo puesto (`grande,mediano`) (T-256b).
 - Neotokyo+ separa lo hecho de lo semanal: lo hecho va en cian (y solo lo hecho) y lo semanal —chip, «Esta semana», objetivo programado— pasa a rosa; la pestaña activa de la barra también va en cian, y el check del widget grande se lee sobre el cian con tinta oscura. Profundidad y Dulce no cambian (T-252).
 - Desde el widget grande (4×2) ya se marcan los hábitos: tocar uno pendiente lo deja hecho al momento y avisa al servidor sin abrir la app (en los de varias veces sube una). Si no se pudo, vuelve a como estaba y el widget dice «No se pudo marcar» un par de minutos. Los de minutos siguen abriendo la app; sin sonido ni celebración (H44, T-250).
