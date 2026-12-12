@@ -7,8 +7,9 @@ import 'package:lucide_icons_flutter/lucide_icons.dart';
 import 'package:norday_flutter_core/norday_flutter_core.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
-/// El panel del Menú (T-188): entradas de 48, iconos neutros, separador con el
-/// borde del tema, forma de la identidad y «Cerrar sesión» con confirmación.
+/// El panel del Menú (T-188, H37): entradas de 44, iconos en el color de las
+/// monedas, filo en degradado, forma de la identidad y «Cerrar sesión» con
+/// confirmación.
 void main() {
   TestWidgetsFlutterBinding.ensureInitialized();
   GoogleFonts.config.allowRuntimeFetching = false;
@@ -57,55 +58,73 @@ void main() {
     expect(tester.widget(panel), isA<SuperficieIdentidad>());
   });
 
-  testWidgets('cada entrada mide al menos 48 de alto', (tester) async {
+  testWidgets('cada entrada mide al menos 44 de alto (y menos de 48)', (
+    tester,
+  ) async {
     await abrirMenu(tester, invitado: true);
     expect(entradas, findsWidgets);
     for (final e in entradas.evaluate()) {
-      expect(
-        tester.getSize(find.byWidget(e.widget)).height,
-        greaterThanOrEqualTo(48),
-      );
+      final alto = tester.getSize(find.byWidget(e.widget)).height;
+      expect(alto, greaterThanOrEqualTo(44));
+      expect(alto, lessThan(48));
     }
   });
 
-  testWidgets('iconos neutros; solo «Guarda a Nori» en acento', (tester) async {
+  testWidgets('iconos en t.points; solo «Guarda a Nori» en t.primaryTrazo', (
+    tester,
+  ) async {
     await abrirMenu(tester, invitado: true);
     final t = tokens(tester.element(panel));
-    for (final e in entradas.evaluate()) {
-      final icono = tester.widget<Icon>(
-        find.descendant(
-          of: find.byWidget(e.widget),
-          matching: find.byType(Icon),
+    final iconos = [
+      for (final e in entradas.evaluate())
+        tester.widget<Icon>(
+          find.descendant(
+            of: find.byWidget(e.widget),
+            matching: find.byType(Icon),
+          ),
         ),
-      );
+    ];
+    expect(iconos.length, greaterThan(1));
+    for (final icono in iconos) {
       final esGuarda = icono.icon == LucideIcons.cloudUpload;
-      expect(icono.color, esGuarda ? t.primaryTrazo : t.textMuted);
+      expect(icono.color, esGuarda ? t.primaryTrazo : t.points);
     }
+    expect(iconos.map((i) => i.size), everyElement(18));
   });
 
-  testWidgets('separadores: Divider, sin degradados', (tester) async {
+  Finder filos() => find.descendant(
+    of: panel,
+    matching: find.byWidgetPredicate(
+      (w) =>
+          w is Container &&
+          w.decoration is BoxDecoration &&
+          (w.decoration as BoxDecoration).gradient is LinearGradient,
+    ),
+  );
+
+  testWidgets('separadores: sin Divider; con invitado, 2 filos en degradado', (
+    tester,
+  ) async {
     await abrirMenu(tester, invitado: true);
     expect(
       find.descendant(of: panel, matching: find.byType(Divider)),
-      findsNWidgets(2),
+      findsNothing,
     );
-    final degradados = find.descendant(
-      of: panel,
-      matching: find.byWidgetPredicate(
-        (w) =>
-            w is Container &&
-            w.decoration is BoxDecoration &&
-            (w.decoration as BoxDecoration).gradient is LinearGradient,
-      ),
-    );
-    expect(degradados, findsNothing);
+    expect(filos(), findsNWidgets(2));
+    final t = tokens(tester.element(panel));
+    final c = tester.widget<Container>(filos().first);
+    final g = (c.decoration as BoxDecoration).gradient as LinearGradient;
+    expect(g.colors[1], t.points.withValues(alpha: 0.6));
   });
 
-  testWidgets('sin invitado, un solo separador', (tester) async {
+  testWidgets('sin invitado, un solo filo en degradado y ningún Divider', (
+    tester,
+  ) async {
     await abrirMenu(tester, invitado: false);
+    expect(filos(), findsOneWidget);
     expect(
       find.descendant(of: panel, matching: find.byType(Divider)),
-      findsOneWidget,
+      findsNothing,
     );
   });
 

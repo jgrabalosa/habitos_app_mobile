@@ -767,15 +767,15 @@ void mostrarMenuShell(
             alPulsar();
           },
           child: ConstrainedBox(
-            constraints: const BoxConstraints(minHeight: 48),
+            constraints: const BoxConstraints(minHeight: 44),
             child: Padding(
               padding: const EdgeInsets.symmetric(horizontal: AppSpacing.md),
               child: Row(
                 children: [
                   Icon(
                     icono,
-                    size: 20,
-                    color: acento ? t.primaryTrazo : t.textMuted,
+                    size: 18,
+                    color: acento ? t.primaryTrazo : t.points,
                   ),
                   const SizedBox(width: AppSpacing.ms),
                   Flexible(
@@ -794,14 +794,26 @@ void mostrarMenuShell(
         );
       }
 
-      // Separa lo que uno abre por gusto de lo que uno abre por necesidad.
-      // `inactivo` es el borde sutil del tema (el core no trae otro token).
-      final filo = Divider(
-        height: AppSpacing.md,
-        thickness: 1,
-        indent: AppSpacing.md,
-        endIndent: AppSpacing.md,
-        color: t.inactivo,
+      // Separa lo que uno abre por gusto de lo que uno abre por necesidad: un
+      // filo corto en el color de las monedas que se desvanece por los lados
+      // (H37, como antes de T-188 y algo más visible).
+      final filo = Padding(
+        padding: const EdgeInsets.symmetric(vertical: 6),
+        child: Center(
+          child: Container(
+            height: 1,
+            width: 64,
+            decoration: BoxDecoration(
+              gradient: LinearGradient(
+                colors: [
+                  t.points.withValues(alpha: 0.0),
+                  t.points.withValues(alpha: 0.6),
+                  t.points.withValues(alpha: 0.0),
+                ],
+              ),
+            ),
+          ),
+        ),
       );
 
       // El alto de la NavigationBar de Material 3 es la caída para quien
