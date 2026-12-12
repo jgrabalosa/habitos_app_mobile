@@ -618,7 +618,7 @@ solo puede saber la app y una propiedad de usuario. Sin datos de hábitos.
 |---|---|
 | `widget_abre_app {arranque: frio}` | la app arranca en frío tocando el widget (`HomeWidget.initiallyLaunchedFromHomeWidget`) |
 | `widget_abre_app {arranque: caliente}` | se toca el widget con la app ya abierta (`HomeWidget.widgetClicked`) |
-| `widget_anadido` | `comprobar()` ve el widget y la marca `widget_nori_tenia` no era `true`: una vez por cada paso de no tenerlo a tenerlo |
+| `widget_anadido` | `comprobar()` ve el widget y la marca `widget_nori_tenia` no era `true`: una vez por cada paso de no tenerlo a tenerlo. Lleva `tamanos` (`grande,mediano`, de `WidgetNori.tamanosPuestos()`); si no se saben, va sin él. `iniciarWidgetHabits` pasa `receptoresPorTamano` (mediano = 2×2, pequeño = 2×1, grande = 4×2) y la línea del grande sale de `widgetGrandeLinea` (`TextosApp.widgetGrande`) |
 | propiedad `tiene_widget` = `si`/`no` | cada `comprobar()`, para comparar en Firebase a quien lo tiene con quien no |
 
 `alArrancar()` (una vez por proceso) va en `main()`, tras iniciar el widget y

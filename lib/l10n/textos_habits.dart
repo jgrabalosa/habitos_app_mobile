@@ -20,5 +20,6 @@ void registrarTextosHabits() {
     actualizacionObligatoria: (c) =>
         AppLocalizations.of(c)!.actualizacionObligatoriaTexto,
     eliminarCuenta: (c) => AppLocalizations.of(c)!.eliminarCuentaCuerpo,
+    widgetGrande: (c) => AppLocalizations.of(c)!.widgetGrandeLinea,
   );
 }

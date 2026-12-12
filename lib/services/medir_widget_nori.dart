@@ -23,6 +23,10 @@ class MedirWidgetNori {
   static Future<bool> Function() tieneWidget = WidgetNori.tieneWidget;
 
   @visibleForTesting
+  static Future<Set<TamanoWidgetNori>> Function() tamanosPuestos =
+      WidgetNori.tamanosPuestos;
+
+  @visibleForTesting
   static Future<Uri?> Function() lanzadaDesdeWidget =
       HomeWidget.initiallyLaunchedFromHomeWidget;
 
@@ -47,6 +51,7 @@ class MedirWidgetNori {
     _suscripcion = null;
     _arrancado = false;
     tieneWidget = WidgetNori.tieneWidget;
+    tamanosPuestos = WidgetNori.tamanosPuestos;
     lanzadaDesdeWidget = HomeWidget.initiallyLaunchedFromHomeWidget;
     toquesWidget = () => HomeWidget.widgetClicked;
     preferencias = SharedPreferences.getInstance;
@@ -77,6 +82,18 @@ class MedirWidgetNori {
     await comprobar();
   }
 
+  /// Los tamaños puestos, ordenados por nombre y unidos por comas. Si no se
+  /// puede saber, vacío.
+  static Future<String> _tamanos() async {
+    try {
+      final nombres = [for (final t in await tamanosPuestos()) t.name]..sort();
+      return nombres.join(',');
+    } catch (e) {
+      debugPrint('MedirWidgetNori: tamaños: $e');
+      return '';
+    }
+  }
+
   /// Pone `tiene_widget` y, si ha pasado de no tenerlo a tenerlo, manda
   /// `widget_anadido`.
   static Future<void> comprobar() async {
@@ -89,7 +106,9 @@ class MedirWidgetNori {
       }
       final prefs = await preferencias();
       final tenia = prefs.getBool(claveTenia) == true;
-      if (tiene && !tenia) await AnalyticsHabitos.widgetAnadido();
+      if (tiene && !tenia) {
+        await AnalyticsHabitos.widgetAnadido(tamanos: await _tamanos());
+      }
       await prefs.setBool(claveTenia, tiene);
     } catch (e) {
       debugPrint('MedirWidgetNori: comprobar: $e');
