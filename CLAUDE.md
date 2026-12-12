@@ -33,6 +33,9 @@ esa parte, léelo.
 - Antes de tocar «Cómo funciona» (`screens/como_funciona_screen.dart`) o la
   tarjeta «Así fue tu semana» (`widgets/tarjeta_semana.dart`), lee
   `docs/funcionamiento/estructura-de-la-app.md`.
+- Antes de tocar «Invitar a un amigo» (la postal, el enlace), lee
+  `docs/funcionamiento/invitar.md`; las decisiones con alternativas
+  descartadas (iconos de hábito, la postal), en `docs/decisiones/`.
 - Antes de tocar el idioma, la zona horaria o sus selectores (dos
   preferencias independientes), lee `docs/funcionamiento/idioma-y-zona.md`.
 - Antes de tocar la identidad equipada (la manda el backend, no el
@@ -123,8 +126,10 @@ el resto, en `docs/funcionamiento/textos.md`.
 
 ## Tocar el paquete y compilar
 
-- **Core fijado por `v0.62.0`** (`resolved-ref` en el `pubspec.lock`, que se
-  versiona). Cambiarlo es un procedimiento de varios pasos:
+- **Core fijado por tag: `main`, `v0.63.0`**; la 2.0 se prueba con el core por
+  commit en la rama `wip-prueba-4dic` (nunca se mergea) y sale con `v0.65.0`
+  (`resolved-ref` en el `pubspec.lock`, que se versiona; del lock, solo las
+  líneas del core). Cambiarlo es un procedimiento de varios pasos:
   `docs/procedimientos/tocar-el-paquete.md`. `pubspec_overrides.yaml` (rama
   del core sin tag) no se commitea.
 - **`--flavor` siempre.** `produccion` es la de Play (`com.norday.habitos`).
@@ -142,6 +147,13 @@ el resto, en `docs/funcionamiento/textos.md`.
   (`PanelMinutos.enfoqueDisponible = false`) y Habits con él no sale a
   Producción hasta que Focus sea visible en Producción. Ver
   `docs/funcionamiento/habitos-de-minutos.md`.
+- **El widget 4×2 está apagado en la 2.0** (receptor con `android:enabled="false"`
+  y `widgetGrandeDisponible = false` en `services/widget_habits.dart`): se
+  enciende cambiando las dos cosas a la vez. Salen el 2×1 y el 2×2.
+- **R8 (release) borra lo que se crea por reflexión**: las acciones de Glance,
+  y cualquier clase que Android o una librería instancien por su nombre, llevan
+  regla en `android/app/proguard-rules.pro`. Lo del Kotlin y el widget se
+  prueba en la APK release (los tests no lo ven).
 
 ## Formato del código
 

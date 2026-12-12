@@ -2,49 +2,66 @@
 
 App Android de **Norday Habits**, la app de hábitos del ecosistema **Norday**.
 En Producción en Google Play (`com.norday.habitos`) desde el 22-oct-2026; la
-última publicada, 1.4.0 (12), el 23-nov-2026, con el core v0.62.0. Sale sin «Empezar sesión», que llegará cuando Norday Focus
-esté en Producción.
+última publicada, 1.4.0 (12), el 23-nov-2026, con el core v0.62.0 (`main` ya
+apunta a v0.63.0). **La 2.0** (el cuarto de Nori, la tienda nueva, el widget, el
+invitado) está entera en la rama `wip-prueba-4dic` y sale con el core v0.65.0;
+lo que sigue describe la 2.0. Sale sin «Empezar sesión», que llegará cuando
+Norday Focus esté en Producción.
 
 ## Qué hace
 
-- **Hoy**: los hábitos del día, con un toque para completarlos, la semana en
-  una tira y el progreso del día dibujado en el fondo de la identidad.
+- **Hoy**: los hábitos del día, con un toque en el círculo para completarlos
+  (y en el hábito para ver su detalle), la semana en una tira, «Esta semana»
+  para los semanales sin días fijos y el progreso del día dibujado en el fondo
+  de la identidad. Los lunes, «Así fue tu semana».
 - **Hábitos** diarios o semanales, con meta de veces, días concretos,
-  categoría, descripción y recordatorio a una hora. Catorce ideas para
-  empezar, de una a tres por categoría y cada una con su hora de aviso (de
-  meditar 15 min a las 8:00 a dormir 8 horas a las 23:00).
+  categoría (también propias), descripción y recordatorio a una hora. Catorce
+  ideas para empezar.
 - **Hábitos de minutos**: un objetivo de minutos por día (de 1 a 600), al
-  que se llega con varias sesiones que se suman. En Hoy, un panel con +5,
-  +15 y +30, una cifra libre y «Completar», que suma lo que falta. Desde 60
-  minutos, todo se enseña en horas («1 h 30 min»).
+  que se llega con varias sesiones que se suman (+5, +15, +30, una cifra libre
+  y «Completar»). Desde 60 minutos, en horas («1 h 30 min»).
 - **«Empezar sesión»** (apagado hasta que Norday Focus esté en Producción,
-  `PanelMinutos.enfoqueDisponible`): desde el panel de minutos abrirá Norday
-  Focus con ese hábito, o su ficha de Google Play si no está instalada. Solo
-  cuando el día que se mira es hoy.
+  `PanelMinutos.enfoqueDisponible`): abrirá Norday Focus con ese hábito.
 - **Detalle** de cada hábito con su historial, ritmo y notas.
-- **Ritmo, puntos y logros**: cada hábito tiene un ritmo que sube al cumplirlo
-  y baja despacio al fallar, y los hábitos se pueden pausar. Alcanzar la meta
-  de un hábito suma puntos, y los puntos se gastan en la tienda.
-- **Nori**, una mascota que se alimenta gastando puntos, crece con la
-  constancia y evoluciona de huevo a cría y a adulto.
+- **Ritmo, monedas, logros y pausas**: cada hábito tiene un ritmo que sube
+  deprisa al cumplirlo y baja despacio al fallar. Cada día cumplido da monedas
+  (y la semana completa de un semanal, un 20 % más); los hitos y los logros,
+  más. Los logros van en series con medalla de cuatro metales (Menú › Mis
+  logros). Una pausa deja un hábito de lado sin perder su ritmo.
+- **Nori y su cuarto** (la pestaña de Nori, con su apodo): Nori crece de huevo
+  a cría y a adulto con los hábitos cumplidos y vive en un cuarto de frente,
+  con cinco botones: **Comer** (seis comidas, hasta tres al día, con su libro
+  de comidas), **Vestir** (la ropa y la fase de Nori), **Decorar** (las piezas
+  del cuarto, por casilla), **Tienda** y **Compartir** (una postal de Nori).
+  Las nueve piezas básicas llegan solas la primera vez.
+- **La tienda**: cuatro pestañas (Nori, Casa, Identidades, Comida y pausas),
+  la casa por colecciones (Básica y Brote) con filtro por casilla, una ficha
+  que enseña tu cuarto con la pieza puesta y «Ponérmelo ahora» al comprar.
+  Nada se cobra con dinero: todo se compra con las monedas de la app.
 - **Tres identidades visuales** — Profundidad, Neotokyo+ y Dulce — que
-  cambian colores, tipografía, formas y fondo de toda la app. La primera se
-  elige gratis al empezar; las demás, en la tienda.
+  cambian colores, tipografía, formas y fondo de toda la app (el cuarto de
+  Nori, no: es el mismo en las tres). La primera se elige gratis al empezar;
+  las demás, en la tienda; se cambian en Menú › Apariencia.
 - **Cierre del día**: al completar lo último del día, en Profundidad se
   ilumina la constelación, en Neotokyo+ se enciende el letrero de neón y en
-  Dulce el ramo se colorea y se ata. En Neotokyo+ y Dulce la figura crece
-  durante el día arriba de la lista de Hoy.
-- **Primer hábito** guiado: una bienvenida de una tarjeta lleva al formulario
-  real, pide el permiso de notificaciones al elegir la hora de un recordatorio
-  y, al guardarlo, Hoy señala su círculo una vez.
+  Dulce el ramo se colorea y se ata.
+- **El widget de Nori** en la pantalla de inicio, en dos tamaños (2×1 y 2×2),
+  con Nori en su cuarto y el progreso del día; se ofrece desde Menú › Widget
+  de Nori. El 4×2 (la lista de hoy, marcable desde el widget) está apagado
+  hasta después de la 2.0.
+- **Empezar sin cuenta**: la primera pantalla ofrece Google, correo o «Empezar
+  sin cuenta» (una cuenta de invitado en el servidor). Desde Menú › Guarda a
+  Nori se convierte en cuenta de verdad sin perder nada.
+- **La guía de la primera vez** (tres pasos tras el primer hábito, que se
+  puede repetir), las pistas sueltas y **Cómo funciona** en el Menú, con
+  «Escríbenos».
 - **Invitar a un amigo**, desde el menú: una tarjeta 9:16 con Nori y el
-  enlace `norday.app/invitar`, que se comparte como imagen. Ese enlace lo
-  resuelve Caddy en el servidor, no la app.
-- En **español, inglés y portugués**, con zona horaria propia.
-- Registro con email o con Google.
+  enlace `norday.app/invitar`, que se comparte como imagen.
+- En **español, inglés y portugués** (de Portugal), con zona horaria propia.
 
-Pestañas: Hoy, Mascota y Hábitos, más un menú con Colección, Logros, Tienda,
-Invitar a un amigo y Perfil.
+Pestañas: Hoy, Nori y Hábitos, más un Menú con Guarda a Nori (solo el
+invitado), Apariencia, Tienda, Mis logros, Widget de Nori, Invitar a un amigo,
+Mi cuenta, Cómo funciona y Cerrar sesión.
 
 ## Stack
 
@@ -88,11 +105,13 @@ flutter pub get
 flutter run --flavor prueba --dart-define=NORDAY_API_URL=https://staging-api.norday.app/api
 ```
 
-Para dejarla instalada y usarla sin cable:
+Para dejarla instalada y usarla sin cable (en release, firmada con la clave de
+subida: lo que solo falla con R8 se ve aquí; si `pub get` falla a la primera con
+`package_graph.json`, `git checkout -- pubspec.lock`, `flutter clean` y otra vez):
 
 ```powershell
-flutter build apk --debug --flavor prueba --dart-define=NORDAY_API_URL=https://staging-api.norday.app/api
-adb install -r build\app\outputs\flutter-apk\app-prueba-debug.apk
+flutter build apk --release --flavor prueba --dart-define=NORDAY_API_URL=https://staging-api.norday.app/api
+adb install -r build\app\outputs\flutter-apk\app-prueba-release.apk
 ```
 
 **Nunca se instala `--flavor produccion` en un móvil que tenga la app de

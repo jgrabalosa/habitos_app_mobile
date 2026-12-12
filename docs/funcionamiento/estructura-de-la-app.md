@@ -491,6 +491,15 @@ receptor le da su `Diseno`, su `xml/…_info.xml` y su `<receiver>` del manifies
 | «Nori pequeño» | `NoriWidgetPequenoReceiver` | `DOS_UNO` | `nori_widget_pequeno_info.xml` | 2×1, 110 × 40 dp |
 | «Nori y tus hábitos» | `NoriWidgetAnchoReceiver` | `CUATRO_DOS` | `nori_widget_ancho_info.xml` | 4×2, 250 × 110 dp |
 
+**El 4×2, apagado en la 2.0** (Quim, 12-dic: marcar desde él fallaba en release,
+la zona de toque es pequeña y en Dulce corta los hábitos). Su `<receiver>` lleva
+`android:enabled="false"` (no sale en el selector; uno ya puesto deja de
+funcionar) y `widgetGrandeDisponible = false` (`services/widget_habits.dart`) lo
+saca de `receptoresWidgetNori` y de `receptoresPorTamano`, así que la hoja del
+Menú ofrece Pequeño y Mediano (el Mediano elegido). **Para encenderlo, las dos
+cosas a la vez.** El código del 4×2 (Kotlin, marcar desde el widget, T-249 y
+T-250) se queda, con el arreglo de R8 de abajo, para después de la 2.0.
+
 **Vistas previas (T-257).** Cada `*_info.xml` tiene tres cosas distintas:
 `previewLayout` (Android 12+, lo que enseña el selector de widgets) apunta a
 `layout/widget_nori_muestra.xml` (2×2, con el anillo `drawable/widget_muestra_anillo`),
@@ -558,8 +567,12 @@ mayor que 1, `completados` y `meta` (`c`, `m`). El core se queda con 20 y solo
 escribe los del día de hoy. `QuePintar.parsearHabitos` acepta también el JSON
 viejo (sin `i`/`t`/`c`/`m`).
 
-**Marcar desde el widget (H44, T-250).** Cambia lo de T-009: desde el 4×2 sí se
-marca. `main()` registra `marcarDesdeWidget` (`services/marcar_desde_widget.dart`)
+**Marcar desde el widget (H44, T-250; apagado con el 4×2).** Cambia lo de T-009: desde el 4×2 sí se
+marca. **R8:** Glance crea `MarcarHabitoAction` por reflexión y, en release, R8
+borraba su constructor (`NoSuchMethodException` en `adb logcat`; el toque no
+hacía nada). `android/app/proguard-rules.pro` conserva el constructor de toda
+`ActionCallback` (`wip-widget-r8`), y `build.gradle.kts` lo usa en release; sin
+probar aún en el móvil. `main()` registra `marcarDesdeWidget` (`services/marcar_desde_widget.dart`)
 con `HomeWidget.registerInteractivityCallback` (Android; sin esperar, un fallo
 solo se anota). Corre en un isolate propio, sin `main()` ni pantalla, y no abre
 la app ni lanza ninguna `Activity`. Con `nordayhabitos://marcar?id=<id>`:
