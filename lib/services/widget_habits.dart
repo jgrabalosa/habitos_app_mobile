@@ -20,11 +20,16 @@ const String receptorWidgetNoriPequeno =
 const String receptorWidgetNoriAncho =
     'com.norday.habitos.widget.NoriWidgetAnchoReceiver';
 
-/// Los tres, en el orden en que se repintan. `anclar` usa el primero.
+/// Si se ofrece el 4×2. **Apagado para la 2.0** (Quim, 12-dic): su receptor
+/// lleva `android:enabled="false"` en el `AndroidManifest.xml`. Para volver a
+/// ofrecerlo, las dos cosas a la vez.
+const bool widgetGrandeDisponible = false;
+
+/// Los que se ofrecen, en el orden en que se repintan. `anclar` usa el primero.
 const List<String> receptoresWidgetNori = [
   receptorWidgetNori,
   receptorWidgetNoriPequeno,
-  receptorWidgetNoriAncho,
+  if (widgetGrandeDisponible) receptorWidgetNoriAncho,
 ];
 
 /// Arranca el servicio que escribe los datos del widget de Nori. Se llama en
@@ -35,7 +40,8 @@ void iniciarWidgetHabits() {
     receptoresPorTamano: {
       TamanoWidgetNori.mediano: receptorWidgetNori,
       TamanoWidgetNori.pequeno: receptorWidgetNoriPequeno,
-      TamanoWidgetNori.grande: receptorWidgetNoriAncho,
+      if (widgetGrandeDisponible)
+        TamanoWidgetNori.grande: receptorWidgetNoriAncho,
     },
   );
 }
