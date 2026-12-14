@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:flutter/material.dart';
 import 'package:norday_flutter_core/norday_flutter_core.dart';
 import '../l10n/app_localizations.dart';
@@ -5,10 +7,10 @@ import '../l10n/textos_minutos.dart';
 import '../services/api_service_habitos.dart';
 import '../services/analytics_service.dart';
 import '../services/habitos_refresh.dart';
+import '../services/oferta_widget_nori.dart';
 import '../services/postal_cierre.dart';
 import '../services/app_refresh.dart';
 import 'package:flutter/services.dart';
-import 'package:lucide_icons_flutter/lucide_icons.dart';
 import 'package:in_app_review/in_app_review.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 import '../models/habito.dart';
@@ -29,6 +31,8 @@ import '../widgets/panel_minutos.dart';
 import 'como_funciona_screen.dart';
 import 'dashboard_logica.dart';
 import 'habito_detalle_screen.dart';
+import 'ideas_habito_screen.dart';
+import 'home_shell.dart' show destinoTrasLogin;
 
 /// Lunes de la semana ISO a la que pertenece [dia], a medianoche.
 ///
@@ -69,12 +73,26 @@ String? isoDeSemanaDesplazada(String? hoyIso, int offsetSemanas) {
 String _iso(DateTime fecha) => fecha.toIso8601String().split('T')[0];
 
 class DashboardScreen extends StatefulWidget {
+  /// Nori vive en esta franja de abajo (la caja de Nori más el margen de 12 de
+  /// la burbuja arriba y abajo) para no tapar filas (T-193b, deja atrás T-071).
+  /// El `padding` de abajo de la lista es igual, para que la última fila suba
+  /// por encima de ella.
+  // `tamanoNominal` es `@visibleForTesting` en el core; la tarjeta pide
+  // usarlo para que la franja siga a la caja de Nori.
+  static const double altoFranjaNori =
+      // ignore: invalid_use_of_visible_for_testing_member
+      MiniMascota.tamanoNominal + 2 * AppSpacing.ms;
+
   /// True cuando Hoy es la pestaña visible. El `PageView` la mantiene viva,
   /// así que su `initState` no se repite al volver: este es el único aviso.
   /// Mismo mecanismo que `activa` en `MascotaScreen`.
   final bool activa;
 
-  const DashboardScreen({super.key, this.activa = true});
+  /// Cómo volver a la pantalla de Nori; solo con la pantalla de Nori nueva
+  /// encendida. Pasa al detalle del hábito, para la tienda de la pausa (T-147).
+  final VoidCallback? alIrANori;
+
+  const DashboardScreen({super.key, this.activa = true, this.alIrANori});
 
   /// Seam de test: el usuario de la sesión. En producción, el guardado.
   @visibleForTesting
@@ -102,9 +120,46 @@ class DashboardScreen extends StatefulWidget {
   static Future<void> Function(int hito) registrarResenaPedida =
       AnalyticsHabitos.resenaPedida;
 
+  /// Seam de test: si la sesión es de un invitado. En producción, el core.
+  @visibleForTesting
+  static Future<bool> Function() esInvitado = ApiServiceCore.esInvitado;
+
+  /// Seam de test: abre la hoja «Guarda a Nori» con su `origen`. En
+  /// producción, la del core.
+  @visibleForTesting
+  static Future<ResultadoGuardaANori?> Function(
+    BuildContext context,
+    String origen,
+  )
+  mostrarGuardaANori = _guardaANoriDelCore;
+
+  /// Seam de test: la celebración de logros. En producción, la del core.
+  @visibleForTesting
+  static Future<void> Function(List<String> codigos) celebrarLogros =
+      CelebracionService.mostrar;
+
+  /// Seam de test: la ceremonia del cierre del día. En producción, la del
+  /// core.
+  @visibleForTesting
+  static Future<ResultadoCierreDelDia> Function({
+    required String titulo,
+    required String despedida,
+    String? textoCompartir,
+  })
+  mostrarCierre = mostrarCierreDelDia;
+
   @override
   State<DashboardScreen> createState() => _DashboardScreenState();
 }
+
+Future<ResultadoGuardaANori?> _guardaANoriDelCore(
+  BuildContext context,
+  String origen,
+) => GuardaANori.mostrar(
+  context,
+  origen: origen,
+  destinoTrasLogin: destinoTrasLogin,
+);
 
 Future<Map<String, dynamic>> _completarConLaRed(
   int habitoId, {
@@ -177,6 +232,20 @@ class _DashboardScreenState extends State<DashboardScreen>
   /// llegar antes que la fugaz, los logros y la valoración.
   bool _cierrePendiente = false;
 
+  /// T-192b: un check ha cerrado el día pero ha salido un logro: la ceremonia
+  /// espera a la próxima vez que Hoy se ponga a la vista.
+  bool _cierreAplazado = false;
+
+  /// Mientras corre la secuencia de `_trasCompletar`: los logros de ritmo que
+  /// llegan con la recarga no se celebran encima.
+  bool _secuenciaEnCurso = false;
+
+  /// Logros de ritmo que llegaron durante la secuencia de un check.
+  final List<String> _logrosAplazados = [];
+
+  /// Hábitos con un check o un deshacer en la red: un solo envío a la vez.
+  final Set<int> _checksEnVuelo = {};
+
   String get _claveCierre => 'cierre_dia_fecha_$_usuarioId';
 
   /// La pista de Nori «la primera vez» que está en pantalla (ver
@@ -231,8 +300,31 @@ class _DashboardScreenState extends State<DashboardScreen>
   void didUpdateWidget(covariant DashboardScreen oldWidget) {
     super.didUpdateWidget(oldWidget);
     if (widget.activa && !oldWidget.activa) {
-      _volverAHoy();
+      _volverAHoy().then((_) {
+        if (mounted) unawaited(_mostrarAplazados());
+      });
     }
+  }
+
+  /// Lo que no salió tras un check por haber salido algo de más prioridad
+  /// (logro > cierre del día > lo demás). Como mucho una cosa por llamada;
+  /// devuelve si ha enseñado algo.
+  Future<bool> _mostrarAplazados() async {
+    if (!mounted || RecorridoOnboarding.instancia.activo || _secuenciaEnCurso) {
+      return false;
+    }
+    if (_logrosAplazados.isNotEmpty) {
+      final codigos = List<String>.of(_logrosAplazados);
+      _logrosAplazados.clear();
+      await DashboardScreen.celebrarLogros(codigos);
+      return true;
+    }
+    if (_cierreAplazado) {
+      _cierreAplazado = false;
+      await _cerrarDia();
+      return true;
+    }
+    return false;
   }
 
   /// Al volver a la pestaña se vuelve siempre al día de hoy. Sin esto, el día
@@ -286,6 +378,7 @@ class _DashboardScreenState extends State<DashboardScreen>
       PistasNori.estaSemana => l.pistaEstaSemana,
       PistasNori.semanaCerrada => l.pistaSemanaCerrada,
       PistasNori.extraSemana => l.pistaExtraSemana,
+      PistasNori.logros => l.pistaLogros,
       _ => '',
     };
     if (texto.isEmpty) return const SizedBox.shrink();
@@ -357,6 +450,57 @@ class _DashboardScreenState extends State<DashboardScreen>
       _cargarEstadoResena(),
       _cargarEstadoCierre(),
     ]);
+    // Momento tranquilo: Hoy ya está cargado.
+    if (!mounted) return;
+    if (await _mostrarAplazados()) return;
+    if (mounted) await _avisoHuevo();
+  }
+
+  static const _claveHuevoVisto = 'muro_huevo_visto';
+  static const _clavePrimerDiaVisto = 'muro_primer_dia_visto';
+  static const _clavePrimerDiaFecha = 'muro_primer_dia_fecha';
+
+  /// Aviso del primer día completo (`primer_dia`), tras la ceremonia del
+  /// cierre. Devuelve si ha abierto la hoja. Solo invitados y una vez.
+  Future<bool> _avisoPrimerDia() async {
+    try {
+      if (!await DashboardScreen.esInvitado() || !mounted) return false;
+      final prefs = await SharedPreferences.getInstance();
+      if (prefs.getBool(_clavePrimerDiaVisto) == true) return false;
+      await prefs.setBool(_clavePrimerDiaVisto, true);
+      await prefs.setString(_clavePrimerDiaFecha, _fechaDeHoy());
+      if (!mounted) return false;
+      await DashboardScreen.mostrarGuardaANori(context, 'primer_dia');
+      return true;
+    } catch (_) {
+      // Un aviso suave: si algo falla, no se insiste.
+      return false;
+    }
+  }
+
+  /// Aviso de cuando Nori sale del huevo (`huevo`) o a los 3 días de uso
+  /// (`tres_dias`). Una vez; nunca con el recorrido activo ni el mismo día
+  /// que salió el del primer día. Devuelve si ha abierto la hoja.
+  Future<bool> _avisoHuevo() async {
+    try {
+      if (!mounted || RecorridoOnboarding.instancia.activo) return false;
+      if (!await DashboardScreen.esInvitado() || !mounted) return false;
+      final prefs = await SharedPreferences.getInstance();
+      if (prefs.getBool(_claveHuevoVisto) == true) return false;
+      if (prefs.getString(_clavePrimerDiaFecha) == _fechaDeHoy()) return false;
+      final fase = faseMascotaNotifier.value;
+      final salioDelHuevo = fase == 'CRIA' || fase == 'ADULTO';
+      if (!salioDelHuevo && _diasUsoResena < 3) return false;
+      await prefs.setBool(_claveHuevoVisto, true);
+      if (!mounted) return false;
+      await DashboardScreen.mostrarGuardaANori(
+        context,
+        salioDelHuevo ? 'huevo' : 'tres_dias',
+      );
+      return true;
+    } catch (_) {
+      return false;
+    }
   }
 
   /// Trae `/hoy` para el día que se mira. Es la única fuente de la pantalla:
@@ -381,7 +525,11 @@ class _DashboardScreenState extends State<DashboardScreen>
       // Los logros de ritmo se ganan al leer Hoy, que es cuando se ve que el
       // ritmo ha subido: se celebran aquí. Casi siempre no hay ninguno.
       if (hoy.logrosOtorgados.isNotEmpty) {
-        CelebracionService.mostrar(hoy.logrosOtorgados);
+        if (_secuenciaEnCurso) {
+          _logrosAplazados.addAll(hoy.logrosOtorgados);
+        } else {
+          DashboardScreen.celebrarLogros(hoy.logrosOtorgados);
+        }
       }
       _evaluarPistas(hoy);
     } catch (e) {
@@ -408,6 +556,17 @@ class _DashboardScreenState extends State<DashboardScreen>
   }
 
   /// Mira otro día. Hoy se pide sin fecha, para que lo decida el servidor.
+  /// «Crear mi primer hábito» del Hoy vacío. Hoy y Hábitos se recargan con
+  /// el aviso.
+  Future<void> _crearPrimerHabito() async {
+    final guardado = await abrirAltaHabito(
+      context,
+      usuarioId: _usuarioId,
+      esPrimerHabito: true,
+    );
+    if (guardado == true) notificarHabitosCambiados();
+  }
+
   Future<void> _irADia(String fecha) async {
     final hoy = _hoy;
     setState(() {
@@ -546,6 +705,22 @@ class _DashboardScreenState extends State<DashboardScreen>
     );
     final esHoy = hoy.viendoHoy;
 
+    if (!_checksEnVuelo.add(habitoId)) return;
+
+    // El check se pinta al momento, como deshacer: si la red falla, se
+    // devuelve lo local y se avisa.
+    final completoAntes = esHoy && enDelDia && _diaCompleto();
+    setState(() {
+      _pasosPendientes[habitoId] = (_pasosPendientes[habitoId] ?? 0) + 1;
+    });
+    // El realce del día cerrado no puede llegar antes que su ceremonia.
+    final cierraEsteCheck =
+        esHoy && enDelDia && !completoAntes && _diaCompleto();
+    if (cierraEsteCheck) _cierrePendiente = true;
+    _publicarProgreso();
+    HapticFeedback.mediumImpact();
+    SonidoService.reproducir('completar');
+
     final Map<String, dynamic> resultado;
     try {
       // Hoy se manda sin fecha y lo resuelve el servidor en la zona del
@@ -556,6 +731,11 @@ class _DashboardScreenState extends State<DashboardScreen>
       );
     } catch (e) {
       if (mounted) {
+        setState(() {
+          _pasosPendientes[habitoId] = (_pasosPendientes[habitoId] ?? 0) - 1;
+        });
+        if (cierraEsteCheck) _cierrePendiente = false;
+        _publicarProgreso();
         ScaffoldMessenger.of(context).showSnackBar(
           SnackBar(
             content: Text(
@@ -569,6 +749,8 @@ class _DashboardScreenState extends State<DashboardScreen>
         );
       }
       return;
+    } finally {
+      _checksEnVuelo.remove(habitoId);
     }
 
     await _trasCompletar(
@@ -577,11 +759,9 @@ class _DashboardScreenState extends State<DashboardScreen>
       enDelDia: enDelDia,
       esHoy: esHoy,
       resultado: resultado,
-      // El paso cuenta ya en pantalla, sin esperar a la recarga: el cambio
-      // dispara la animación del check.
-      aplicarEnPantalla: () {
-        _pasosPendientes[habitoId] = (_pasosPendientes[habitoId] ?? 0) + 1;
-      },
+      completoAntes: completoAntes,
+      yaPintado: true,
+      aplicarEnPantalla: () {},
     );
   }
 
@@ -632,11 +812,15 @@ class _DashboardScreenState extends State<DashboardScreen>
       return;
     }
 
+    final enDelDiaMin = ahora.delDia.habitos.any(
+      (f) => f.habito.habitoId == habitoId,
+    );
     await _trasCompletar(
       habitoId,
       antes: antes,
-      enDelDia: ahora.delDia.habitos.any((f) => f.habito.habitoId == habitoId),
+      enDelDia: enDelDiaMin,
       esHoy: ahora.viendoHoy,
+      completoAntes: ahora.viendoHoy && enDelDiaMin && _diaCompleto(),
       resultado: completado,
       // En minutos, «hábito completado» es la entrada que deja el día hecho;
       // no cada entrada ni las de por encima de la meta.
@@ -660,13 +844,47 @@ class _DashboardScreenState extends State<DashboardScreen>
     required bool esHoy,
     required Map<String, dynamic> resultado,
     required VoidCallback aplicarEnPantalla,
+    required bool completoAntes,
+    bool yaPintado = false,
     bool contarEnAnalytics = true,
+  }) async {
+    var hayModal = true;
+    _secuenciaEnCurso = true;
+    try {
+      hayModal = await _secuenciaTrasCompletar(
+        habitoId,
+        antes: antes,
+        enDelDia: enDelDia,
+        esHoy: esHoy,
+        resultado: resultado,
+        aplicarEnPantalla: aplicarEnPantalla,
+        completoAntes: completoAntes,
+        yaPintado: yaPintado,
+        contarEnAnalytics: contarEnAnalytics,
+      );
+    } finally {
+      _secuenciaEnCurso = false;
+    }
+    // Si este check no ha enseñado ningún modal, es momento de lo aplazado.
+    if (!hayModal) await _mostrarAplazados();
+  }
+
+  /// La secuencia en sí de [_trasCompletar]. Devuelve si ha enseñado un modal
+  /// (un logro o el cierre del día).
+  Future<bool> _secuenciaTrasCompletar(
+    int habitoId, {
+    required FilaHoy antes,
+    required bool enDelDia,
+    required bool esHoy,
+    required Map<String, dynamic> resultado,
+    required VoidCallback aplicarEnPantalla,
+    required bool completoAntes,
+    required bool yaPintado,
+    required bool contarEnAnalytics,
   }) async {
     final List<String> logrosOtorgados = resultado['logros'];
     final int puntosGanados = resultado['puntosGanados'];
     final int puntosExtraSemana = resultado['puntosExtraSemana'] ?? 0;
-    final int? registroId = resultado['registroId'];
-    final bool mostrarValoracion = resultado['mostrarValoracion'] ?? false;
 
     // Completar cambia el ánimo de la mascota en el servidor: hay que avisar a
     // quien la esté pintando (la mini-mascota flotante no se entera sola).
@@ -678,14 +896,15 @@ class _DashboardScreenState extends State<DashboardScreen>
     }
 
     // Feedback háptico + sonido
-    HapticFeedback.mediumImpact();
-    SonidoService.reproducir('completar');
+    if (!yaPintado) {
+      HapticFeedback.mediumImpact();
+      SonidoService.reproducir('completar');
+    }
 
-    if (!mounted) return;
-    // Si el día ya estaba completo (minutos de más en un hábito de minutos),
-    // este completado no lo cierra: el cierre es para el que lo completa.
-    final completoAntes = esHoy && enDelDia && _diaCompleto();
-    setState(aplicarEnPantalla);
+    if (!mounted) return true;
+    // `completoAntes` (día ya completo, p. ej. minutos de más) lo calcula
+    // quien llama antes de pintar: ese completado no cierra el día.
+    if (!yaPintado) setState(aplicarEnPantalla);
     final despues = _filaDe(habitoId);
 
     // El tránsito de la fila a "completados" sólo tiene sentido en la sección
@@ -705,7 +924,7 @@ class _DashboardScreenState extends State<DashboardScreen>
     final diaCompleto = esHoy && enDelDia && !completoAntes && _diaCompleto();
     if (diaCompleto) _cierrePendiente = true;
 
-    _publicarProgreso();
+    if (!yaPintado) _publicarProgreso();
 
     // La verdad la trae /hoy: contadores, avance, tira y ritmo. En segundo
     // plano, sin bloquear la celebración.
@@ -719,9 +938,14 @@ class _DashboardScreenState extends State<DashboardScreen>
           : const Duration(milliseconds: 400),
     );
 
-    // Secuencia: logro (si hay) → puntos → valoración (si toca)
-    if (logrosOtorgados.isNotEmpty) {
-      await CelebracionService.mostrar(logrosOtorgados);
+    // Un solo modal por gesto (T-192b): celebración de logro > cierre del día
+    // > lo demás. Lo que no sale se aplaza (ver `_mostrarAplazados`).
+    final hayLogro = logrosOtorgados.isNotEmpty;
+    if (hayLogro) {
+      await DashboardScreen.celebrarLogros(logrosOtorgados);
+      // Tras la celebración, la nota que dice dónde están todos los logros. Si
+      // hoy ya salió otra pista, espera (la regla es de `PistasNori`).
+      await _ofrecerPista(PistasNori.logros);
     }
     if (puntosGanados > 0 && mounted) {
       AnimacionPuntos.mostrar(context, puntosGanados);
@@ -738,27 +962,9 @@ class _DashboardScreenState extends State<DashboardScreen>
       );
       // La primera vez, la nota que lo explica, bajo la tarjeta que acaba de
       // completar el usuario.
-      await _ofrecerPista(PistasNori.extraSemana, habitoId: habitoId);
-    }
-
-    if (mostrarValoracion && registroId != null && mounted) {
-      // Pequeña pausa para no pisar la animación de puntos
-      await Future.delayed(const Duration(milliseconds: 250));
-      if (!mounted) return;
-      final respuesta = await ValoracionSheet.mostrar(context);
-      if (respuesta != null) {
-        try {
-          final int? valoracion = respuesta['valoracion'];
-          final String? nota = respuesta['nota'];
-          if (valoracion != null) {
-            await ApiServiceHabitos.valorarRegistro(registroId, valoracion);
-          }
-          if (nota != null) {
-            await ApiServiceHabitos.actualizarNotaRegistro(registroId, nota);
-          }
-        } catch (e) {
-          // La valoración es opcional: si falla, no molestamos al usuario
-        }
+      // Solo si no hay otro modal: si no, no se pide y sale con el siguiente.
+      if (!hayLogro && !diaCompleto) {
+        await _ofrecerPista(PistasNori.extraSemana, habitoId: habitoId);
       }
     }
 
@@ -766,7 +972,15 @@ class _DashboardScreenState extends State<DashboardScreen>
     // cierra el día, la reseña sale en este mismo cierre.
     await _registrarDiaDeUso();
 
-    if (diaCompleto) await _cerrarDia();
+    if (diaCompleto) {
+      if (hayLogro) {
+        // Sin ceremonia ahora: el día no se marca cerrado sin ella.
+        _cierreAplazado = true;
+      } else {
+        await _cerrarDia();
+      }
+    }
+    return hayLogro || diaCompleto;
   }
 
   /// El cierre del día, al final de toda la secuencia del último check: el
@@ -795,11 +1009,12 @@ class _DashboardScreenState extends State<DashboardScreen>
       // debajo.
       if (mounted) {
         final l = AppLocalizations.of(context)!;
-        final resultado = await mostrarCierreDelDia(
+        final resultado = await DashboardScreen.mostrarCierre(
           titulo: l.dashTodoHecho,
           despedida: l.dashDisfruta,
           textoCompartir: l.cierreCompartir,
         );
+        var hojaAbierta = false;
         if (resultado == ResultadoCierreDelDia.compartir) {
           // El día que se comparte no se pide la reseña: la marca pendiente
           // se queda para el siguiente cierre.
@@ -812,9 +1027,17 @@ class _DashboardScreenState extends State<DashboardScreen>
             );
           }
         } else {
-          // Justo después de la ceremonia, si un hito dejó la reseña
-          // pendiente.
-          await _pedirResenaPendiente();
+          // Justo después de la ceremonia: el aviso del primer día de un
+          // invitado, que va en lugar de la reseña (se queda para el
+          // siguiente cierre); si no, la reseña pendiente de un hito.
+          hojaAbierta = await _avisoPrimerDia();
+          if (!hojaAbierta) hojaAbierta = await _pedirResenaPendiente();
+        }
+        if (!hojaAbierta && mounted) hojaAbierta = await _avisoHuevo();
+        // Una sola hoja por cierre: si ya salió la del invitado, la reseña o
+        // la de Huevo, la del widget espera al siguiente cierre.
+        if (!hojaAbierta && mounted) {
+          await OfertaWidgetNori.trasCierreDelDia(context);
         }
       }
     }
@@ -840,7 +1063,19 @@ class _DashboardScreenState extends State<DashboardScreen>
     final hoy = _hoy;
     if (hoy == null) return;
     final fecha = hoy.fecha;
+    if (!_checksEnVuelo.add(habitoId)) return;
+    try {
+      await _deshacerEnVuelo(habitoId, l, fecha);
+    } finally {
+      _checksEnVuelo.remove(habitoId);
+    }
+  }
 
+  Future<void> _deshacerEnVuelo(
+    int habitoId,
+    AppLocalizations l,
+    String fecha,
+  ) async {
     // Apagado local inmediato: el usuario ha tocado un check marcado y lo que
     // espera es verlo apagarse, no esperar a la red.
     setState(() {
@@ -927,10 +1162,12 @@ class _DashboardScreenState extends State<DashboardScreen>
 
   /// Pide la reseña si hay una marca pendiente, y la borra. Se llama solo
   /// tras la ceremonia del cierre del día.
-  Future<void> _pedirResenaPendiente() async {
+  /// Devuelve si ha pedido la reseña: entonces, en ese cierre no sale otra
+  /// hoja (el aviso del huevo espera al siguiente momento tranquilo).
+  Future<bool> _pedirResenaPendiente() async {
     try {
       final prefs = await SharedPreferences.getInstance();
-      if (prefs.getBool(_clavePendienteResena) != true) return;
+      if (prefs.getBool(_clavePendienteResena) != true) return false;
       await prefs.remove(_clavePendienteResena);
       // Puede pedirse días después de llegar al hito: vale el último que no
       // pasa de los días de uso.
@@ -939,8 +1176,10 @@ class _DashboardScreenState extends State<DashboardScreen>
         await DashboardScreen.registrarResenaPedida(hitos.last);
       }
       await _solicitarResena();
+      return true;
     } catch (_) {
       // Si no se puede leer o borrar la marca, no se pide ni se molesta.
+      return false;
     }
   }
 
@@ -968,6 +1207,7 @@ class _DashboardScreenState extends State<DashboardScreen>
       total: filas.length,
       fecha: DateTime.parse(hoy.fecha),
       avance: avanceDelDia(filas) ?? 0,
+      habitos: habitosParaElWidget(filas),
     );
     if (hoy.viendoHoy) {
       _publicarCierre();
@@ -1002,7 +1242,8 @@ class _DashboardScreenState extends State<DashboardScreen>
                         16,
                         16,
                         16,
-                        96 + MediaQuery.of(context).padding.bottom,
+                        DashboardScreen.altoFranjaNori +
+                            MediaQuery.of(context).padding.bottom,
                       ),
                       children: hoy == null
                           ? [
@@ -1013,7 +1254,23 @@ class _DashboardScreenState extends State<DashboardScreen>
                     ),
                   ),
             if (!_loading && _usuarioId != 0)
-              MiniMascota(usuarioId: _usuarioId, areaSize: areaSize),
+              Positioned(
+                left: 0,
+                right: 0,
+                bottom: 0,
+                height: DashboardScreen.altoFranjaNori,
+                child: Stack(
+                  children: [
+                    MiniMascota(
+                      usuarioId: _usuarioId,
+                      areaSize: Size(
+                        areaSize.width,
+                        DashboardScreen.altoFranjaNori,
+                      ),
+                    ),
+                  ],
+                ),
+              ),
           ],
         );
       },
@@ -1086,9 +1343,10 @@ class _DashboardScreenState extends State<DashboardScreen>
         _notaDePista(l, PistasNori.semanaCerrada),
         const SizedBox(height: 4),
       ],
+      _notaDePista(l, PistasNori.logros),
       if (sinNada)
         viendoHoy
-            ? const EstadoVacioHoy()
+            ? EstadoVacioHoy(alCrear: _crearPrimerHabito)
             : Padding(
                 padding: const EdgeInsets.symmetric(vertical: 24),
                 child: Text(
@@ -1132,12 +1390,7 @@ class _DashboardScreenState extends State<DashboardScreen>
             ),
           if (completados.isNotEmpty) ...[
             const SizedBox(height: 8),
-            Text(
-              l.dashCompletados,
-              style: Theme.of(
-                context,
-              ).textTheme.titleSmall?.copyWith(color: t.textMuted),
-            ),
+            Antetitulo(l.dashCompletados),
             const SizedBox(height: 8),
             ...completados.map(
               (f) => _filaEnLista(l, f, true, t, habilitado: habilitado),
@@ -1163,7 +1416,7 @@ class _DashboardScreenState extends State<DashboardScreen>
             alSaberMas: () =>
                 abrirComoFunciona(context, ApartadoComoFunciona.diarios),
           ),
-          acento: t.streakText,
+          acento: t.semanalText,
         ),
         _notaDePista(l, PistasNori.estaSemana),
         const SizedBox(height: 8),
@@ -1193,30 +1446,16 @@ class _DashboardScreenState extends State<DashboardScreen>
     Widget? ayuda,
     Color? acento,
   }) {
-    final estilo = Theme.of(
-      context,
-    ).textTheme.titleSmall?.copyWith(color: acento ?? t.textMuted);
-    return Row(
-      children: [
-        Text(titulo, style: estilo),
-        ?ayuda,
-        const SizedBox(width: 10),
-        Text(
-          l.dashSeccionContador(hechos, total),
-          style: estilo?.copyWith(color: t.text),
-        ),
-        const Spacer(),
-        IconButton(
-          icon: Icon(plegada ? LucideIcons.chevronDown : LucideIcons.chevronUp),
-          iconSize: 20,
-          visualDensity: VisualDensity.compact,
-          color: t.textMuted,
-          tooltip: plegada
-              ? l.a11yDesplegarSeccion(titulo)
-              : l.a11yPlegarSeccion(titulo),
-          onPressed: alPlegar,
-        ),
-      ],
+    return TituloSeccion(
+      titulo: titulo,
+      contador: l.dashSeccionContador(hechos, total),
+      tooltip: plegada
+          ? l.a11yDesplegarSeccion(titulo)
+          : l.a11yPlegarSeccion(titulo),
+      plegada: plegada,
+      alPlegar: alPlegar,
+      ayuda: ayuda,
+      acento: acento,
     );
   }
 
@@ -1236,6 +1475,7 @@ class _DashboardScreenState extends State<DashboardScreen>
           descripcion: habito.descripcion,
           fechaInicio: habito.fechaInicio,
           codigoIcono: habito.codigoIcono,
+          alIrANori: widget.alIrANori,
         ),
       ),
     );
@@ -1256,7 +1496,7 @@ class _DashboardScreenState extends State<DashboardScreen>
         child: TarjetaIdentidad(
           onTap: _abrirPanelRitmo,
           child: Padding(
-            padding: const EdgeInsets.fromLTRB(16, 14, 16, 14),
+            padding: const EdgeInsets.fromLTRB(16, 12, 16, 12),
             child: Row(
               children: [
                 // La palabra en el color de los puntos, el mismo de las
@@ -1268,7 +1508,7 @@ class _DashboardScreenState extends State<DashboardScreen>
                     maxLines: 1,
                     overflow: TextOverflow.ellipsis,
                     style: texto.titleLarge?.copyWith(
-                      color: t.points,
+                      color: t.pointsText,
                       fontWeight: FontWeight.w700,
                     ),
                   ),
@@ -1371,6 +1611,9 @@ class _DashboardScreenState extends State<DashboardScreen>
           : const Duration(milliseconds: 400),
       opacity: hecho ? 0.80 : 1.0,
       child: TarjetaIdentidad(
+        // En Hoy las tarjetas van más juntas (8) para que quepan más hábitos
+        // sin desplazar; las demás pantallas conservan el valor por defecto.
+        margen: const EdgeInsets.only(bottom: 8),
         // En Neotokyo+ el filo dice el estado: late mientras está pendiente,
         // se queda encendido al hacerlo. En un día que no se puede marcar
         // (futuro o de una semana anterior), fijo: no late lo que no se
@@ -1389,13 +1632,17 @@ class _DashboardScreenState extends State<DashboardScreen>
                 descripcion: h.descripcion,
                 fechaInicio: h.fechaInicio,
                 codigoIcono: h.codigoIcono,
+                alIrANori: widget.alIrANori,
               ),
             ),
           );
           _cargarHoy();
         },
         child: Padding(
-          padding: const EdgeInsets.fromLTRB(16, 8, 16, 8),
+          padding: const EdgeInsets.symmetric(
+            horizontal: AppSpacing.md,
+            vertical: AppSpacing.ms,
+          ),
           child: Row(
             children: [
               Expanded(
@@ -1407,11 +1654,9 @@ class _DashboardScreenState extends State<DashboardScreen>
                         // El icono del hábito, en el color secundario y a 20
                         // en las tres identidades. No cambia al completarse:
                         // lo hace la fila entera (la opacidad).
-                        ExcludeSemantics(
-                          child: Icon(h.icono, size: 20, color: t.textMuted),
-                        ),
+                        IconoHabito(h.icono),
                         const SizedBox(width: AppSpacing.sm),
-                        Flexible(
+                        Expanded(
                           child: Hero(
                             tag: 'habito-nombre-${h.habitoId}',
                             child: Material(
@@ -1433,50 +1678,7 @@ class _DashboardScreenState extends State<DashboardScreen>
                             ),
                           ),
                         ),
-                      ],
-                    ),
-                    const SizedBox(height: 6),
-                    // Como en la maqueta: debajo del nombre, la frecuencia
-                    // con lo que lleva y el dibujo de su ritmo.
-                    Row(
-                      children: [
-                        Flexible(
-                          child: ChipIdentidad(
-                            texto: _textoChip(l, f),
-                            semanal: f.esSemanal,
-                          ),
-                        ),
-                        const SizedBox(width: 8),
-                        IndicadorNivel(
-                          nivel: f.ritmoNivel,
-                          tamano: tamanoRitmoFila(identidad(context)),
-                          etiquetaSemantica: l.a11yRitmoHabito(
-                            palabraRitmo(l, f.ritmoNivel),
-                          ),
-                        ),
-                      ],
-                    ),
-                    const SizedBox(height: 8),
-                    Row(
-                      children: [
-                        _miniHeatmap(f, t),
-                        const SizedBox(width: 8),
-                        // "Ver detalle" en voz baja: el texto en `textMuted`
-                        // y sólo el chevron en `primary`.
-                        Expanded(
-                          child: Text(
-                            l.verDetalle,
-                            textAlign: TextAlign.end,
-                            maxLines: 1,
-                            overflow: TextOverflow.ellipsis,
-                            style: Theme.of(context).textTheme.labelMedium
-                                ?.copyWith(
-                                  color: t.textMuted,
-                                  fontWeight: FontWeight.w500,
-                                ),
-                          ),
-                        ),
-                        const SizedBox(width: 2),
+                        const SizedBox(width: AppSpacing.sm),
                         // Sólo empuja la primera tarjeta, y sólo hasta que se
                         // entra en un detalle por primera vez.
                         ValueListenableBuilder<bool>(
@@ -1486,6 +1688,37 @@ class _DashboardScreenState extends State<DashboardScreen>
                                 color: t.primaryTrazo,
                                 empujar: primera && !descubierto,
                               ),
+                        ),
+                      ],
+                    ),
+                    const SizedBox(height: AppSpacing.xs),
+                    // Debajo del nombre, la frecuencia con lo que lleva.
+                    Row(
+                      children: [
+                        Flexible(
+                          child: ChipIdentidad(
+                            texto: _textoChip(l, f),
+                            semanal: f.esSemanal,
+                          ),
+                        ),
+                      ],
+                    ),
+                    const SizedBox(height: AppSpacing.xs),
+                    // El mapa de la semana y el ritmo, en la misma línea; con
+                    // letra grande o poco ancho, el ritmo baja en vez de
+                    // desbordar.
+                    Wrap(
+                      spacing: AppSpacing.sm,
+                      runSpacing: AppSpacing.xs,
+                      crossAxisAlignment: WrapCrossAlignment.center,
+                      children: [
+                        _miniHeatmap(f, t),
+                        IndicadorNivel(
+                          nivel: f.ritmoNivel,
+                          tamano: tamanoRitmoFila(identidad(context)),
+                          etiquetaSemantica: l.a11yRitmoHabito(
+                            palabraRitmo(l, f.ritmoNivel),
+                          ),
                         ),
                       ],
                     ),
@@ -1639,72 +1872,69 @@ class _DashboardScreenState extends State<DashboardScreen>
     return Semantics(
       label: l.a11yResumenHeatmap(fechasVentana),
       child: ExcludeSemantics(
-        child: Padding(
-          // Aire entre el mini-mapa y el check: la fila no llega al borde
-          padding: const EdgeInsets.only(right: 24),
-          child: Row(
-            mainAxisAlignment: MainAxisAlignment.start,
-            children: List.generate(7, (i) {
-              final d = diasVentana[i];
-              final bool lleno = fechas.contains(_iso(d));
-              final bool esHoy = _iso(d) == hoyLeido.hoy;
-              // Un día que todavía no ha llegado no puede pintarse como uno
-              // fallado: lleva el mismo punto que el día de descanso.
-              final bool esFuturo = d.isAfter(hoy) && !lleno;
-              final bool esDescanso =
-                  esFuturo ||
-                  (conPlan && !lleno && !planificados.contains(d.weekday));
+        child: Row(
+          mainAxisSize: MainAxisSize.min,
+          mainAxisAlignment: MainAxisAlignment.start,
+          children: List.generate(7, (i) {
+            final d = diasVentana[i];
+            final bool lleno = fechas.contains(_iso(d));
+            final bool esHoy = _iso(d) == hoyLeido.hoy;
+            // Un día que todavía no ha llegado no puede pintarse como uno
+            // fallado: lleva el mismo punto que el día de descanso.
+            final bool esFuturo = d.isAfter(hoy) && !lleno;
+            final bool esDescanso =
+                esFuturo ||
+                (conPlan && !lleno && !planificados.contains(d.weekday));
 
-              final Widget celda;
-              if (esDescanso) {
-                celda = Container(
-                  decoration: celdaHeatmap(
-                    id,
-                    t,
-                    color: Colors.transparent,
-                    llena: false,
-                    esHoy: esHoy,
-                  ),
-                  child: Center(
-                    child: FractionallySizedBox(
-                      widthFactor: 0.38,
-                      heightFactor: 0.38,
-                      child: Container(
-                        decoration: BoxDecoration(
-                          shape: BoxShape.circle,
-                          color: t.inactivo,
-                        ),
+            final Widget celda;
+            if (esDescanso) {
+              celda = Container(
+                decoration: celdaHeatmap(
+                  id,
+                  t,
+                  color: Colors.transparent,
+                  llena: false,
+                  esHoy: esHoy,
+                ),
+                child: Center(
+                  child: FractionallySizedBox(
+                    widthFactor: 0.38,
+                    heightFactor: 0.38,
+                    child: Container(
+                      decoration: BoxDecoration(
+                        shape: BoxShape.circle,
+                        color: t.inactivo,
                       ),
                     ),
                   ),
-                );
-              } else {
-                final Color color;
-                if (lleno) {
-                  color = t.success;
-                } else if (semanaCumplida) {
-                  color = t.success.withValues(alpha: 0.18);
-                } else {
-                  color = Colors.transparent;
-                }
-                celda = Container(
-                  decoration: celdaHeatmap(
-                    id,
-                    t,
-                    color: color,
-                    llena: lleno,
-                    esHoy: esHoy,
-                    vacia: !lleno && !semanaCumplida,
-                  ),
-                );
-              }
-
-              return Padding(
-                padding: EdgeInsets.only(right: i < 6 ? 4 : 0),
-                child: SizedBox(width: 16, height: 16, child: celda),
+                ),
               );
-            }),
-          ),
+            } else {
+              final Color color;
+              if (lleno) {
+                color = t.success;
+              } else if (semanaCumplida) {
+                color = t.success.withValues(alpha: 0.18);
+              } else {
+                color = Colors.transparent;
+              }
+              celda = Container(
+                decoration: celdaHeatmap(
+                  id,
+                  t,
+                  color: color,
+                  llena: lleno,
+                  esHoy: esHoy,
+                  vacia: !lleno && !semanaCumplida,
+                ),
+              );
+            }
+
+            return Padding(
+              padding: EdgeInsets.only(right: i < 6 ? AppSpacing.xs : 0),
+              child: SizedBox(width: 16, height: 16, child: celda),
+            );
+          }),
         ),
       ),
     );

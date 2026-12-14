@@ -14,6 +14,9 @@ import 'l10n/textos_habits.dart';
 import 'entorno.dart';
 import 'orientacion.dart';
 import 'services/crashlytics_service.dart';
+import 'services/marcar_desde_widget.dart';
+import 'services/medir_widget_nori.dart';
+import 'services/widget_habits.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 import 'screens/home_shell.dart';
 
@@ -38,6 +41,11 @@ void main() async {
   // El core habla en neutro («Norday»): el nombre, el lema del login y los
   // textos de actualización obligatoria y de borrado de cuenta los pone la app.
   registrarTextosHabits();
+  // El widget de Nori lee lo que el core deja con home_widget: hay que
+  // arrancarlo aquí, después de los textos (los escribe al arrancar).
+  iniciarWidgetHabits();
+  // Marcar desde el widget 4×2 (T-250): el toque llega en segundo plano.
+  registrarMarcarDesdeWidget();
   // Cada vez que la app vuelve a primer plano, si está por debajo de la
   // versión mínima que da el backend, se bloquea hasta actualizar. El
   // arranque lo comprueba el splash.
@@ -71,6 +79,9 @@ void main() async {
   await Firebase.initializeApp();
   // Lo primero tras Firebase: si algo de lo de abajo revienta, ya hay red.
   await CrashlyticsService.inicializar();
+  // El widget ya está iniciado (arriba) y Firebase listo: se mide si abre la
+  // app y si está añadido. Sin esperar: no retrasa el primer frame.
+  unawaited(MedirWidgetNori.alArrancar());
   // El motor pinta la pantalla de logros y las celebraciones, pero los logros
   // de hábitos son nuestros: hay que dárselos antes del primer frame.
   Catalogos.registrarEnElMotor();
@@ -175,17 +186,30 @@ class _Sesion {
 
   /// La versión instalada está por debajo de la mínima: no se entra.
   final bool actualizar;
+
+  /// Se ha entrado como invitado en este arranque (sin login). [esNuevo] es
+  /// que la cuenta se acaba de crear.
+  final bool invitado;
+  final bool esNuevo;
   const _Sesion(
     this.token,
     this.usuarioId,
     this.poseeIdentidad, {
     this.caducada = false,
     this.actualizar = false,
+    this.invitado = false,
+    this.esNuevo = false,
   });
 }
 
 class SplashScreen extends StatelessWidget {
   const SplashScreen({super.key});
+
+  /// Entrar como invitado al arrancar. Seam para los tests: el real habla con
+  /// el backend.
+  @visibleForTesting
+  static Future<({Usuario usuario, bool esNuevo, bool? posee})> Function()
+  entrarComoInvitado = SesionInvitado.entrarComoInvitadoEnLaApp;
 
   Future<_Sesion> _checkSession() async {
     // Lo primero: una versión por debajo de la mínima no pasa de aquí. Si el
@@ -199,8 +223,26 @@ class SplashScreen extends StatelessWidget {
       return const _Sesion(null, null, null, caducada: true);
     }
     final token = await ApiServiceCore.getToken();
-    if (token == null) return const _Sesion(null, null, null);
     final prefs = await SharedPreferences.getInstance();
+    if (token == null) {
+      // Sin invitado guardado: la bienvenida (D-99), que pregunta.
+      if (!await ApiServiceCore.hayInvitadoGuardado()) {
+        return const _Sesion(null, null, null);
+      }
+      try {
+        final r = await entrarComoInvitado();
+        return _Sesion(
+          'invitado',
+          r.usuario.usuarioId,
+          r.posee,
+          invitado: true,
+          esNuevo: r.esNuevo,
+        );
+      } catch (_) {
+        // Sin red o 5xx: la bienvenida.
+        return const _Sesion(null, null, null);
+      }
+    }
     // Con sesión guardada, el aspecto lo manda el backend: puede haber
     // equipado otro tema desde otro dispositivo. No se puede hacer antes del
     // splash porque hasta aquí no hay ni usuarioId ni token.
@@ -218,32 +260,57 @@ class SplashScreen extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return SplashGenerico<_Sesion>(
-      // Asset de esta app, no del paquete: el branding no se comparte.
-      rutaImagen: 'assets/branding/simbolo_negativo.png',
+      // Assets de esta app, no del paquete: el branding no se comparte.
+      // Igual que la pantalla del sistema (`flutter_native_splash` en el
+      // pubspec, T-145): Nori a 288 dp, como el de Android 12+ (que se ve en
+      // un círculo de 192 dp), y la marca abajo a 200 x 80 dp y a 60 dp del
+      // borde, como la pone Android 12+ (y `branding_bottom_padding` en 7-11).
+      // Sin wordmark: el «Norday» ya va en la marca.
+      rutaImagen: 'assets/branding/arranque_centro.png',
       colorFondo: const Color(0xFF0A1628),
-      wordmark: 'Norday',
-      anchoImagen: 220,
-      tamanoWordmark: 32,
+      anchoImagen: 288,
+      rutaMarca: 'assets/branding/arranque_marca.png',
+      anchoMarca: 200,
+      altoMarca: 80,
+      margenInferiorMarca: 60,
       tarea: _checkSession,
       onListo: (context, sesion) {
         if (sesion.actualizar) {
           VersionMinimaService.bloquear();
           return;
         }
+        // Del arranque a la app, con un fundido (T-195b); con «reducir
+        // movimiento», el corte de siempre.
+        final reducir = MediaQuery.maybeDisableAnimationsOf(context) ?? false;
+        final duracion = reducir ? Duration.zero : AppMovimiento.medio;
         Navigator.pushReplacement(
           context,
-          MaterialPageRoute(
-            builder: (ctx) => sesion.token != null
+          PageRouteBuilder<void>(
+            transitionDuration: duracion,
+            reverseTransitionDuration: duracion,
+            pageBuilder: (ctx, _, _) => sesion.token != null
                 ? destinoConIdentidad(
                     ctx,
-                    false,
+                    sesion.esNuevo,
                     sesion.poseeIdentidad,
                     sesion.usuarioId ?? 0,
                   )
-                : LoginScreen(
+                : sesion.caducada
+                ? const LoginScreen(
                     destinoTrasLogin: destinoTrasLogin,
-                    sesionCaducada: sesion.caducada,
+                    sesionCaducada: true,
+                  )
+                : const BienvenidaScreen(
+                    destinoTrasLogin: destinoTrasLogin,
+                    destinoTrasInvitado: destinoConIdentidad,
                   ),
+            transitionsBuilder: (_, animation, _, child) => FadeTransition(
+              opacity: CurvedAnimation(
+                parent: animation,
+                curve: AppMovimiento.curva,
+              ),
+              child: child,
+            ),
           ),
         );
       },

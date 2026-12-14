@@ -21,13 +21,13 @@ Muitas apps de hábitos contam sequências: falhas um dia e voltas a zero. O Nor
 Cria todos os hábitos que quiseres e organiza-os por categorias. Escolhe como se encaixam na tua rotina diária: todos os dias, algumas vezes por semana ou nos dias concretos que decidires. Não sabes por onde começar? Propomos-te sete ideias. Marca-os com um toque e vê como avançam o teu dia e a tua semana.
 
 🐣 O Nori, o teu companheiro de hábitos
-Cada hábito que cumpres faz crescer o Nori, que evolui de ovo a cria e a adulto. Alimenta-o com os teus pontos para que ganhe experiência.
+Cada hábito que cumpres faz crescer o Nori, que evolui de ovo a cria e a adulto. Alimenta-o com as tuas moedas para que ganhe experiência.
 
 ✨ Uma app à tua maneira
-Três identidades visuais mudam as cores, o tipo de letra, as formas e o fundo de toda a app: Profundidad, uma viagem entre constelações; Neotokyo+, néon sobre preto; e Dulce, desenhada a lápis. Ao começares, escolhes uma; as outras conseguem-se com pontos na loja. Quando completas o dia, em Profundidad acende-se uma constelação e em Dulce completa-se um ramo de flores.
+Três identidades visuais mudam as cores, o tipo de letra, as formas e o fundo de toda a app: Profundidad, uma viagem entre constelações; Neotokyo+, néon sobre preto; e Dulce, desenhada a lápis. Ao começares, escolhes uma; as outras conseguem-se com moedas na loja. Quando completas o dia, em Profundidad acende-se uma constelação e em Dulce completa-se um ramo de flores.
 
-🏆 Pontos, conquistas e recompensas
-Cada hábito cumprido soma pontos que trocas na loja por identidades, comida para o Nori e pausas. Desbloqueia conquistas pelos teus dias feitos e pelo teu ritmo.
+🏆 Moedas, conquistas e recompensas
+Cada hábito cumprido soma moedas que trocas na loja por identidades, comida para o Nori e pausas. Desbloqueia conquistas pelos teus dias feitos e pelo teu ritmo.
 
 🔔 Lembretes à tua hora
 Escolhe a que horas queres que te lembre cada hábito e organiza o teu dia sem depender da memória.

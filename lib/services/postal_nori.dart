@@ -41,6 +41,11 @@ class PostalNori {
   })
   medir = AnalyticsHabitos.noriCompartido;
 
+  /// Seam de test: cómo se prepara la tarjeta. Por defecto, la del core.
+  @visibleForTesting
+  static Future<PreparacionTarjetaNori> Function(BuildContext context)
+  preparar = prepararTarjetaNori;
+
   static Future<ShareResult> _conSharePlus(ShareParams params) =>
       SharePlus.instance.share(params);
 
@@ -94,13 +99,20 @@ class PostalNori {
     return esperadas;
   }
 
-  /// Monta la postal fuera de la vista, espera a que Nori y sus prendas estén
-  /// cargadas y la captura.
+  /// Prepara el cuarto (lo que carga de forma asíncrona), lo monta fuera de la
+  /// vista, espera a que Nori y sus prendas estén cargadas y lo captura.
   static Future<Uint8List> _pintarYCapturar(
     OverlayState overlay,
     DatosNori datos,
   ) async {
-    final esperadas = await _prendasEsperadas(datos.fase);
+    // Antes del primer `await`: el `context` no se usa tras una espera.
+    final preparando = preparar(overlay.context);
+    // `.wait` recoge el error de las dos: un `await` suelto dejaría sin
+    // recoger el de `preparando` mientras se esperan las prendas.
+    final (esperadas, preparacion) = await (
+      _prendasEsperadas(datos.fase),
+      preparando,
+    ).wait;
     final nieve = manifiestoArteNotifier.value.nieveActiva(DateTime.now());
     final clave = GlobalKey();
     final entrada = OverlayEntry(
@@ -113,7 +125,12 @@ class PostalNori {
           type: MaterialType.transparency,
           child: RepaintBoundary(
             key: clave,
-            child: TarjetaNori.de(datos, nieve: nieve, marca: 'Norday Habits'),
+            child: TarjetaNori.de(
+              datos,
+              nieve: nieve,
+              marca: 'Norday Habits',
+              preparacion: preparacion,
+            ),
           ),
         ),
       ),

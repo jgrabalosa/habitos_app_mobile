@@ -9,11 +9,13 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:google_fonts/google_fonts.dart';
 import 'package:habitos_app_mobile/l10n/app_localizations.dart';
 import 'package:habitos_app_mobile/screens/home_shell.dart';
+import 'package:habitos_app_mobile/services/fase_nori.dart';
 import 'package:habitos_app_mobile/services/recorrido_onboarding.dart';
 import 'package:habitos_app_mobile/widgets/permiso_avisos.dart';
 import 'package:habitos_app_mobile/widgets/regalo_gorro.dart';
 import 'package:habitos_app_mobile/widgets/tarjeta_semana.dart';
 import 'package:norday_flutter_core/norday_flutter_core.dart';
+import 'package:norday_flutter_core/widgets/nori_vestida.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
 /// «Así fue tu semana» (T-056): cuándo sale la tarjeta del lunes, qué cuenta y
@@ -91,6 +93,7 @@ void main() {
       medidas++;
     };
     HomeShell.comprobarActualizacion = (_) async {};
+    FaseNori.leerMascota = (_) async => {'fase': 'ADULTO'};
     PermisoAvisos.concedido = () async => true;
     PermisoAvisos.bloqueadoEnAjustes = () async => false;
     RegaloGorro.obtenerCatalogo = () async => [];
@@ -102,6 +105,8 @@ void main() {
     TarjetaSemana.reiniciarParaTest();
     PermisoAvisos.reiniciarParaTest();
     RegaloGorro.reiniciarParaTest();
+    FaseNori.reiniciarParaTest();
+    faseMascotaNotifier.value = null;
     HomeShell.comprobarActualizacion = comprobarOriginal;
     aplicarIdentidadEquipada(identidadInicial.codigo);
   });
@@ -174,6 +179,22 @@ void main() {
       expect(find.text(l.semanaTitulo), findsNothing);
       expect(peticiones, 1);
       expect(medidas, 1);
+      await cerrarApp(tester);
+    });
+
+    testWidgets('es una TarjetaNovedad con la fase real de Nori', (
+      tester,
+    ) async {
+      final l = await textos();
+      await abrirApp(tester);
+      expect(find.byType(TarjetaNovedad), findsOneWidget);
+      expect(find.text(l.semanaTitulo), findsOneWidget);
+      expect(find.byKey(const ValueKey('novedad_ahora_no')), findsNothing);
+      final nori = find.descendant(
+        of: find.byType(TarjetaNovedad),
+        matching: find.byType(NoriVestida),
+      );
+      expect(tester.widget<NoriVestida>(nori).fase, 'ADULTO');
       await cerrarApp(tester);
     });
 

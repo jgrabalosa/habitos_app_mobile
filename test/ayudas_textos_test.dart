@@ -21,7 +21,7 @@ void main() {
       flexibles:
           'Tus semanales fuera de su día. Hazlos cuando quieras antes del '
           'domingo: cuenta llegar al objetivo de la semana, y si llegas, '
-          '+20 % de puntos. No hace falta para terminar el día.',
+          '+20 % de monedas. No hace falta para terminar el día.',
       xp:
           'La experiencia de Nori. Sube 5 por cada hábito que cumples y 15 '
           'por cada comida, hasta 3 al día. Nori es cría en el nivel 3 y adulto en el 11.',
@@ -40,7 +40,7 @@ void main() {
       flexibles:
           'Your weekly habits on their off days. Do them whenever you like '
           "before Sunday: reaching the week's goal counts, and if you get "
-          "there, +20% points. You don't need them to finish the day.",
+          "there, +20% coins. You don't need them to finish the day.",
       xp:
           "Nori's experience. It goes up 5 for each habit you complete and 15 "
           'for each meal, up to 3 a day. Nori is a hatchling at level 3 and '
@@ -60,7 +60,7 @@ void main() {
       flexibles:
           'Os teus semanais fora do dia deles. Faz quando quiseres antes de '
           'domingo: conta chegar ao objetivo da semana e, se chegares, '
-          '+20 % de pontos. Não é preciso para terminar o dia.',
+          '+20 % de moedas. Não é preciso para terminar o dia.',
       xp:
           'A experiência do Nori. Sobe 5 por cada hábito que cumpres e 15 por '
           'cada refeição, até 3 por dia. O Nori é cria no nível 3 e adulto no 11.',
@@ -92,6 +92,28 @@ void main() {
       }
     },
   );
+
+  test('T-203: las ayudas ya no hablan de «al marcar» ni de «temas»', () async {
+    const marcar = {
+      'es': 'al marcar',
+      'en': 'when you check',
+      'pt': 'ao marcar',
+    };
+    const temas = {'es': 'temas', 'en': 'themes', 'pt': 'temas'};
+    for (final idioma in marcar.keys) {
+      final l = await AppLocalizations.delegate.load(Locale(idioma));
+      expect(
+        l.detAyudaSatisfaccion.toLowerCase(),
+        isNot(contains(marcar[idioma])),
+        reason: idioma,
+      );
+      expect(
+        l.comoFuncionaPuntosCuerpo.toLowerCase(),
+        isNot(contains(temas[idioma])),
+        reason: idioma,
+      );
+    }
+  });
 
   test('las claves de rachas sin uso ya no están en ningún ARB', () {
     const quitadas = [

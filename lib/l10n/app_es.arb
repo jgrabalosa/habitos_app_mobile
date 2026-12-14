@@ -146,13 +146,13 @@
   "habAyudaFrecuenciaEtiqueta": "Ayuda sobre la frecuencia",
   "habAyudaFrecuencia": "Diario: cada día. Semanal: unas veces por semana, de lunes a domingo, los días que mejor te vengan.",
   "detAyudaSatisfaccionEtiqueta": "Ayuda sobre la satisfacción",
-  "detAyudaSatisfaccion": "Media de las estrellas que das al marcar este hábito.",
+  "detAyudaSatisfaccion": "Media de las estrellas que das en «¿Cómo te ha ido?» de este hábito.",
   "detAyudaLoQueLlevasEtiqueta": "Ayuda sobre lo que llevas",
   "detAyudaLoQueLlevas": "Las veces que has marcado este hábito desde que lo creaste. Un día sin hacerlo no lo baja.",
   "detAyudaDiasMesEtiqueta": "Ayuda sobre los días del mes",
   "detAyudaDiasMes": "Los días del mes en que lo has marcado al menos una vez.",
   "dashAyudaFlexiblesEtiqueta": "Ayuda sobre esta semana",
-  "dashAyudaFlexibles": "Tus semanales fuera de su día. Hazlos cuando quieras antes del domingo: cuenta llegar al objetivo de la semana, y si llegas, +20 % de puntos. No hace falta para terminar el día.",
+  "dashAyudaFlexibles": "Tus semanales fuera de su día. Hazlos cuando quieras antes del domingo: cuenta llegar al objetivo de la semana, y si llegas, +20 % de monedas. No hace falta para terminar el día.",
   "mascotaAyudaAnimoEtiqueta": "Ayuda sobre el ánimo de Nori",
   "mascotaAyudaAnimo": "Nori se alegra en cuanto das un paso y está radiante el día que completas todos tus hábitos. Si no has empezado, se duerme; tras tres días sin nada, se pone triste.",
   "mascotaAyudaXpEtiqueta": "Ayuda sobre la experiencia",
@@ -194,6 +194,14 @@
   "detDiasEsteMes": "Días este mes",
   "detDiasDelMes": "Días del mes",
   "detSatisfaccion": "Satisfacción media",
+  "detComoTeHaIdo": "¿Cómo te ha ido?",
+  "@detComoTeHaIdo": {
+    "description": "Detalle del hábito: título de la fila que ofrece valorar el último registro completado y aún sin valoración."
+  },
+  "detComoTeHaIdoCuerpo": "Valora tu último registro y añade una nota.",
+  "@detComoTeHaIdoCuerpo": {
+    "description": "Detalle del hábito: texto bajo «¿Cómo te ha ido?»."
+  },
   "detMenos": "Menos",
   "detMas": "Más",
   "detSinCompletar": "Sin completar",
@@ -240,23 +248,51 @@
   "navHoy": "Hoy",
   "navHabitos": "Hábitos",
   "navColeccion": "Colección",
-  "navMascota": "Mascota",
+  "navMascota": "Nori",
   "navMenu": "Menú",
   "shellPulsaAtras": "Pulsa atrás otra vez para salir",
   "shellCerrarSesion": "Cerrar sesión",
+  "shellCerrarSesionTitulo": "¿Cerrar sesión?",
+  "@shellCerrarSesionTitulo": {
+    "description": "Título del aviso que pide confirmar antes de cerrar sesión desde el Menú"
+  },
+  "shellCerrarSesionCuerpo": "Tus hábitos y Nori se quedan guardados en tu cuenta. Puedes volver a entrar cuando quieras.",
+  "@shellCerrarSesionCuerpo": {
+    "description": "Cuerpo del aviso de cerrar sesión: tranquiliza, no se pierde nada"
+  },
+  "menuGuardaANori": "Guarda a Nori",
+  "@menuGuardaANori": {
+    "description": "Entrada del menú de un invitado: abre la hoja para guardar su cuenta"
+  },
+  "menuWidgetNori": "Widget de Nori",
+  "@menuWidgetNori": {
+    "description": "Entrada del Menú que abre la hoja del widget de Nori"
+  },
   "dashSinConexion": "Sin conexión. Inténtalo de nuevo.",
   "dashErrorTitulo": "No hemos podido cargar tus hábitos",
   "dashErrorCuerpo": "Puede ser la conexión. Tus datos están a salvo: no se ha perdido nada.",
   "dashReintentar": "Reintentar",
   "dashTodoHecho": "¡Todo hecho por hoy!",
   "dashDisfruta": "Disfruta el resto del día.",
-  "dashCompletados": "COMPLETADOS",
+  "dashCompletados": "Completados",
   "dashProgresoPrimero": "¡Vamos a por el primero!",
   "dashProgresoPerfecto": "¡Día perfecto! 🎉",
   "dashProgresoCasi": "Ya casi lo tienes",
   "dashProgresoBuenRitmo": "Buen ritmo, sigue así",
   "dashVacioTitulo": "Tu primer hábito te espera",
-  "dashVacioCuerpo": "Los grandes cambios empiezan con un paso pequeño. Ve a la pestaña Hábitos para crear el primero.",
+  "dashVacioCuerpo": "Los grandes cambios empiezan con un paso pequeño.",
+  "crearPrimerHabito": "Crear mi primer hábito",
+  "@crearPrimerHabito": {
+    "description": "Botón de los estados vacíos de Hoy y Hábitos: abre el alta del primer hábito."
+  },
+  "habitosVacioTitulo": "Aún no tienes hábitos",
+  "@habitosVacioTitulo": {
+    "description": "Título de la pestaña Hábitos cuando no hay ningún hábito (ni pausado)."
+  },
+  "habitosVacioCuerpo": "Crea el primero y Nori te acompañará cada día.",
+  "@habitosVacioCuerpo": {
+    "description": "Cuerpo de la pestaña Hábitos cuando no hay ningún hábito."
+  },
   "dashChipFrecuencia": "{frecuencia} · {hechos}/{meta}",
   "@dashChipFrecuencia": {
     "placeholders": {
@@ -271,7 +307,7 @@
       }
     }
   },
-  "dashFlexiblesTitulo": "ESTA SEMANA",
+  "dashFlexiblesTitulo": "Esta semana",
   "dashFlexibleProgreso": "{meta, plural, =1{1 día esta semana} other{{meta} días esta semana}} · {hechos}/{meta} hechos",
   "@dashFlexibleProgreso": {
     "placeholders": {
@@ -333,7 +369,6 @@
   "logroDescCategorias5": "Usa 5 categorías distintas",
   "logroDescPrimeraNota": "Añade una nota a un registro",
   "habitosErrorEstado": "No se pudo cambiar el estado del hábito.",
-  "verDetalle": "Ver detalle",
   "a11yCompletarHabito": "Completar {nombre}",
   "@a11yCompletarHabito": {
     "placeholders": {
@@ -375,7 +410,7 @@
   "dashDeshacerError": "No se ha podido deshacer este completado.",
   "dashDeshacerSoloUltimo": "Solo puedes deshacer lo último que marcaste de este hábito.",
   "recFin": "Entendido",
-  "dashSeccionHoy": "HOY",
+  "dashSeccionHoy": "Hoy",
   "dashSeccionContador": "{hechos} de {total}",
   "@dashSeccionContador": {
     "placeholders": {
@@ -434,7 +469,7 @@
     }
   },
   "ritmoExplicacion": "Tu ritmo junta el de todos tus hábitos. Se pone al día al acabar cada día, y en los semanales al acabar la semana: sube deprisa cuando cumples y baja despacio si fallas.",
-  "ritmoDeDondeSale": "DE DÓNDE SALE",
+  "ritmoDeDondeSale": "De dónde sale",
   "a11yRitmoHabitoDetalle": "{nombre}: {palabra}, nivel {nivel} de 5. Ver detalle",
   "@a11yRitmoHabitoDetalle": {
     "placeholders": {
@@ -449,11 +484,11 @@
       }
     }
   },
-  "detRitmoTitulo": "RITMO DE ESTE HÁBITO",
+  "detRitmoTitulo": "Ritmo de este hábito",
   "ritmoExplicacionHabito": "Se pone al día al acabar cada día (cada semana, si es semanal). Sube deprisa cuando cumples y baja despacio si fallas.",
   "detLoQueLlevas": "Lo que llevas",
   "detAyudaRitmoEtiqueta": "Qué es el ritmo",
-  "habExtraSemanal": "Si completas el objetivo de la semana, te llevas un 20 % más de puntos.",
+  "habExtraSemanal": "Si completas el objetivo de la semana, te llevas un 20 % más de monedas.",
   "logroRitmoBueno": "Coge el paso",
   "logroRitmoFuerte": "A buen paso",
   "logroRitmoImparable": "Paso firme",
@@ -466,7 +501,7 @@
   "logroDescRitmoGeneralFuerte": "Lleva tu ritmo general a «Gran ritmo»",
   "logroDescRitmoTodos": "Ten tres hábitos o más, todos en «Buen ritmo» o por encima",
   "logroDescRitmoVuelta": "Sube un hábito de «Retomando» a «Buen ritmo» en una semana",
-  "dashExtraSemana": "{n, plural, =1{+1 punto por completar la semana} other{+{n} puntos por completar la semana}}",
+  "dashExtraSemana": "{n, plural, =1{+1 moneda por completar la semana} other{+{n} monedas por completar la semana}}",
   "@dashExtraSemana": {
     "placeholders": {
       "n": {
@@ -476,7 +511,11 @@
   },
   "pistaEstaSemana": "Tus semanales, para cuando te venga bien antes del domingo.",
   "pistaSemanaCerrada": "Ha acabado la semana: tu ritmo se ha puesto al día.",
-  "pistaExtraSemana": "¡Semana completa! Un 20 % más de puntos.",
+  "pistaExtraSemana": "¡Semana completa! Un 20 % más de monedas.",
+  "pistaLogros": "¡Una serie nueva! En Menú › Mis logros las tienes todas.",
+  "@pistaLogros": {
+    "description": "Pista de Hoy tras ganar un logro: dónde están todos."
+  },
   "pistaCerrar": "Cerrar la nota",
   "pausaProducto": "Pausa",
   "pausaProductoDesc": "Pausa un hábito sin perder su ritmo: no sale en Hoy ni te avisa hasta que lo reanudes. Se usa con «Pausar», en Hábitos o en el detalle de un hábito.",
@@ -523,19 +562,60 @@
   },
   "pausaError": "No se ha podido pausar el hábito",
   "pausaErrorReanudar": "No se ha podido reanudar el hábito",
-  "bienvenidaTitulo": "Te presento a Nori",
+  "presentacionTitulo": "Tu Nori aún está en el huevo",
+  "@presentacionTitulo": {
+    "description": "Título de la presentación de tu Nori tras la bienvenida del core; no repite \"Te presento a Nori\""
+  },
   "bienvenidaCuerpo": "Crece con cada hábito que cumples. Aquí cuenta la constancia, no la perfección: un mal día no borra lo que llevas.",
   "bienvenidaSonido": "Música y efectos. Puedes cambiarlo en Mi cuenta.",
   "bienvenidaCrear": "Crear mi primer hábito",
   "regaloGorroTitulo": "¡Jo, jo, jo! 🎅",
   "regaloGorroCuerpo": "Nori ha vuelto del Polo Norte con un gorro de Papá Noel para ti. Es gratis y tuyo para siempre.",
   "regaloGorroBoton": "¡Lo quiero ya!",
+  "regaloGorroError": "No se ha podido guardar el gorro. Prueba otra vez.",
+  "@regaloGorroError": {
+    "description": "Aviso en la tarjeta del gorro cuando falla la compra; la tarjeta sigue abierta para reintentar"
+  },
   "pistaCheckTitulo": "Aquí lo marcarás",
   "pistaCheckCuerpo": "Cada día que lo cumplas, tocarás este círculo. Con cada uno crece Nori.",
+  "pistaNoriTitulo": "Aquí vive Nori",
+  "@pistaNoriTitulo": {
+    "description": "Pista del alta, paso 2: título sobre la pestaña de Nori de la barra inferior."
+  },
+  "pistaNoriCuerpo": "Cada hábito le hace crecer y te da monedas para su cuarto.",
+  "@pistaNoriCuerpo": {
+    "description": "Pista del alta, paso 2: cuerpo sobre la pestaña de Nori."
+  },
+  "pistaMenuTitulo": "Cuando lo necesites",
+  "@pistaMenuTitulo": {
+    "description": "Pista del alta, paso 3: título sobre el botón Menú de la barra inferior."
+  },
+  "pistaMenuCuerpo": "En Cómo funciona está todo, y puedes repetir esta guía.",
+  "@pistaMenuCuerpo": {
+    "description": "Pista del alta, paso 3: cuerpo sobre el botón Menú."
+  },
+  "pistaCrearTitulo": "Aquí crearás tu primer hábito",
+  "@pistaCrearTitulo": {
+    "description": "Pista sin hábitos, paso 1: título sobre la pestaña Hábitos de la barra inferior."
+  },
+  "pistaCrearCuerpo": "En Hábitos, con el +. Cuando lo cumplas, lo marcarás en Hoy.",
+  "@pistaCrearCuerpo": {
+    "description": "Pista sin hábitos, paso 1: cuerpo sobre la pestaña Hábitos."
+  },
+  "recSiguiente": "Siguiente",
+  "@recSiguiente": {
+    "description": "Botón que pasa al siguiente paso de la pista."
+  },
+  "recListo": "Listo",
+  "@recListo": {
+    "description": "Botón del último paso de la pista."
+  },
+  "recSaltar": "Saltar",
+  "@recSaltar": {
+    "description": "Botón que abandona la pista en cualquier paso."
+  },
   "permisoTitulo": "¿Te aviso a tu hora?",
   "permisoCuerpo": "Para recordártelo a la hora que elijas, Norday necesita permiso para enviarte notificaciones.",
-  "permisoPermitir": "Permitir",
-  "permisoAhoraNo": "Ahora no",
   "permisoBloqueado": "Las notificaciones están desactivadas. Actívalas en los ajustes del móvil para recibir el recordatorio.",
   "permisoAjustes": "Ajustes",
   "permisoAvisosTitulo": "¿Te aviso para no olvidarlo?",
@@ -945,9 +1025,13 @@
   "@actualizacionObligatoriaTexto": {
     "description": "Pantalla de actualización obligatoria del core: explicación (TextosApp.actualizacionObligatoria)"
   },
-  "eliminarCuentaCuerpo": "Se borrarán para siempre todos tus hábitos, registros, rachas, logros y puntos.\n\nEsta acción no se puede deshacer.",
+  "eliminarCuentaCuerpo": "Se borrarán para siempre todos tus hábitos, registros, rachas, logros y monedas.\n\nEsta acción no se puede deshacer.",
   "@eliminarCuentaCuerpo": {
     "description": "Perfil del core: primera confirmación de borrado de cuenta (TextosApp.eliminarCuenta)"
+  },
+  "widgetGrandeLinea": "Tus hábitos de hoy. Tócalos para marcarlos sin abrir la app.",
+  "@widgetGrandeLinea": {
+    "description": "Hoja del widget de Nori del core: línea del tamaño grande (TextosApp.widgetGrande)"
   },
   "minEmpezarSesion": "Empezar sesión",
   "@minEmpezarSesion": {
@@ -962,18 +1046,22 @@
     "description": "Entrada del menú y título de la pantalla que explica las reglas de Norday"
   },
   "comoFuncionaHoyTitulo": "Hoy",
-  "comoFuncionaHoyCuerpo": "Aquí están los hábitos que tocan hoy. Toca el círculo para marcar uno. Al marcarlos todos, el día se cierra y tu figura del día se completa.",
-  "comoFuncionaDiariosTitulo": "Diarios y semanales",
-  "comoFuncionaDiariosCuerpo": "Un diario toca cada día. Un semanal, unas veces por semana, de lunes a domingo. Si le marcas días, sale esos días en Hoy; si no, va en \"Esta semana\", y lo haces cuando quieras. Lo que cuenta es llegar al objetivo de la semana.",
+  "comoFuncionaHoyCuerpo": "Los hábitos que tocan hoy. Toca el círculo para marcar uno y el hábito para ver su detalle. Al marcarlos todos, el día se cierra y tu figura del día se completa.",
+  "comoFuncionaDiariosTitulo": "Tus hábitos",
+  "comoFuncionaDiariosCuerpo": "Un diario toca cada día. Un semanal, unas veces por semana, de lunes a domingo. Si le marcas días, sale esos días en Hoy; si no, va en «Esta semana», y lo haces cuando quieras. Lo que cuenta es llegar al objetivo de la semana.",
   "comoFuncionaRitmoTitulo": "El ritmo",
-  "comoFuncionaRitmoCuerpo": "Tu ritmo dice cómo de constante eres, de \"Retomando\" a \"Imparable\". Se pone al día al acabar cada día (cada semana, en los semanales). Sube deprisa cuando cumples y baja despacio si fallas: un mal día no borra lo que llevas.",
-  "comoFuncionaPuntosTitulo": "Puntos",
-  "comoFuncionaPuntosCuerpo": "Ganas 25 por cada hábito cumplido, un 20 % más si completas la semana de un semanal, y premios al llevar 3, 7, 30, 100 y 365 días hechos con un hábito. Se gastan en la tienda.",
-  "comoFuncionaNoriTitulo": "Nori",
-  "comoFuncionaNoriCuerpo": "Nori crece con tu experiencia: 5 por cada hábito cumplido y 15 por cada comida, hasta 3 al día. Es cría en el nivel 3 y adulto en el 11. Está contento cuando avanzas y te espera si llevas días sin pasar.",
-  "comoFuncionaTiendaTitulo": "La tienda",
-  "comoFuncionaTiendaCuerpo": "Comida para Nori, pausas, temas y ropa. Una pausa para un hábito sin perder su ritmo: no sale en Hoy ni te avisa hasta que lo reanudes.",
-  "comoFuncionaVerPista": "Ver otra vez la pista",
+  "comoFuncionaRitmoCuerpo": "Tu ritmo dice cómo de constante eres, de «Retomando» a «Imparable». Se pone al día al acabar cada día (cada semana, en los semanales). Sube deprisa cuando cumples y baja despacio si fallas: un mal día no borra lo que llevas.",
+  "comoFuncionaPuntosTitulo": "Monedas y tienda",
+  "comoFuncionaPuntosCuerpo": "Ganas monedas con cada hábito cumplido y premios al llevar varios días seguidos. En la tienda: comida, ropa, muebles, identidades y pausas. Una pausa deja un hábito de lado sin perder su ritmo.",
+  "comoFuncionaNoriTitulo": "Nori y su cuarto",
+  "comoFuncionaNoriCuerpo": "Nori crece con cada hábito que cumples. Vive en su cuarto: con Comer le das comida (hasta 3 al día), con Vestir le pones ropa y con Decorar cambias los muebles. Cada comida nueva va a su libro de comidas.",
+  "comoFuncionaLogrosTitulo": "Logros",
+  "comoFuncionaLogrosCuerpo": "Tus series con cada hábito y sus medallas. Están en Menú › Mis logros.",
+  "comoFuncionaWidgetTitulo": "Nori en tu pantalla",
+  "comoFuncionaWidgetCuerpo": "Pon el widget de Nori en tu pantalla de inicio y verás cómo va tu día sin abrir la app. Desde Menú › Widget de Nori, o mantén pulsado el fondo, toca Widgets y busca Norday Habits.",
+  "comoFuncionaCuentaTitulo": "Tu cuenta",
+  "comoFuncionaCuentaCuerpo": "Si empezaste sin cuenta, guarda a Nori y tus hábitos desde Menú › Guarda a Nori. Así no los pierdes si cambias de móvil.",
+  "comoFuncionaVerPista": "Ver otra vez la guía",
   "@comoFuncionaVerPista": {
     "description": "Cómo funciona: vuelve a Hoy y lanza la pista del primer hábito. No sale sin hábitos"
   },

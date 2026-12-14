@@ -7,6 +7,7 @@ import 'package:norday_flutter_core/norday_flutter_core.dart';
 import '../l10n/app_localizations.dart';
 import '../l10n/textos_minutos.dart';
 import '../models/minutos.dart';
+import 'hoja_norday.dart';
 
 /// Altura de cada posición de las ruedas: 48 dp, la zona táctil mínima.
 const double _altoItemRueda = 48;
@@ -21,16 +22,8 @@ Future<int?> mostrarHojaMetaMinutos(
   BuildContext context, {
   required int inicial,
 }) {
-  final id = identidad(context);
-  final t = tokens(context);
-  return showModalBottomSheet<int>(
-    context: context,
-    isScrollControlled: true,
-    useSafeArea: true,
-    backgroundColor: t.surface,
-    shape: RoundedRectangleBorder(
-      borderRadius: BorderRadius.vertical(top: Radius.circular(id.radioHero)),
-    ),
+  return mostrarHojaNorday<int>(
+    context,
     builder: (_) => _HojaMetaMinutos(inicial: inicial),
   );
 }

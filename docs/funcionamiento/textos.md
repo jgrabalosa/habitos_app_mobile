@@ -18,6 +18,9 @@ Ocho claves viven duplicadas a propósito porque las usan los dos lados
 en el título de la pantalla del core. Las demás: al cambiar una hay que
 cambiarla en los dos sitios.
 
+Desde T-193a, los antetítulos van en texto normal en el `.arb` y en mayúsculas
+con `Antetitulo` (`identidad_ui.dart`).
+
 Los `app_localizations*.dart` los genera `flutter gen-l10n` y **no** se
 versionan. (En el paquete sí se versionan los suyos — ver su CLAUDE.md.)
 
@@ -34,6 +37,9 @@ texto del servidor debajo del campo de la hoja
 (`ApiServiceHabitos.mensajeDelServidor`), porque la app no puede saber de
 antemano cuál de los dos es. Cualquier otro fallo de esa hoja o del borrado
 usa los textos de la app (`catErrorGuardar`, `catErrorBorrar`).
+
+La moneda se llama "monedas" (coins, moedas), siempre con la palabra entera;
+las claves del `.arb` conservan su nombre.
 
 **Nori es chico en los tres idiomas** (D-9): «contento» y «adulto» en
 español, «o Nori» en portugués y «he/him» en inglés, nunca «it» (Quim,

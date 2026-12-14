@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:lucide_icons_flutter/lucide_icons.dart';
 import 'package:norday_flutter_core/norday_flutter_core.dart';
 
 /// Las tres piezas de la pantalla Hoy que cambian con la identidad equipada:
@@ -13,6 +14,37 @@ import 'package:norday_flutter_core/norday_flutter_core.dart';
 /// El corte de esquina de Neotokyo+ y la figura de una superficie según la
 /// identidad ([formaIdentidad]) ya no se duplican aquí: son las del core
 /// (`superficie_identidad.dart`), que es donde vive el sistema de estratos.
+
+/// La forma de una celda elegible de 48 × 48 (la rejilla de iconos y la de
+/// emojis de categoría): pastilla redondeada en Profundidad, esquina cortada
+/// con filo en Neotokyo+ y lápiz con rayas en Dulce. La elegida lleva el
+/// primario.
+ShapeBorder formaCeldaElegible(
+  IdentidadPaleta id,
+  TokensContextuales t, {
+  required bool elegido,
+}) {
+  // Sin token de borde en el core: el filo de lo no elegido es el texto
+  // secundario, muy suave.
+  final suave = t.textMuted.withValues(alpha: 0.35);
+  return switch (id.forma) {
+    FormaIdentidad.glass => RoundedRectangleBorder(
+      borderRadius: BorderRadius.circular(id.radioSecundario),
+      side: elegido
+          ? BorderSide(color: t.primaryTrazo, width: 2)
+          : BorderSide.none,
+    ),
+    FormaIdentidad.chamfer => BordeChaflan(
+      chaflan: id.chaflan,
+      side: BorderSide(color: elegido ? t.primary : suave, width: 1),
+    ),
+    FormaIdentidad.pill => BordeLapiz(
+      radio: id.radioSecundario,
+      side: BorderSide(color: elegido ? t.primaryTrazo : suave, width: 1.3),
+      rayas: elegido ? t.primary : null,
+    ),
+  };
+}
 
 /// La tarjeta de una fila de la lista.
 ///
@@ -51,12 +83,152 @@ class TarjetaIdentidad extends StatelessWidget {
   );
 }
 
+/// El título pequeño de una sección («HOY», «COMPLETADOS»).
+///
+/// Regla (T-193a): el texto llega del `.arb` en texto normal («Hoy»); las
+/// mayúsculas y el tracking son del estilo (`titleSmall`), no del texto. El
+/// lector de pantalla oye el texto tal cual, sin deletrear.
+class Antetitulo extends StatelessWidget {
+  final String texto;
+  final Color? color;
+  final TextAlign? textAlign;
+
+  /// Si va dentro de [TituloConFirma] (H38). Falso cuando quien lo usa ya lo
+  /// envuelve (el título de sección de Hoy) o no cabe un `Row` con `Spacer`.
+  /// Centrado, nunca lleva firma: ni línea ni marca (la tarjeta de la semana).
+  final bool conFirma;
+
+  const Antetitulo(
+    this.texto, {
+    super.key,
+    this.color,
+    this.textAlign,
+    this.conFirma = true,
+  });
+
+  @override
+  Widget build(BuildContext context) {
+    final t = tokens(context);
+    final base = Theme.of(
+      context,
+    ).textTheme.titleSmall?.copyWith(color: color ?? t.textMuted);
+    // Centrado (la tarjeta de la semana): sin firma, ni línea ni marca ni el
+    // estilo, que descentraría el texto.
+    final sinFirma = textAlign == TextAlign.center;
+    final cabecera = Text(
+      texto.toUpperCase(),
+      semanticsLabel: texto,
+      textAlign: textAlign,
+      style: sinFirma ? base : estiloTituloFirma(context, base),
+    );
+    if (!conFirma || sinFirma) return cabecera;
+    return TituloConFirma(titulo: cabecera);
+  }
+}
+
+/// El título de una sección de Hoy: nombre, «1 de 4» y el botón de plegar.
+///
+/// H38: el grupo (nombre, ayuda y contador) va dentro de la firma de la
+/// identidad, sin línea: a la derecha ya está el botón de plegar y nada se
+/// mueve de sitio. Con letra grande el contador baja de línea en vez de
+/// desbordar.
+class TituloSeccion extends StatelessWidget {
+  final String titulo;
+  final String contador;
+  final String tooltip;
+  final bool plegada;
+  final VoidCallback alPlegar;
+  final Widget? ayuda;
+  final Color? acento;
+
+  const TituloSeccion({
+    super.key,
+    required this.titulo,
+    required this.contador,
+    required this.tooltip,
+    required this.plegada,
+    required this.alPlegar,
+    this.ayuda,
+    this.acento,
+  });
+
+  @override
+  Widget build(BuildContext context) {
+    final t = tokens(context);
+    final estilo = Theme.of(
+      context,
+    ).textTheme.titleSmall?.copyWith(color: t.text);
+    return Row(
+      children: [
+        Expanded(
+          child: TituloConFirma(
+            linea: false,
+            titulo: Wrap(
+              crossAxisAlignment: WrapCrossAlignment.center,
+              // Sin `spacing`: Dulce mide el grupo con IntrinsicWidth y el
+              // `Wrap` no cuenta su `spacing` ahí (el contador bajaba de
+              // línea). La separación va como relleno, que sí se mide.
+              runSpacing: AppSpacing.xs,
+              children: [
+                Padding(
+                  padding: const EdgeInsets.only(right: AppSpacing.sm),
+                  child: Antetitulo(
+                    titulo,
+                    color: acento ?? t.textMuted,
+                    conFirma: false,
+                  ),
+                ),
+                if (ayuda != null)
+                  Padding(
+                    padding: const EdgeInsets.only(right: AppSpacing.sm),
+                    child: ayuda,
+                  ),
+                Text(contador, style: estilo),
+              ],
+            ),
+          ),
+        ),
+        IconButton(
+          icon: Icon(plegada ? LucideIcons.chevronDown : LucideIcons.chevronUp),
+          iconSize: 20,
+          visualDensity: VisualDensity.compact,
+          color: t.textMuted,
+          tooltip: tooltip,
+          onPressed: alPlegar,
+        ),
+      ],
+    );
+  }
+}
+
+/// El tamaño del icono de un hábito: el mismo en todas las pantallas (Hoy,
+/// Hábitos, Detalle y la semana). No cambia al completarse: eso lo hace la fila.
+const double tamanoIconoHabito = 20;
+
+/// El icono que nombra a un hábito: [tamanoIconoHabito], en `textMuted` y fuera
+/// de la semántica (el nombre ya lo dice el texto de al lado).
+class IconoHabito extends StatelessWidget {
+  final IconData icono;
+
+  const IconoHabito(this.icono, {super.key});
+
+  @override
+  Widget build(BuildContext context) => ExcludeSemantics(
+    child: Icon(
+      icono,
+      size: tamanoIconoHabito,
+      color: tokens(context).textMuted,
+    ),
+  );
+}
+
 /// El chip de frecuencia. Mismo criterio que la tarjeta, en pequeño.
 class ChipIdentidad extends StatelessWidget {
   final String texto;
 
   /// Si el hábito es semanal. Lo semanal se marca con el tercer color de la
-  /// identidad (`streak`; como texto, `streakText`); lo diario, con el acento
+  /// identidad (`semanal`; como texto, `semanalText`: en Neotokyo+ rosa, para
+  /// no confundirse con el cian de lo hecho); lo diario, con el acento
   /// principal.
   final bool semanal;
 
@@ -67,11 +239,11 @@ class ChipIdentidad extends StatelessWidget {
     final id = identidad(context);
     final t = tokens(context);
 
-    final acento = semanal ? t.streak : t.primary;
+    final acento = semanal ? t.semanal : t.primary;
     final relleno = acento.withValues(alpha: 0.12);
 
     return Container(
-      padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 3),
+      padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 2.5),
       decoration: ShapeDecoration(
         // En Dulce el chip va a lápiz y sin relleno: el filo lleva el color.
         color: id.forma == FormaIdentidad.pill ? null : relleno,
@@ -91,13 +263,12 @@ class ChipIdentidad extends StatelessWidget {
       ),
       child: Text(
         texto,
-        style: TextStyle(
-          fontSize: tamanoLectura(id, 11),
+        style: Theme.of(context).textTheme.labelSmall?.copyWith(
           fontWeight: FontWeight.w700,
           // Aquí el primario va como TEXTO, así que en las identidades claras
           // manda la variante que contrasta.
           color: semanal
-              ? t.streakText
+              ? t.semanalText
               : (id.forma == FormaIdentidad.pill ? t.successText : t.primary),
           // El espaciado de etiqueta de la identidad, a su tamaño (11).
           letterSpacing: id.forma == FormaIdentidad.chamfer
@@ -125,18 +296,17 @@ NavigationBarThemeData barraNavegacionIdentidad(
   TextStyle? estiloEtiqueta,
 ) {
   final ({ShapeBorder forma, Color color}) indicador = switch (id.forma) {
-    // Profundidad — pastilla redondeada con el radio de la identidad.
+    // Profundidad (H38) — sin píldora: la marca es el punto con resplandor
+    // del icono activo (ver [iconoPestanaActiva]).
     FormaIdentidad.glass => (
       forma: formaIdentidad(id, radio: id.radioSecundario),
-      color: t.primary.withValues(alpha: 0.18),
+      color: Colors.transparent,
     ),
-    // Neotokyo+ — el mismo corte de esquina de las tarjetas, con filo.
+    // Neotokyo+ (H38) — sin píldora ni filo: la marca es el resplandor del
+    // icono activo.
     FormaIdentidad.chamfer => (
-      forma: BordeChaflan(
-        chaflan: id.chaflan,
-        side: BorderSide(color: t.primary, width: 1.2),
-      ),
-      color: t.primary.withValues(alpha: 0.20),
+      forma: BordeChaflan(chaflan: id.chaflan),
+      color: Colors.transparent,
     ),
     // Dulce — la pestaña elegida va a lápiz, con el sombreado a rayas dentro:
     // sin relleno liso, como en la maqueta.
@@ -164,6 +334,8 @@ NavigationBarThemeData barraNavegacionIdentidad(
     ),
     labelTextStyle: WidgetStateProperty.resolveWith(
       (estados) => (estiloEtiqueta ?? const TextStyle()).copyWith(
+        // Un nombre de Nori de 12 caracteres no rompe la barra.
+        overflow: TextOverflow.ellipsis,
         fontWeight: estados.contains(WidgetState.selected)
             ? FontWeight.w700
             : FontWeight.w500,
@@ -175,6 +347,84 @@ NavigationBarThemeData barraNavegacionIdentidad(
       ),
     ),
   );
+}
+
+// Propuesta H38 para probar en el móvil: lo ajustable, aquí.
+
+/// Diámetro del punto bajo el icono activo de Profundidad.
+const double pestanaPuntoTamano = 5;
+
+/// Opacidad y difuminado del resplandor del punto de Profundidad.
+const double pestanaPuntoAlfaResplandor = 0.8;
+const double pestanaPuntoDifuminado = 8;
+
+/// Opacidad y difuminado del resplandor del icono activo de Neotokyo+.
+const double pestanaNeonAlfa = 0.7;
+const double pestanaNeonDifuminado = 10;
+
+/// Ancho y alto del trazo bajo el icono activo de Dulce.
+const double pestanaTrazoAncho = 14;
+const double pestanaTrazoAlto = 2;
+
+/// El icono de una pestaña activa con la marca de la identidad (H38):
+/// Profundidad, el icono y un punto con resplandor, en el color de las
+/// monedas; Neotokyo+, el icono con resplandor de neón; Dulce, el icono y un
+/// trazo corto a lápiz (la píldora del indicador sigue). Sin texto: la
+/// semántica de la pestaña no cambia.
+Widget iconoPestanaActiva(
+  IdentidadPaleta id,
+  TokensContextuales t,
+  IconData icono,
+) {
+  Widget marca(Color color, {List<BoxShadow>? sombra, double? ancho}) =>
+      ExcludeSemantics(
+        child: Container(
+          key: const ValueKey('pestanaMarca'),
+          width: ancho ?? pestanaPuntoTamano,
+          height: ancho == null ? pestanaPuntoTamano : pestanaTrazoAlto,
+          decoration: BoxDecoration(
+            color: color,
+            borderRadius: BorderRadius.circular(999),
+            boxShadow: sombra,
+          ),
+        ),
+      );
+  return switch (id.fondo) {
+    FondoIdentidadTipo.cielo => Column(
+      mainAxisSize: MainAxisSize.min,
+      children: [
+        Icon(icono, color: t.points),
+        const SizedBox(height: 1),
+        marca(
+          t.points,
+          sombra: [
+            BoxShadow(
+              color: t.points.withValues(alpha: pestanaPuntoAlfaResplandor),
+              blurRadius: pestanaPuntoDifuminado,
+            ),
+          ],
+        ),
+      ],
+    ),
+    // Neotokyo+ (Quim, 12-dic): la pestaña activa, en el cian de lo hecho.
+    FondoIdentidadTipo.ciudad => Icon(
+      icono,
+      color: t.successText,
+      shadows: [
+        Shadow(
+          color: t.successText.withValues(alpha: pestanaNeonAlfa),
+          blurRadius: pestanaNeonDifuminado,
+        ),
+      ],
+    ),
+    FondoIdentidadTipo.acumulacion => Column(
+      mainAxisSize: MainAxisSize.min,
+      children: [
+        Icon(icono, color: t.primaryTrazo),
+        marca(t.primaryTrazo, ancho: pestanaTrazoAncho),
+      ],
+    ),
+  };
 }
 
 /// Cómo se pinta una celda de heatmap en esta identidad.

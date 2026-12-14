@@ -8,9 +8,13 @@ import 'package:lucide_icons_flutter/lucide_icons.dart';
 import '../widgets/identidad_ui.dart';
 import '../services/anclas_recorrido.dart';
 import '../services/crashlytics_service.dart';
+import '../services/medir_widget_nori.dart';
+import '../services/oferta_widget_nori.dart';
+import '../services/pasos_pista.dart';
+import '../services/pistas_nori.dart';
 import '../services/postal_nori.dart';
 import '../services/recorrido_onboarding.dart';
-import '../widgets/bienvenida.dart';
+import '../widgets/presentacion_nori.dart';
 import '../widgets/permiso_avisos.dart';
 import '../widgets/regalo_gorro.dart';
 import '../widgets/tarjeta_semana.dart';
@@ -78,14 +82,41 @@ class HomeShell extends StatefulWidget {
   static Future<void> Function(BuildContext context) comprobarActualizacion =
       AvisoActualizacion.comprobar;
 
+  /// La precarga del cuarto de Nori del core (T-241). Seam para los tests.
+  @visibleForTesting
+  static Future<void> Function(BuildContext context, int usuarioId)
+  precargarElCuarto = (context, usuarioId) =>
+      precargarCuarto(context, usuarioId: usuarioId);
+
+  /// La pantalla de Nori nueva (la casa, la tarjeta del momento y las hojas, T-065). Apagado hasta la versión grande: sale todo junto. Para probarlo, cambiar false por true en una rama `wip-prueba-`; los tests lo encienden en `setUp`.
+  @visibleForTesting
+  static bool pantallaNoriZona = true;
+
   @override
   State<HomeShell> createState() => _HomeShellState();
 }
 
 class _HomeShellState extends State<HomeShell> with WidgetsBindingObserver {
+  /// Para mover la constelación de sitio (detrás/delante) sin remontarla.
+  final _claveConstelacion = GlobalKey();
+
   int _tabIndex = 0;
+
+  /// Comer, Vestir o Decorar abierta en la pantalla de Nori (T-161).
+  bool _hojaNoriAbierta = false;
+
+  /// Con una hoja abierta en la pestaña de Nori, las pestañas se esconden. Con
+  /// el recorrido en marcha no: sus anclas están en las pestañas.
+  bool get _sinPestanas =>
+      _hojaNoriAbierta && _tabIndex == 1 && !_recorrido.activo;
   int _usuarioId = 0;
   bool _loading = true;
+
+  /// La precarga del cuarto de Nori sólo se pide una vez por vida del shell.
+  bool _cuartoPrecargado = false;
+
+  /// La cuenta es de invitado: el Menú ofrece guardarla y no cerrar sesión.
+  bool _esInvitado = false;
 
   /// Deslizar y tocar la barra mueven el mismo PageView, asi que el indice
   /// activo tiene una sola fuente: lo que diga `onPageChanged`.
@@ -93,16 +124,24 @@ class _HomeShellState extends State<HomeShell> with WidgetsBindingObserver {
 
   /// El titulo del AppBar y la etiqueta de la pestaña son el mismo texto:
   /// se leen de aqui para que no puedan divergir.
-  List<String> _titulos(AppLocalizations l) => [
+  ///
+  /// La pestaña de Nori dice el nombre que el usuario le ha puesto
+  /// ([nombreMascota], del aviso del core) o, sin nombre o en blanco, «Nori».
+  List<String> _titulos(AppLocalizations l, String? nombreMascota) => [
     l.navHoy,
-    l.navMascota,
+    (nombreMascota == null || nombreMascota.trim().isEmpty)
+        ? l.navMascota
+        : nombreMascota.trim(),
     l.navHabitos,
   ];
 
   /// Etiquetas de la barra inferior: las tres pestañas más el menú, que no es
   /// una pestaña sino un panel. Va aparte de `_titulos` a propósito, porque
   /// `_titulos` nombra páginas del PageView y el menú no lo es.
-  List<String> _etiquetasNav(AppLocalizations l) => [..._titulos(l), l.navMenu];
+  List<String> _etiquetasNav(AppLocalizations l, String? nombreMascota) => [
+    ..._titulos(l, nombreMascota),
+    l.navMenu,
+  ];
 
   DateTime? _ultimaPulsacionAtras;
 
@@ -136,31 +175,26 @@ class _HomeShellState extends State<HomeShell> with WidgetsBindingObserver {
     );
   }
 
-  /// La pista de Hoy tras guardar el primer hábito: una sola, sobre el círculo
-  /// del hábito. Sin «Saltar»: mientras está abierta el círculo no responde, y
-  /// se cierra solo con «Entendido».
-  void _iniciarPista() {
+  /// La pista de Hoy tras guardar el primer hábito: tres pasos sin cambiar de
+  /// pestaña (el círculo del hábito, la pestaña de Nori y el Menú), con
+  /// puntitos y «Saltar» en todos. Son de explicación: el hueco no deja pasar
+  /// los toques. Ver [pasosPista].
+  void _iniciarPista({bool hayHabitos = true}) {
     if (!mounted) return;
     final l = AppLocalizations.of(context)!;
     _recorrido.iniciar(
       context,
-      pasos: [
-        PasoRecorrido(
-          ancla: AnclasRecorrido.checkHabito,
-          titulo: l.pistaCheckTitulo,
-          cuerpo: l.pistaCheckCuerpo,
-          textoBoton: l.recFin,
-        ),
-      ],
-      textoContinuar: l.recFin,
+      pasos: pasosPista(l, hayHabitos: hayHabitos),
+      textoSaltar: l.recSaltar,
+      textoContinuar: l.recSiguiente,
     );
   }
 
   void _irAPestana(int i) {
     _pageController.animateToPage(
       i,
-      duration: const Duration(milliseconds: 250),
-      curve: Curves.easeInOut,
+      duration: AppMovimiento.medio,
+      curve: AppMovimiento.curva,
     );
   }
 
@@ -170,6 +204,12 @@ class _HomeShellState extends State<HomeShell> with WidgetsBindingObserver {
     // Lo único que el velo del recorrido no bloquea por sí solo: el atrás no
     // pasa por el hit-test de la pantalla. La salida es el botón de saltar.
     if (_recorrido.activo) return;
+
+    // H29: con una hoja de Nori abierta, el atrás lo atiende la hoja con su
+    // propio PopScope (el de HojaNori, del core) y el shell no hace nada más.
+    // El core avisa del cierre al acabar el fotograma, así que cuando llega
+    // el atrás `_hojaNoriAbierta` aún es true.
+    if (_hojaNoriAbierta) return;
 
     if (_tabIndex != 0) {
       _irAPestana(0);
@@ -209,11 +249,22 @@ class _HomeShellState extends State<HomeShell> with WidgetsBindingObserver {
   void didChangeAppLifecycleState(AppLifecycleState state) {
     if (state == AppLifecycleState.resumed) {
       alVolverAPrimerPlano(_usuarioId);
+      MedirWidgetNori.comprobar();
     }
+  }
+
+  /// «Ver mis logros» de la celebración: abre Logros encima de lo que haya.
+  void _abrirLogros() {
+    nordayNavigatorKey.currentState?.push(
+      MaterialPageRoute(builder: (_) => LogrosScreen(usuarioId: _usuarioId)),
+    );
   }
 
   @override
   void dispose() {
+    if (CelebracionService.alVerLogros == _abrirLogros) {
+      CelebracionService.alVerLogros = null;
+    }
     WidgetsBinding.instance.removeObserver(this);
     _recorrido.removeListener(_alCambiarPaso);
     _pageController.dispose();
@@ -223,12 +274,26 @@ class _HomeShellState extends State<HomeShell> with WidgetsBindingObserver {
   Future<void> _cargarUsuario() async {
     final usuario = await ApiServiceCore.getUsuarioLocal();
     if (usuario == null || !mounted) return;
+    final esInvitado = await ApiServiceCore.esInvitado();
+    if (!mounted) return;
     setState(() {
       _usuarioId = usuario['usuarioId'] ?? 0;
+      _esInvitado = esInvitado;
       _loading = false;
     });
     if (_usuarioId > 0) {
       unawaited(CrashlyticsService.identificarUsuario(_usuarioId));
+      CelebracionService.alVerLogros = _abrirLogros;
+    }
+
+    // El cuarto de Nori se calienta mientras el usuario está en Hoy (H39). El
+    // id sólo se sabe aquí, no en `initState`.
+    if (HomeShell.pantallaNoriZona && _usuarioId > 0 && !_cuartoPrecargado) {
+      _cuartoPrecargado = true;
+      WidgetsBinding.instance.addPostFrameCallback((_) {
+        if (!mounted) return;
+        unawaited(HomeShell.precargarElCuarto(context, _usuarioId));
+      });
     }
 
     if (widget.mostrarOnboarding) {
@@ -283,7 +348,7 @@ class _HomeShellState extends State<HomeShell> with WidgetsBindingObserver {
   /// guardar, Hoy queda vacío y sin pista.
   Future<void> _empezarAltaNueva() async {
     if (!mounted) return;
-    await Bienvenida.mostrar(context);
+    await PresentacionNori.mostrar(context, usuarioId: _usuarioId);
     if (!mounted) return;
     final guardado = await abrirAltaHabito(
       context,
@@ -310,25 +375,58 @@ class _HomeShellState extends State<HomeShell> with WidgetsBindingObserver {
       Navigator.pushReplacement(
         context,
         MaterialPageRoute(
-          builder: (_) => const LoginScreen(destinoTrasLogin: destinoTrasLogin),
+          builder: (_) => const BienvenidaScreen(
+            destinoTrasLogin: destinoTrasLogin,
+            destinoTrasInvitado: destinoConIdentidad,
+          ),
         ),
       );
     }
   }
 
-  /// «Ver otra vez la pista» de «Cómo funciona»: Hoy y la pista del alta.
-  void _verOtraVezLaPista() {
+  /// «Ver otra vez la pista» de «Cómo funciona»: Hoy y la pista. Sin hábitos,
+  /// el primer paso señala la pestaña Hábitos.
+  void _verOtraVezLaPista(bool hayHabitos) {
     if (!mounted) return;
     _irAPestana(0);
-    _iniciarPista();
+    _iniciarPista(hayHabitos: hayHabitos);
   }
+
+  /// Con la pantalla de Nori nueva, cómo volver a su pestaña desde una tienda:
+  /// a la raíz y a la pestaña de Nori. Apagado, `null`. Con él, la tienda del
+  /// Menú (T-069b) y la de la pausa (T-147) son el escaparate.
+  VoidCallback? get _alIrANori => HomeShell.pantallaNoriZona
+      ? () {
+          Navigator.of(context).popUntil((ruta) => ruta.isFirst);
+          _irAPestana(1);
+        }
+      : null;
+
+  /// La barra de abajo, para medir su alto real al abrir el Menú.
+  final _claveBarra = GlobalKey();
 
   void _abrirMenu() => mostrarMenuShell(
     context,
+    altoBarra: (_claveBarra.currentContext?.findRenderObject() as RenderBox?)
+        ?.size
+        .height,
     usuarioId: _usuarioId,
     alCerrarSesion: _logout,
     alVerPista: _verOtraVezLaPista,
+    // Con la pantalla de Nori nueva, la tienda del Menú es el escaparate, y
+    // «Probar» vuelve a la pestaña de Nori (T-069b). Apagado, la de hoy.
+    alIrANori: _alIrANori,
+    esInvitado: _esInvitado,
+    alGuardarCuenta: _alGuardarCuenta,
   );
+
+  /// Tras «Guarda a Nori» del Menú: si se guardó, ya no es invitado.
+  Future<void> _alGuardarCuenta(ResultadoGuardaANori? resultado) async {
+    if (resultado != ResultadoGuardaANori.guardada) return;
+    final esInvitado = await ApiServiceCore.esInvitado();
+    if (!mounted) return;
+    setState(() => _esInvitado = esInvitado);
+  }
 
   @override
   Widget build(BuildContext context) {
@@ -338,20 +436,27 @@ class _HomeShellState extends State<HomeShell> with WidgetsBindingObserver {
 
     final t = tokens(context);
     final l = AppLocalizations.of(context)!;
-    final etiquetas = _etiquetasNav(l);
     const indiceMenu = 3;
 
     // Colección ya no es pestaña: se abre desde el icono del AppBar, con su
     // propia cabecera. Aquí solo viven las tres que se deslizan.
     final tabs = [
-      DashboardScreen(activa: _tabIndex == 0),
+      DashboardScreen(activa: _tabIndex == 0, alIrANori: _alIrANori),
       // `activa` es lo que hace que la mascota se recargue al volver a su
       // pestaña: el PageView la mantiene viva y su initState no se repite.
       MascotaScreen(
         usuarioId: _usuarioId,
         embebida: true,
         activa: _tabIndex == 1,
+        disenoZona: HomeShell.pantallaNoriZona,
+        alCambiarHojaAbierta: (abierta) {
+          if (!mounted) return;
+          setState(() => _hojaNoriAbierta = abierta);
+        },
         alCompartir: (datos) => PostalNori.compartir(context, datos),
+        // Las dos pistas del cuarto: la misma regla que las de Hoy.
+        intentarPista: (id) => PistasNori.intentar(id, usuarioId: _usuarioId),
+        cerrarPista: PistasNori.cerrar,
         // Los textos los pone la app: el core no puede nombrar hábitos.
         ayudaAnimo: AyudaCampo(
           texto: l.mascotaAyudaAnimo,
@@ -370,7 +475,7 @@ class _HomeShellState extends State<HomeShell> with WidgetsBindingObserver {
               abrirComoFunciona(context, ApartadoComoFunciona.nori),
         ),
       ),
-      HabitosScreen(usuarioId: _usuarioId),
+      HabitosScreen(usuarioId: _usuarioId, alIrANori: _alIrANori),
     ];
 
     return PopScope(
@@ -381,62 +486,107 @@ class _HomeShellState extends State<HomeShell> with WidgetsBindingObserver {
       },
       child: Scaffold(
         resizeToAvoidBottomInset: false,
+        // Sin pestañas (una hoja de Nori abierta, T-161), lo de abajo es solo
+        // el hueco de la barra del sistema: el cuarto y la hoja se pintan por
+        // detrás y reciben ese margen, así el pie de la hoja queda encima de
+        // los botones de Android (H26).
+        extendBody: _sinPestanas,
         // Sin barra superior. La tenía para el avatar y el nombre, que se
         // fueron con los avatares, y para dos iconos que el menú ya lleva.
         // Quitarla sube el contenido unos 56 px, que es lo que necesitaba la
         // pantalla Hoy. El menú vive ahora en la barra inferior.
-        body: Stack(
-          // Un hijo no posicionado de Stack recibe constraints holgadas, no
-          // las ajustadas que daba body: directamente: sin esto el contenido
-          // se encogería a su tamaño mínimo.
-          fit: StackFit.expand,
-          children: [
-            const Positioned.fill(
-              key: ValueKey('fondo'),
-              child: FondoIdentidad(),
-            ),
-            // La constelación va DELANTE del contenido, no detrás: detrás la
-            // tapaban las tarjetas. Se pinta con luz aditiva, así que no puede
-            // oscurecer nada de lo que queda debajo. Lleva IgnorePointer
-            // dentro, así que no roba los toques de las tarjetas.
-            // En Mascota no hay tarjetas que tapar, y detrás es donde se ve
-            // bien detrás de Nori.
-            if (_tabIndex == 1)
-              const Positioned.fill(
-                key: ValueKey('constelacion'),
-                child: CapaProgresoIdentidad(),
+        body: ValueListenableBuilder<bool>(
+          valueListenable: diaCerradoNotifier,
+          builder: (context, diaCerrado, _) {
+            // La constelación (T-193b): con el día ABIERTO va DETRÁS del
+            // contenido, justo sobre el fondo: delante, la estrella fugaz y la
+            // línea cruzaban el texto (en Profundidad las filas no tienen
+            // caja). Con el día CERRADO va DELANTE de todo: el cierre la
+            // necesita por encima de su velo, y su realce oscurece lo de
+            // debajo. Se pinta con luz aditiva y lleva IgnorePointer dentro.
+            // La `GlobalKey` la mueve con su estado al cambiar de sitio: sin
+            // ella se volvería a montar y las estrellas en vuelo se perderían.
+            final constelacion = Positioned.fill(
+              key: const ValueKey('constelacion'),
+              child: CapaProgresoIdentidad(
+                key: _claveConstelacion,
+                enHoy: _tabIndex == 0,
               ),
-            // Sin AppBar, este SafeArea sólo aparta la barra de estado del
-            // sistema. Es lo único que separa el contenido del borde de
-            // arriba, así que no se puede quitar.
-            SafeArea(
-              key: const ValueKey('paginas'),
-              child: OcultoAlLectorDuranteCierre(
-                child: PageView(
-                  controller: _pageController,
-                  onPageChanged: (i) {
-                    setState(() => _tabIndex = i);
-                  },
-                  // Cada pestaña se mantiene viva al salir de pantalla, como
-                  // hacía el IndexedStack: deslizar no debe recargar lo que
-                  // ya estaba cargado.
-                  children: [for (final tab in tabs) _MantenerVivo(child: tab)],
+            );
+            return Stack(
+              // Un hijo no posicionado de Stack recibe constraints holgadas,
+              // no las ajustadas que daba body: directamente: sin esto el
+              // contenido se encogería a su tamaño mínimo.
+              fit: StackFit.expand,
+              children: [
+                const Positioned.fill(
+                  key: ValueKey('fondo'),
+                  child: FondoIdentidad(),
                 ),
-              ),
-            ),
-            // El cierre del día va ENTRE las páginas y la constelación: su
-            // velo oscurece el contenido y las estrellas brillan por encima.
-            // Sin cierre en curso no pinta nada ni roba toques.
-            const Positioned.fill(
-              key: ValueKey('cierre'),
-              child: CapaCierreDelDia(),
-            ),
-            if (_tabIndex != 1)
-              Positioned.fill(
-                key: const ValueKey('constelacion'),
-                child: CapaProgresoIdentidad(enHoy: _tabIndex == 0),
-              ),
-          ],
+                if (_tabIndex != 1 && !diaCerrado) constelacion,
+                // En Mascota no hay tarjetas que tapar, y detrás es donde se
+                // ve bien detrás de Nori.
+                if (_tabIndex == 1 && !HomeShell.pantallaNoriZona)
+                  const Positioned.fill(
+                    key: ValueKey('constelacion'),
+                    child: CapaProgresoIdentidad(),
+                  ),
+                // La franja del cuarto (T-198): el SafeArea de abajo aparta la
+                // barra de estado y dejaría ver el cielo del fondo sobre el
+                // techo crema. Se pinta del techo, con iconos oscuros. Sólo en
+                // la pestaña de Nori con el cuarto; en las demás, nada.
+                if (_tabIndex == 1 && HomeShell.pantallaNoriZona)
+                  Positioned(
+                    key: const ValueKey('franja_cuarto'),
+                    top: 0,
+                    left: 0,
+                    right: 0,
+                    height: MediaQuery.paddingOf(context).top,
+                    child: const AnnotatedRegion<SystemUiOverlayStyle>(
+                      value: SystemUiOverlayStyle.dark,
+                      child: ColoredBox(color: PaletaCuarto.techo),
+                    ),
+                  ),
+                // Sin AppBar, este SafeArea sólo aparta la barra de estado del
+                // sistema. Es lo único que separa el contenido del borde de
+                // arriba, así que no se puede quitar.
+                SafeArea(
+                  key: const ValueKey('paginas'),
+                  // Sin pestañas, la hoja de Nori llega hasta abajo y aparta ella
+                  // su pie de la barra del sistema (H26).
+                  bottom: !_sinPestanas,
+                  child: OcultoAlLectorDuranteCierre(
+                    child: PageView(
+                      controller: _pageController,
+                      // Con una hoja abierta, deslizar de lado mueve la bandeja
+                      // de la hoja, no cambia de pestaña.
+                      physics: _sinPestanas
+                          ? const NeverScrollableScrollPhysics()
+                          : null,
+                      onPageChanged: (i) {
+                        setState(() => _tabIndex = i);
+                      },
+                      // Cada pestaña se mantiene viva al salir de pantalla, como
+                      // hacía el IndexedStack: deslizar no debe recargar lo que
+                      // ya estaba cargado.
+                      children: [
+                        for (final tab in tabs) _MantenerVivo(child: tab),
+                      ],
+                    ),
+                  ),
+                ),
+                // El cierre del día va ENTRE las páginas y la constelación (con
+                // el día cerrado): su velo oscurece el contenido y las estrellas
+                // brillan por encima. Sin cierre en curso no pinta nada ni roba
+                // toques.
+                const Positioned.fill(
+                  key: ValueKey('cierre'),
+                  child: CapaCierreDelDia(),
+                ),
+                if (_tabIndex != 1 && diaCerrado) constelacion,
+              ],
+            );
+          },
         ),
         // Lo único de la app que se ve en todo momento: la forma del indicador
         // y el color de lo activo salen de la identidad equipada.
@@ -444,52 +594,133 @@ class _HomeShellState extends State<HomeShell> with WidgetsBindingObserver {
         // con su propia pieza, que además impide cambiar de pestaña a media
         // ceremonia. Y OcultoAlLectorDuranteCierre la esconde al lector de
         // pantalla mientras tanto, como a las páginas.
-        bottomNavigationBar: Stack(
-          children: [
-            OcultoAlLectorDuranteCierre(
-              child: NavigationBarTheme(
-                data: barraNavegacionIdentidad(
-                  identidad(context),
-                  t,
-                  Theme.of(context).textTheme.labelMedium,
+        bottomNavigationBar: _barraEscondible(
+          sinPestanas: _sinPestanas,
+          barra: Stack(
+            key: _claveBarra,
+            children: [
+              OcultoAlLectorDuranteCierre(
+                child: NavigationBarTheme(
+                  data: barraNavegacionIdentidad(
+                    identidad(context),
+                    t,
+                    Theme.of(context).textTheme.labelMedium,
+                  ),
+                  // Se repinta sola cuando cambia el nombre de Nori.
+                  child: ValueListenableBuilder<String?>(
+                    valueListenable: nombreMascotaNotifier,
+                    builder: (context, nombreMascota, _) {
+                      final etiquetas = _etiquetasNav(l, nombreMascota);
+                      return NavigationBar(
+                        // `selectedIndex` sigue valiendo 0, 1 o 2: el menú es el cuarto
+                        // destino pero nunca queda seleccionado, porque no es una página.
+                        // Al volver de la hoja, la pestaña marcada es la que ya estaba.
+                        selectedIndex: _tabIndex,
+                        onDestinationSelected: (i) {
+                          if (i == indiceMenu) {
+                            _abrirMenu();
+                            return;
+                          }
+                          _irAPestana(i);
+                        },
+                        destinations: [
+                          NavigationDestination(
+                            icon: const Icon(LucideIcons.house),
+                            selectedIcon: iconoPestanaActiva(
+                              identidad(context),
+                              t,
+                              LucideIcons.house,
+                            ),
+                            label: etiquetas[0],
+                          ),
+                          KeyedSubtree(
+                            key: _recorrido.activo
+                                ? AnclasRecorrido.pestanaNori
+                                : null,
+                            child: NavigationDestination(
+                              icon: const Icon(LucideIcons.pawPrint),
+                              selectedIcon: iconoPestanaActiva(
+                                identidad(context),
+                                t,
+                                LucideIcons.pawPrint,
+                              ),
+                              label: etiquetas[1],
+                            ),
+                          ),
+                          KeyedSubtree(
+                            key: _recorrido.activo
+                                ? AnclasRecorrido.pestanaHabitos
+                                : null,
+                            child: NavigationDestination(
+                              icon: const Icon(LucideIcons.listChecks),
+                              selectedIcon: iconoPestanaActiva(
+                                identidad(context),
+                                t,
+                                LucideIcons.listChecks,
+                              ),
+                              label: etiquetas[2],
+                            ),
+                          ),
+                          KeyedSubtree(
+                            key: _recorrido.activo
+                                ? AnclasRecorrido.menu
+                                : null,
+                            child: NavigationDestination(
+                              icon: const Icon(LucideIcons.menu),
+                              label: etiquetas[3],
+                            ),
+                          ),
+                        ],
+                      );
+                    },
+                  ),
                 ),
-                child: NavigationBar(
-                  // `selectedIndex` sigue valiendo 0, 1 o 2: el menú es el cuarto
-                  // destino pero nunca queda seleccionado, porque no es una página.
-                  // Al volver de la hoja, la pestaña marcada es la que ya estaba.
-                  selectedIndex: _tabIndex,
-                  onDestinationSelected: (i) {
-                    if (i == indiceMenu) {
-                      _abrirMenu();
-                      return;
-                    }
-                    _irAPestana(i);
-                  },
-                  destinations: [
-                    NavigationDestination(
-                      icon: const Icon(LucideIcons.house),
-                      label: etiquetas[0],
-                    ),
-                    NavigationDestination(
-                      icon: const Icon(LucideIcons.pawPrint),
-                      label: etiquetas[1],
-                    ),
-                    NavigationDestination(
-                      icon: const Icon(LucideIcons.listChecks),
-                      label: etiquetas[2],
-                    ),
-                    NavigationDestination(
-                      icon: const Icon(LucideIcons.menu),
-                      label: etiquetas[3],
-                    ),
-                  ],
+              ),
+              const Positioned.fill(child: VeloBarraCierreDelDia()),
+            ],
+          ),
+        ),
+      ),
+    );
+  }
+
+  /// Esconde la barra hacia abajo (`AppMovimiento.corto`; sin animación con «reducir
+  /// movimiento»). Escondida no ocupa alto, no está en el árbol y el lector de
+  /// pantalla no la lee.
+  Widget _barraEscondible({required bool sinPestanas, required Widget barra}) {
+    // Escondida, la barra no se queda en 0: deja el hueco de la barra del
+    // sistema. Con un 0, el Scaffold le quita ese margen a la pantalla (cree
+    // que la barra lo cubre) y la hoja de Nori se metía debajo de los botones
+    // de Android (H26). El hueco es transparente: con `extendBody` el cuarto
+    // y la hoja se pintan detrás.
+    final sistema = MediaQuery.paddingOf(context).bottom;
+    final oculta = SizedBox(width: double.infinity, height: sistema);
+    if (MediaQuery.disableAnimationsOf(context)) {
+      return sinPestanas ? oculta : barra;
+    }
+    return TweenAnimationBuilder<double>(
+      tween: Tween<double>(end: sinPestanas ? 0 : 1),
+      duration: AppMovimiento.corto,
+      curve: AppMovimiento.curva,
+      builder: (context, visible, _) {
+        if (visible == 0) return oculta;
+        return ConstrainedBox(
+          constraints: BoxConstraints(minHeight: sistema),
+          child: ExcludeSemantics(
+            excluding: sinPestanas,
+            child: IgnorePointer(
+              ignoring: sinPestanas,
+              child: ClipRect(
+                child: Align(
+                  alignment: Alignment.topCenter,
+                  heightFactor: visible,
+                  child: barra,
                 ),
               ),
             ),
-            const Positioned.fill(child: VeloBarraCierreDelDia()),
-          ],
-        ),
-      ),
+          ),
+        );
+      },
     );
   }
 }
@@ -529,7 +760,17 @@ void mostrarMenuShell(
   BuildContext context, {
   required int usuarioId,
   required VoidCallback alCerrarSesion,
-  VoidCallback? alVerPista,
+  ValueChanged<bool>? alVerPista,
+
+  /// Cómo volver a la pantalla de Nori desde la tienda (T-069b). Con esto, la
+  /// tienda del Menú es el escaparate; sin esto, la de hoy.
+  VoidCallback? alIrANori,
+  bool esInvitado = false,
+  void Function(ResultadoGuardaANori? resultado)? alGuardarCuenta,
+
+  /// Alto real de la barra de abajo (con el margen del sistema); el panel se
+  /// apoya encima. Sin él, el de una NavigationBar estándar.
+  double? altoBarra,
 }) {
   final l = AppLocalizations.of(context)!;
   final t = tokens(context);
@@ -541,9 +782,17 @@ void mostrarMenuShell(
 
   showDialog<void>(
     context: context,
+    // Sin SafeArea: el alto de la barra ya incluye el margen del sistema y el
+    // panel cuenta desde el borde de la pantalla.
+    useSafeArea: false,
     barrierColor: Colors.black.withValues(alpha: 0.35),
     builder: (hoja) {
-      Widget entrada(IconData icono, String texto, VoidCallback alPulsar) {
+      Widget entrada(
+        IconData icono,
+        String texto,
+        VoidCallback alPulsar, {
+        bool acento = false,
+      }) {
         return InkWell(
           onTap: () {
             // Se cierra ANTES de navegar: si no, la ruta nueva se empuja
@@ -551,39 +800,48 @@ void mostrarMenuShell(
             Navigator.pop(hoja);
             alPulsar();
           },
-          child: Padding(
-            padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 12),
-            child: Row(
-              children: [
-                Icon(icono, size: 18, color: t.points),
-                const SizedBox(width: 12),
-                Text(
-                  texto,
-                  style: TextStyle(
-                    color: t.text,
-                    fontSize: tamanoLectura(id, 14),
+          child: ConstrainedBox(
+            constraints: const BoxConstraints(minHeight: 44),
+            child: Padding(
+              padding: const EdgeInsets.symmetric(horizontal: AppSpacing.md),
+              child: Row(
+                children: [
+                  Icon(
+                    icono,
+                    size: 18,
+                    color: acento ? t.primaryTrazo : t.points,
                   ),
-                ),
-              ],
+                  const SizedBox(width: AppSpacing.ms),
+                  Flexible(
+                    child: Text(
+                      texto,
+                      softWrap: true,
+                      style: Theme.of(hoja).textTheme.bodyMedium?.copyWith(
+                        color: acento ? t.successText : t.text,
+                      ),
+                    ),
+                  ),
+                ],
+              ),
             ),
           ),
         );
       }
 
-      // En vez del Divider de borde a borde: un filo corto que se
-      // desvanece por los dos lados. Separa lo que uno abre por gusto de
-      // lo que uno abre por necesidad, sin cortar el panel en dos.
+      // Separa lo que uno abre por gusto de lo que uno abre por necesidad: un
+      // filo corto en el color de las monedas que se desvanece por los lados
+      // (H37, como antes de T-188 y algo más visible).
       final filo = Padding(
         padding: const EdgeInsets.symmetric(vertical: 6),
         child: Center(
           child: Container(
             height: 1,
-            width: 48,
+            width: 64,
             decoration: BoxDecoration(
               gradient: LinearGradient(
                 colors: [
                   t.points.withValues(alpha: 0.0),
-                  t.points.withValues(alpha: 0.45),
+                  t.points.withValues(alpha: 0.6),
                   t.points.withValues(alpha: 0.0),
                 ],
               ),
@@ -592,80 +850,156 @@ void mostrarMenuShell(
         ),
       );
 
+      // El alto de la NavigationBar de Material 3 es la caída para quien
+      // llama sin barra (los tests).
+      final alto = altoBarra ?? MediaQuery.paddingOf(context).bottom + 80;
+
       return Align(
         alignment: Alignment.bottomRight,
         child: Padding(
           // Justo encima de la barra de navegación, separado del borde.
           padding: EdgeInsets.only(
-            right: 8,
-            bottom: MediaQuery.of(context).padding.bottom + 88,
-            left: 8,
+            right: AppSpacing.sm,
+            bottom: alto + AppSpacing.sm,
+            left: AppSpacing.sm,
           ),
-          child: Material(
-            color: t.surface,
-            elevation: 8,
-            borderRadius: BorderRadius.circular(id.radioSecundario),
-            clipBehavior: Clip.antiAlias,
-            child: IntrinsicWidth(
-              child: Column(
-                mainAxisSize: MainAxisSize.min,
-                crossAxisAlignment: CrossAxisAlignment.stretch,
-                children: [
-                  entrada(
-                    LucideIcons.trophy,
-                    l.navColeccion,
-                    () => abrir((_) => ColeccionScreen(usuarioId: usuarioId)),
-                  ),
-                  entrada(
-                    LucideIcons.medal,
-                    l.logrosTitulo,
-                    () => abrir((_) => LogrosScreen(usuarioId: usuarioId)),
-                  ),
-                  entrada(
-                    LucideIcons.store,
-                    // El título sale del paquete, que es de quien es la
-                    // pantalla: aquí no se duplica la clave.
-                    NordayCoreLocalizations.of(context)!.tiendaTitulo,
-                    // Hasta ahora a la tienda sólo se llegaba desde el botón
-                    // de la pantalla de mascota, que no es donde nadie la
-                    // busca.
-                    () => abrir((_) => TiendaScreen(usuarioId: usuarioId)),
-                  ),
-                  filo,
-                  entrada(
-                    LucideIcons.gift,
-                    l.invitarMenu,
-                    () => abrir((_) => InvitarScreen(usuarioId: usuarioId)),
-                  ),
-                  entrada(
-                    LucideIcons.userRound,
-                    l.perfilTitulo,
-                    () => abrir(
-                      (_) => PerfilScreen(
-                        usuarioId: usuarioId,
-                        destinoTrasLogin: destinoTrasLogin,
-                        // Los avisos de la app (la vuelta y el momento débil)
-                        // son de Habits: solo esta app enseña su interruptor.
-                        mostrarAvisosApp: true,
-                      ),
+          // Nunca más ancho que la pantalla menos los 8 de margen de cada
+          // lado: con letra grande una entrada larga parte en dos líneas.
+          child: ConstrainedBox(
+            constraints: BoxConstraints(
+              maxWidth: MediaQuery.sizeOf(context).width - 2 * AppSpacing.sm,
+            ),
+            child: SuperficieIdentidad(
+              key: const ValueKey('menu_panel'),
+              protagonista: true,
+              relleno: EdgeInsets.zero,
+              child: ClipPath(
+                clipper: ShapeBorderClipper(
+                  shape: formaIdentidad(id, radio: id.radioHero),
+                ),
+                child: Material(
+                  type: MaterialType.transparency,
+                  child: IntrinsicWidth(
+                    child: Column(
+                      mainAxisSize: MainAxisSize.min,
+                      crossAxisAlignment: CrossAxisAlignment.stretch,
+                      children: [
+                        // Solo el invitado: arriba del todo, lo que más le importa.
+                        if (esInvitado) ...[
+                          entrada(
+                            LucideIcons.cloudUpload,
+                            l.menuGuardaANori,
+                            () async {
+                              final resultado = await GuardaANori.mostrar(
+                                context,
+                                origen: 'menu',
+                                destinoTrasLogin: destinoTrasLogin,
+                              );
+                              alGuardarCuenta?.call(resultado);
+                            },
+                            acento: true,
+                          ),
+                          filo,
+                        ],
+                        // Con la pantalla de Nori nueva, Apariencia ocupa el sitio de
+                        // Colección: ahí se cambia la identidad (T-070b). Apagado,
+                        // Colección, como hasta ahora.
+                        if (HomeShell.pantallaNoriZona)
+                          entrada(
+                            LucideIcons.palette,
+                            NordayCoreLocalizations.of(
+                              context,
+                            )!.aparienciaTitulo,
+                            () => abrir(
+                              (_) => AparienciaScreen(
+                                usuarioId: usuarioId,
+                                alIrANori: alIrANori,
+                              ),
+                            ),
+                          )
+                        else
+                          entrada(
+                            LucideIcons.trophy,
+                            l.navColeccion,
+                            () => abrir(
+                              (_) => ColeccionScreen(usuarioId: usuarioId),
+                            ),
+                          ),
+                        entrada(
+                          LucideIcons.store,
+                          // El título sale del paquete, que es de quien es la
+                          // pantalla: aquí no se duplica la clave.
+                          NordayCoreLocalizations.of(context)!.tiendaTitulo,
+                          // Hasta ahora a la tienda sólo se llegaba desde el botón
+                          // de la pantalla de mascota, que no es donde nadie la
+                          // busca.
+                          () => abrir(
+                            (_) => TiendaScreen(
+                              usuarioId: usuarioId,
+                              escaparate: alIrANori != null,
+                              alIrANori: alIrANori,
+                            ),
+                          ),
+                        ),
+                        entrada(
+                          LucideIcons.medal,
+                          l.logrosTitulo,
+                          () =>
+                              abrir((_) => LogrosScreen(usuarioId: usuarioId)),
+                        ),
+                        filo,
+                        // Siempre: la pide quien la abre. Va antes de «Invitar».
+                        entrada(
+                          LucideIcons.smartphone,
+                          l.menuWidgetNori,
+                          () => OfertaWidgetNori.desdeMenu(context),
+                        ),
+                        entrada(
+                          LucideIcons.gift,
+                          l.invitarMenu,
+                          () =>
+                              abrir((_) => InvitarScreen(usuarioId: usuarioId)),
+                        ),
+                        entrada(
+                          LucideIcons.userRound,
+                          l.perfilTitulo,
+                          () => abrir(
+                            (_) => PerfilScreen(
+                              usuarioId: usuarioId,
+                              destinoTrasLogin: destinoTrasLogin,
+                              // Los avisos de la app (la vuelta y el momento débil)
+                              // son de Habits: solo esta app enseña su interruptor.
+                              mostrarAvisosApp: true,
+                            ),
+                          ),
+                        ),
+                        entrada(
+                          LucideIcons.circleQuestionMark,
+                          l.comoFuncionaTitulo,
+                          () => abrir(
+                            (_) => ComoFuncionaScreen(
+                              usuarioId: usuarioId,
+                              alVerPista: alVerPista,
+                            ),
+                          ),
+                        ),
+                        // Para un invitado salir es perder la cuenta: eso lo hace
+                        // «Borrar mis datos» del Perfil, con su aviso.
+                        if (!esInvitado)
+                          entrada(
+                            LucideIcons.logOut,
+                            l.shellCerrarSesion,
+                            () async {
+                              if (await confirmarCerrarSesion(context) &&
+                                  context.mounted) {
+                                alCerrarSesion();
+                              }
+                            },
+                          ),
+                      ],
                     ),
                   ),
-                  entrada(
-                    LucideIcons.circleQuestionMark,
-                    l.comoFuncionaTitulo,
-                    () => abrir(
-                      (_) => ComoFuncionaScreen(
-                        usuarioId: usuarioId,
-                        alVerPista: alVerPista,
-                      ),
-                    ),
-                  ),
-                  entrada(
-                    LucideIcons.logOut,
-                    l.shellCerrarSesion,
-                    alCerrarSesion,
-                  ),
-                ],
+                ),
               ),
             ),
           ),
@@ -673,4 +1007,29 @@ void mostrarMenuShell(
       );
     },
   );
+}
+
+/// Pregunta antes de cerrar sesión. `true` solo si se confirmó: atrás o tocar
+/// fuera es `false`. La forma del diálogo la pone el `dialogTheme` de la
+/// identidad.
+Future<bool> confirmarCerrarSesion(BuildContext context) async {
+  final l = AppLocalizations.of(context)!;
+  final confirmado = await showDialog<bool>(
+    context: context,
+    builder: (dialogo) => AlertDialog(
+      title: Text(l.shellCerrarSesionTitulo),
+      content: Text(l.shellCerrarSesionCuerpo),
+      actions: [
+        TextButton(
+          onPressed: () => Navigator.pop(dialogo, false),
+          child: Text(l.cancelar),
+        ),
+        TextButton(
+          onPressed: () => Navigator.pop(dialogo, true),
+          child: Text(l.shellCerrarSesion),
+        ),
+      ],
+    ),
+  );
+  return confirmado ?? false;
 }

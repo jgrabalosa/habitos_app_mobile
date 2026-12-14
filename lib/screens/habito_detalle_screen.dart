@@ -36,6 +36,14 @@ class HabitoDetalleScreen extends StatefulWidget {
   /// Código del icono, para pintarlo desde el primer frame. Si el detalle
   /// manda el suyo, manda el del detalle.
   final String? codigoIcono;
+
+  /// Cómo volver a la pantalla de Nori; solo con la pantalla de Nori nueva
+  /// encendida. Lo usa la tienda de la pausa (T-147), como la del Menú.
+  final VoidCallback? alIrANori;
+
+  /// Un hábito en pausa no ofrece pausar: sin el icono de la barra.
+  final bool activo;
+
   const HabitoDetalleScreen({
     super.key,
     required this.habitoId,
@@ -44,7 +52,14 @@ class HabitoDetalleScreen extends StatefulWidget {
     this.descripcion,
     this.fechaInicio,
     this.codigoIcono,
+    this.alIrANori,
+    this.activo = true,
   });
+
+  /// Seam de test: la carga del detalle.
+  @visibleForTesting
+  static Future<Map<String, dynamic>> Function(int habitoId, {String? mes})
+  cargarDetalle = ApiServiceHabitos.getHabitoDetalle;
 
   @override
   State<HabitoDetalleScreen> createState() => _HabitoDetalleScreenState();
@@ -53,6 +68,7 @@ class HabitoDetalleScreen extends StatefulWidget {
 class _HabitoDetalleScreenState extends State<HabitoDetalleScreen> {
   Map<String, dynamic>? _detalle;
   bool _loading = true;
+  Object? _errorCarga;
   DateTime _mesActual = DateTime(DateTime.now().year, DateTime.now().month, 1);
   Map<String, dynamic>? _diaSeleccionado; // día tocado en el heatmap (tooltip)
   bool _pausando = false;
@@ -76,11 +92,12 @@ class _HabitoDetalleScreenState extends State<HabitoDetalleScreen> {
   Future<void> _cargarDetalle() async {
     setState(() {
       _loading = true;
+      _errorCarga = null;
     });
     try {
       final mesParam =
           '${_mesActual.year}-${_mesActual.month.toString().padLeft(2, '0')}';
-      final detalle = await ApiServiceHabitos.getHabitoDetalle(
+      final detalle = await HabitoDetalleScreen.cargarDetalle(
         widget.habitoId,
         mes: mesParam,
       );
@@ -93,7 +110,11 @@ class _HabitoDetalleScreenState extends State<HabitoDetalleScreen> {
       if (!mounted) return;
       setState(() {
         _loading = false;
+        _errorCarga = e;
       });
+      // Sin datos, el error ya se ve en pantalla (EstadoError); el aviso es
+      // solo para cuando ya había datos.
+      if (_detalle == null) return;
       ScaffoldMessenger.of(context).showSnackBar(
         SnackBar(
           content: Text(
@@ -170,6 +191,7 @@ class _HabitoDetalleScreenState extends State<HabitoDetalleScreen> {
       usuarioId: widget.usuarioId,
       habitoId: widget.habitoId,
       nombre: nombre,
+      alIrANori: widget.alIrANori,
     );
     if (!mounted) return;
     if (pausado) {
@@ -192,22 +214,47 @@ class _HabitoDetalleScreenState extends State<HabitoDetalleScreen> {
     return _mesActual.year == hoy.year && _mesActual.month == hoy.month;
   }
 
+  /// La silueta del Detalle mientras llega por primera vez: la línea de
+  /// frecuencia, las dos cifras, el calendario y los últimos registros.
+  Widget _esqueletoDetalle() {
+    return SkeletonPulso(
+      key: const ValueKey('esqueleto_detalle'),
+      child: ListView(
+        padding: const EdgeInsets.all(AppSpacing.md),
+        children: const [
+          SkeletonBox(width: 180, height: 16),
+          SizedBox(height: AppSpacing.md),
+          Row(
+            children: [
+              Expanded(child: SkeletonBox(height: 72, radius: AppRadius.lg)),
+              SizedBox(width: AppSpacing.sm),
+              Expanded(child: SkeletonBox(height: 72, radius: AppRadius.lg)),
+            ],
+          ),
+          SizedBox(height: AppSpacing.md),
+          SkeletonBox(height: 220, radius: AppRadius.lg),
+          SizedBox(height: AppSpacing.md),
+          SkeletonBox(height: 120, radius: AppRadius.lg),
+        ],
+      ),
+    );
+  }
+
   @override
   Widget build(BuildContext context) {
     final l = AppLocalizations.of(context)!;
     return Scaffold(
       resizeToAvoidBottomInset: false,
+      extendBodyBehindAppBar: true,
       appBar: AppBar(
+        backgroundColor: Colors.transparent,
+        scrolledUnderElevation: 0,
         // El Hero envuelve al condicional del texto
         title: Row(
           children: [
-            ExcludeSemantics(
-              child: Icon(
-                iconoDeHabito(
-                  (_detalle?['icono'] as String?) ?? widget.codigoIcono,
-                ),
-                size: 24,
-                color: tokens(context).textMuted,
+            IconoHabito(
+              iconoDeHabito(
+                (_detalle?['icono'] as String?) ?? widget.codigoIcono,
               ),
             ),
             const SizedBox(width: AppSpacing.sm),
@@ -220,7 +267,8 @@ class _HabitoDetalleScreenState extends State<HabitoDetalleScreen> {
                     _detalle != null
                         ? _detalle!['nombre']
                         : (widget.nombre ?? ''),
-                    style: Theme.of(context).textTheme.titleLarge,
+                    style: Theme.of(context).textTheme.headlineSmall,
+                    maxLines: 1,
                     overflow: TextOverflow.ellipsis,
                   ),
                 ),
@@ -228,9 +276,9 @@ class _HabitoDetalleScreenState extends State<HabitoDetalleScreen> {
             ),
           ],
         ),
-        elevation: 1,
+        elevation: 0,
         actions: [
-          if (_detalle != null)
+          if (_detalle != null && widget.activo)
             IconButton(
               icon: const Icon(LucideIcons.pause),
               tooltip: l.pausaTooltip,
@@ -244,38 +292,50 @@ class _HabitoDetalleScreenState extends State<HabitoDetalleScreen> {
           ),
         ],
       ),
-      // Los últimos registros quedaban debajo de los botones de Android.
-      // Arriba ya se encarga el AppBar.
-      body: SafeArea(
-        top: false,
-        child: _loading
-            ? const Center(child: CircularProgressIndicator())
-            : _detalle == null
-            ? Center(child: Text(l.detErrorCargarDetalle))
-            : ListView(
-                padding: const EdgeInsets.all(16),
-                children: [
-                  if ((_descripcion ?? '').trim().isNotEmpty) ...[
-                    Text(
-                      _descripcion!.trim(),
-                      style: Theme.of(context).textTheme.bodyMedium?.copyWith(
-                        color: tokens(context).textMuted,
-                      ),
-                    ),
-                    const SizedBox(height: 12),
-                  ],
-                  _buildLineaFrecuencia(),
-                  _buildObjetivoProgramado(),
-                  _buildRitmo(),
-                  _buildStatCards(),
-                  _buildValoracionMedia(),
-                  const SizedBox(height: 16),
-                  _buildHeatmap(),
-                  const SizedBox(height: 16),
-                  _buildUltimosRegistros(),
-                  const SizedBox(height: 48),
-                ],
-              ),
+      // Los últimos registros quedaban debajo de los botones de Android;
+      // el SafeArea (con top) deja el contenido bajo la barra transparente.
+      body: Stack(
+        fit: StackFit.expand,
+        children: [
+          const Positioned.fill(child: FondoIdentidad.habitacion()),
+          SafeArea(
+            child: _detalle == null
+                ? (_loading
+                      ? _esqueletoDetalle()
+                      : EstadoError(
+                          texto: MensajesError.de(
+                            context,
+                            _errorCarga ?? Exception(),
+                            generico: l.detErrorCargarDetalle,
+                          ),
+                          alReintentar: _cargarDetalle,
+                        ))
+                : ListView(
+                    padding: const EdgeInsets.all(16),
+                    children: [
+                      if ((_descripcion ?? '').trim().isNotEmpty) ...[
+                        Text(
+                          _descripcion!.trim(),
+                          style: Theme.of(context).textTheme.bodyMedium
+                              ?.copyWith(color: tokens(context).textMuted),
+                        ),
+                        const SizedBox(height: 12),
+                      ],
+                      _buildLineaFrecuencia(),
+                      _buildObjetivoProgramado(),
+                      _buildRitmo(),
+                      _buildStatCards(),
+                      _buildValoracionMedia(),
+                      _buildComoTeHaIdo(),
+                      const SizedBox(height: 16),
+                      _buildHeatmap(),
+                      const SizedBox(height: 16),
+                      _buildUltimosRegistros(),
+                      const SizedBox(height: 48),
+                    ],
+                  ),
+          ),
+        ],
       ),
     );
   }
@@ -323,7 +383,7 @@ class _HabitoDetalleScreenState extends State<HabitoDetalleScreen> {
       child: Row(
         children: [
           Icon(LucideIcons.repeat, size: 14, color: t.textMuted),
-          const SizedBox(width: 6),
+          const SizedBox(width: AppSpacing.sm),
           Flexible(
             child: Text(
               texto,
@@ -350,7 +410,7 @@ class _HabitoDetalleScreenState extends State<HabitoDetalleScreen> {
       padding: const EdgeInsets.only(bottom: AppSpacing.ms),
       child: Row(
         children: [
-          Icon(LucideIcons.calendarClock, size: 14, color: t.streakText),
+          Icon(LucideIcons.calendarClock, size: 14, color: t.semanalText),
           const SizedBox(width: AppSpacing.sm),
           Flexible(
             child: Text(
@@ -363,7 +423,7 @@ class _HabitoDetalleScreenState extends State<HabitoDetalleScreen> {
               ),
               style: Theme.of(
                 context,
-              ).textTheme.bodySmall?.copyWith(color: t.streakText),
+              ).textTheme.bodySmall?.copyWith(color: t.semanalText),
             ),
           ),
         ],
@@ -425,20 +485,16 @@ class _HabitoDetalleScreenState extends State<HabitoDetalleScreen> {
       child: TarjetaIdentidad(
         margen: EdgeInsets.zero,
         child: Padding(
-          padding: const EdgeInsets.fromLTRB(16, 14, 16, 14),
+          padding: const EdgeInsets.symmetric(
+            horizontal: AppSpacing.md,
+            vertical: AppSpacing.ms,
+          ),
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
               Row(
                 children: [
-                  Text(
-                    l.detRitmoTitulo,
-                    style: texto.labelSmall?.copyWith(
-                      color: t.textMuted,
-                      fontWeight: FontWeight.w700,
-                      letterSpacing: 0.8,
-                    ),
-                  ),
+                  Flexible(child: Antetitulo(l.detRitmoTitulo)),
                   AyudaCampo(
                     texto: l.ritmoExplicacionHabito,
                     etiquetaSemantica: l.detAyudaRitmoEtiqueta,
@@ -460,7 +516,7 @@ class _HabitoDetalleScreenState extends State<HabitoDetalleScreen> {
                         child: Text(
                           palabra,
                           style: texto.titleLarge?.copyWith(
-                            color: t.points,
+                            color: t.pointsText,
                             fontWeight: FontWeight.w700,
                           ),
                         ),
@@ -472,7 +528,7 @@ class _HabitoDetalleScreenState extends State<HabitoDetalleScreen> {
                 ),
               ),
               if (causa != null) ...[
-                const SizedBox(height: 6),
+                const SizedBox(height: AppSpacing.xs),
                 Text(causa, style: texto.bodyMedium?.copyWith(color: t.text)),
               ],
               const SizedBox(height: 4),
@@ -499,21 +555,24 @@ class _HabitoDetalleScreenState extends State<HabitoDetalleScreen> {
       child: TarjetaIdentidad(
         margen: EdgeInsets.zero,
         child: Padding(
-          padding: const EdgeInsets.symmetric(vertical: 10, horizontal: 16),
+          padding: const EdgeInsets.symmetric(
+            vertical: AppSpacing.ms,
+            horizontal: AppSpacing.md,
+          ),
           child: Row(
             mainAxisAlignment: MainAxisAlignment.center,
             children: [
               // Es la misma estrella de la valoración: a lápiz en Dulce y con el
               // icono de siempre en las otras dos identidades.
               const EstrellaValoracion(marcada: true, tamano: 20),
-              const SizedBox(width: 6),
+              const SizedBox(width: AppSpacing.sm),
               Text(
                 valor.toStringAsFixed(1).replaceAll('.', ','),
                 style: Theme.of(
                   context,
                 ).textTheme.titleLarge?.copyWith(color: t.text),
               ),
-              const SizedBox(width: 6),
+              const SizedBox(width: AppSpacing.sm),
               Text(
                 l.detSatisfaccion,
                 style: Theme.of(
@@ -527,6 +586,73 @@ class _HabitoDetalleScreenState extends State<HabitoDetalleScreen> {
                 id: 'satisfaccion',
               ),
             ],
+          ),
+        ),
+      ),
+    );
+  }
+
+  /// «¿Cómo te ha ido?» (T-192b): la valoración ya no sale como hoja tras
+  /// marcar; si el último registro está completado y sin valorar, se ofrece
+  /// aquí.
+  Widget _buildComoTeHaIdo() {
+    final List<dynamic> registros = _detalle!['ultimosRegistros'] ?? const [];
+    Map<String, dynamic>? ultimo;
+    for (final r in registros) {
+      if (r is! Map || r['registroId'] is! int) continue;
+      if (ultimo == null || (r['registroId'] as int) > ultimo['registroId']) {
+        ultimo = Map<String, dynamic>.from(r);
+      }
+    }
+    if (ultimo == null ||
+        ultimo['completado'] != true ||
+        ultimo['valoracion'] != null) {
+      return const SizedBox.shrink();
+    }
+    final registroId = ultimo['registroId'] as int;
+    final nota = ultimo['nota'] as String?;
+    final l = AppLocalizations.of(context)!;
+    final t = tokens(context);
+    final textTheme = Theme.of(context).textTheme;
+    return Semantics(
+      button: true,
+      label: l.detComoTeHaIdo,
+      excludeSemantics: true,
+      child: TarjetaIdentidad(
+        key: const ValueKey('detalle_como_te_ha_ido'),
+        margen: const EdgeInsets.only(top: AppSpacing.sm),
+        onTap: () => _editarValoracion(registroId, null, nota),
+        child: ConstrainedBox(
+          constraints: const BoxConstraints(minHeight: 48),
+          child: Padding(
+            padding: const EdgeInsets.symmetric(
+              horizontal: AppSpacing.md,
+              vertical: AppSpacing.ms,
+            ),
+            child: Row(
+              children: [
+                const EstrellaValoracion(marcada: false, tamano: 20),
+                const SizedBox(width: AppSpacing.ms),
+                Expanded(
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      Text(
+                        l.detComoTeHaIdo,
+                        style: textTheme.titleMedium?.copyWith(color: t.text),
+                      ),
+                      Text(
+                        l.detComoTeHaIdoCuerpo,
+                        style: textTheme.bodySmall?.copyWith(
+                          color: t.textMuted,
+                        ),
+                      ),
+                    ],
+                  ),
+                ),
+                Icon(LucideIcons.chevronRight, size: 20, color: t.textMuted),
+              ],
+            ),
           ),
         ),
       ),
@@ -590,11 +716,16 @@ class _HabitoDetalleScreenState extends State<HabitoDetalleScreen> {
                   icon: const Icon(LucideIcons.chevronLeft),
                   onPressed: () => _cambiarMes(-1),
                 ),
-                Text(
-                  DateFormat.yMMMM(
-                    Localizations.localeOf(context).toLanguageTag(),
-                  ).format(_mesActual),
-                  style: Theme.of(context).textTheme.titleMedium,
+                Expanded(
+                  child: Text(
+                    DateFormat.yMMMM(
+                      Localizations.localeOf(context).toLanguageTag(),
+                    ).format(_mesActual),
+                    textAlign: TextAlign.center,
+                    maxLines: 2,
+                    overflow: TextOverflow.ellipsis,
+                    style: Theme.of(context).textTheme.titleMedium,
+                  ),
                 ),
                 IconButton(
                   icon: const Icon(LucideIcons.chevronRight),
@@ -619,7 +750,7 @@ class _HabitoDetalleScreenState extends State<HabitoDetalleScreen> {
                   )
                   .toList(),
             ),
-            const SizedBox(height: 6),
+            const SizedBox(height: AppSpacing.xs),
             GridView.builder(
               shrinkWrap: true,
               physics: const NeverScrollableScrollPhysics(),
@@ -668,7 +799,7 @@ class _HabitoDetalleScreenState extends State<HabitoDetalleScreen> {
                 );
               },
             ),
-            const SizedBox(height: 10),
+            const SizedBox(height: AppSpacing.ms),
             // Info del día seleccionado (tooltip) o leyenda
             if (_diaSeleccionado != null)
               Text(
@@ -796,7 +927,7 @@ class _HabitoDetalleScreenState extends State<HabitoDetalleScreen> {
             else
               ...registros.map(
                 (r) => Padding(
-                  padding: const EdgeInsets.symmetric(vertical: 6),
+                  padding: const EdgeInsets.symmetric(vertical: AppSpacing.xs),
                   child: Row(
                     mainAxisAlignment: MainAxisAlignment.spaceBetween,
                     children: [

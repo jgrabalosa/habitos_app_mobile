@@ -14,18 +14,30 @@ void main() {
   final identidadInicial = identidadEquipadaNotifier.value;
   final menuOriginal = PostalNori.menu;
   final medirOriginal = PostalNori.medir;
+  final prepararOriginal = PostalNori.preparar;
 
   late List<ShareParams> enviados;
   late List<(String, String)> medidos;
   late ShareResultStatus estadoMenu;
+  late List<String> orden;
+  late bool vioCuarto;
+  late bool vioTerrario;
 
   setUp(() {
     enviados = [];
     medidos = [];
+    orden = [];
+    vioCuarto = false;
+    vioTerrario = false;
     estadoMenu = ShareResultStatus.success;
     PostalNori.menu = (p) async {
+      orden.add('menu');
       enviados.add(p);
       return ShareResult('', estadoMenu);
+    };
+    PostalNori.preparar = (c) {
+      orden.add('preparar');
+      return prepararTarjetaNori(c);
     };
     PostalNori.medir = ({required identidad, required fase}) async =>
         medidos.add((identidad, fase));
@@ -35,6 +47,7 @@ void main() {
     aplicarIdentidadEquipada(identidadInicial.codigo);
     PostalNori.menu = menuOriginal;
     PostalNori.medir = medirOriginal;
+    PostalNori.preparar = prepararOriginal;
   });
 
   const datos = DatosNori(fase: 'CRIA', nombre: 'Brote', nivel: 3);
@@ -67,6 +80,15 @@ void main() {
         () => Future<void>.delayed(const Duration(milliseconds: 20)),
       );
       await tester.pump(const Duration(milliseconds: 50));
+      if (find.byType(CuartoNori, skipOffstage: false).evaluate().isNotEmpty) {
+        vioCuarto = true;
+      }
+      if (find
+          .byType(TerrarioIdentidad, skipOffstage: false)
+          .evaluate()
+          .isNotEmpty) {
+        vioTerrario = true;
+      }
     }
     await tester.runAsync(() => hecho);
   }
@@ -113,6 +135,28 @@ void main() {
   testWidgets('si el menú falla, no lanza y no mide', (tester) async {
     PostalNori.menu = (_) async => throw StateError('sin menú');
     await compartir(tester);
+    expect(medidos, isEmpty);
+    expect(tester.takeException(), isNull);
+  });
+
+  testWidgets('prepara la tarjeta una vez, antes de abrir el menú', (
+    tester,
+  ) async {
+    await compartir(tester);
+    expect(orden.where((o) => o == 'preparar'), hasLength(1));
+    expect(orden, ['preparar', 'menu']);
+  });
+
+  testWidgets('la postal lleva el cuarto, no la escena vieja', (tester) async {
+    await compartir(tester);
+    expect(vioCuarto, isTrue);
+    expect(vioTerrario, isFalse);
+  });
+
+  testWidgets('si preparar falla, no lanza y no mide', (tester) async {
+    PostalNori.preparar = (_) async => throw StateError('sin preparar');
+    await compartir(tester);
+    expect(enviados, isEmpty);
     expect(medidos, isEmpty);
     expect(tester.takeException(), isNull);
   });

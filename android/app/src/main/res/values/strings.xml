@@ -1,0 +1,24 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="widget_nori_nombre">Nori</string>
+    <string name="widget_nori_descripcion">Nori grande y el anillo del día.</string>
+    <string name="widget_nori_habitos_hoy">hábitos hoy</string>
+    <string name="widget_nori_hoy">hoy</string>
+    <string name="widget_nori_todo_hecho">¡Todo hecho!</string>
+    <string name="widget_nori_x_de_y_hoy">%1$d de %2$d hábitos hoy</string>
+    <string name="widget_nori_habito_hecho">hecho</string>
+    <string name="widget_nori_habito_pendiente">pendiente</string>
+    <string name="widget_nori_pequeno_nombre">Nori pequeño</string>
+    <string name="widget_nori_pequeno_descripcion">Nori y cuántos llevas hoy.</string>
+    <string name="widget_nori_ancho_nombre">Nori y tus hábitos</string>
+    <string name="widget_nori_ancho_descripcion">Tus hábitos de hoy. Tócalos para marcarlos sin abrir la app.</string>
+    <!-- Datos de ejemplo de las vistas previas del selector (nunca del usuario). -->
+    <string name="widget_nori_muestra_fraccion">1/3</string>
+    <string name="widget_nori_muestra_fraccion_pequeno">1 / 3</string>
+    <string name="widget_nori_muestra_x_de_y">1 de 3</string>
+    <string name="widget_nori_muestra_habito_1">Caminar</string>
+    <string name="widget_nori_muestra_habito_2">Leer</string>
+    <string name="widget_nori_muestra_habito_3_hecho"><strike>Beber agua</strike></string>
+    <string name="widget_nori_no_se_pudo">No se pudo marcar</string>
+    <string name="widget_nori_sin_sesion">Abre Norday y conoce a Nori</string>
+</resources>

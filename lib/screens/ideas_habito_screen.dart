@@ -82,41 +82,51 @@ class IdeasHabitoScreen extends StatelessWidget {
     final disponibles = plantillasDisponibles(nombresHabitosExistentes);
 
     return Scaffold(
-      appBar: AppBar(title: Text(l.habTituloNuevo)),
+      extendBodyBehindAppBar: true,
+      appBar: AppBar(
+        backgroundColor: Colors.transparent,
+        elevation: 0,
+        scrolledUnderElevation: 0,
+        title: Text(l.ideasTitulo),
+      ),
       // Android 15 dibuja la app de borde a borde: la lista pasa por detrás
       // de la barra de navegación del sistema y, al final, deja su alto
-      // debajo de la última idea para que no quede tapada. Arriba ya aparta
-      // la AppBar.
-      body: ListView(
-        padding: EdgeInsets.fromLTRB(
-          16,
-          16,
-          16,
-          16 + MediaQuery.paddingOf(context).bottom,
-        ),
+      // debajo de la última idea para que no quede tapada. Arriba aparta el
+      // SafeArea, bajo la barra transparente.
+      body: Stack(
+        fit: StackFit.expand,
         children: [
-          Text(
-            l.ideasTitulo,
-            style: texto.headlineSmall?.copyWith(color: t.text),
+          const Positioned.fill(child: FondoIdentidad.habitacion()),
+          SafeArea(
+            bottom: false,
+            child: ListView(
+              padding: EdgeInsets.fromLTRB(
+                16,
+                16,
+                16,
+                16 + MediaQuery.paddingOf(context).bottom,
+              ),
+              children: [
+                if (esPrimerHabito) ...[
+                  Text(
+                    l.ideasSugerencia,
+                    style: texto.bodyMedium?.copyWith(color: t.textMuted),
+                  ),
+                  const SizedBox(height: 16),
+                ],
+                _FilaDesdeCero(onTap: () => _abrirFormulario(context, null)),
+                const SizedBox(height: 12),
+                for (final p in disponibles) ...[
+                  _FilaIdea(
+                    key: ValueKey('idea_${p.id}'),
+                    plantilla: p,
+                    onTap: () => _abrirFormulario(context, p),
+                  ),
+                  const SizedBox(height: 12),
+                ],
+              ],
+            ),
           ),
-          if (esPrimerHabito) ...[
-            const SizedBox(height: 8),
-            Text(
-              l.ideasSugerencia,
-              style: texto.bodyMedium?.copyWith(color: t.textMuted),
-            ),
-          ],
-          const SizedBox(height: 16),
-          _FilaDesdeCero(onTap: () => _abrirFormulario(context, null)),
-          const SizedBox(height: 12),
-          for (final p in disponibles) ...[
-            _FilaIdea(
-              key: ValueKey('idea_${p.id}'),
-              plantilla: p,
-              onTap: () => _abrirFormulario(context, p),
-            ),
-            const SizedBox(height: 12),
-          ],
         ],
       ),
     );

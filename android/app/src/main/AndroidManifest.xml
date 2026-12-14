@@ -3,7 +3,10 @@
     <application
         android:label="${appLabel}"
         android:name="${applicationName}"
-        android:icon="@mipmap/ic_launcher">
+        android:icon="@mipmap/ic_launcher"
+        android:roundIcon="@mipmap/ic_launcher_round"
+        android:dataExtractionRules="@xml/copia_android_12"
+        android:fullBackupContent="@xml/copia_android_antiguo">
         <activity
             android:name=".MainActivity"
             android:exported="true"
@@ -34,10 +37,61 @@
                 <category android:name="android.intent.category.LAUNCHER"/>
             </intent-filter>
         </activity>
+        <!-- Widget de Nori (T-009a; uno por tamaño desde T-166). El 2×2 es el de
+             siempre y conserva su clase: ver res/xml/nori_widget_info.xml. Los
+             nombres que usa Dart (widget_habits.dart) son los completos de estas clases. -->
+        <receiver
+            android:name=".widget.NoriWidgetReceiver"
+            android:exported="false"
+            android:label="@string/widget_nori_nombre">
+            <intent-filter>
+                <action android:name="android.appwidget.action.APPWIDGET_UPDATE" />
+            </intent-filter>
+            <meta-data
+                android:name="android.appwidget.provider"
+                android:resource="@xml/nori_widget_info" />
+        </receiver>
+        <!-- 2×1 -->
+        <receiver
+            android:name=".widget.NoriWidgetPequenoReceiver"
+            android:exported="false"
+            android:label="@string/widget_nori_pequeno_nombre">
+            <intent-filter>
+                <action android:name="android.appwidget.action.APPWIDGET_UPDATE" />
+            </intent-filter>
+            <meta-data
+                android:name="android.appwidget.provider"
+                android:resource="@xml/nori_widget_pequeno_info" />
+        </receiver>
+        <!-- 4×2: APAGADO para la 2.0 (Quim, 12-dic: marcar desde él falla y en
+             Dulce corta los hábitos; se retoma después). Para volver a ofrecerlo,
+             quitar android:enabled y poner widgetGrandeDisponible = true
+             (lib/services/widget_habits.dart). -->
+        <receiver
+            android:name=".widget.NoriWidgetAnchoReceiver"
+            android:enabled="false"
+            android:exported="false"
+            android:label="@string/widget_nori_ancho_nombre">
+            <intent-filter>
+                <action android:name="android.appwidget.action.APPWIDGET_UPDATE" />
+            </intent-filter>
+            <meta-data
+                android:name="android.appwidget.provider"
+                android:resource="@xml/nori_widget_ancho_info" />
+        </receiver>
+        <!-- Trabajo en segundo plano de home_widget (T-249): un toque en una fila
+             del 4×2 llega a Dart por aquí (MarcarHabitoAction). -->
+        <receiver
+            android:name="es.antonborri.home_widget.HomeWidgetBackgroundReceiver"
+            android:exported="true">
+            <intent-filter>
+                <action android:name="es.antonborri.home_widget.action.BACKGROUND" />
+            </intent-filter>
+        </receiver>
         <!-- El icono pequeño de las notificaciones (FCM: recordatorios, avisos
              de la app y campañas): blanco sobre transparente, porque Android
              lo pinta solo con su transparencia; con el de la app salía un
-             cuadrado. Lo genera tool/icono_notificacion.py. -->
+             cuadrado. Es Nori, el PNG de marketing tal cual (D-175); no se genera. -->
         <meta-data
             android:name="com.google.firebase.messaging.default_notification_icon"
             android:resource="@drawable/ic_stat_norday" />

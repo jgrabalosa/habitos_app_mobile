@@ -1,0 +1,23 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="widget_nori_nombre">Nori</string>
+    <string name="widget_nori_descripcion">Big Nori and the ring of your day.</string>
+    <string name="widget_nori_habitos_hoy">habits today</string>
+    <string name="widget_nori_hoy">today</string>
+    <string name="widget_nori_todo_hecho">All done!</string>
+    <string name="widget_nori_x_de_y_hoy">%1$d of %2$d habits today</string>
+    <string name="widget_nori_habito_hecho">done</string>
+    <string name="widget_nori_habito_pendiente">to do</string>
+    <string name="widget_nori_pequeno_nombre">Little Nori</string>
+    <string name="widget_nori_pequeno_descripcion">Nori and how many you\'ve done today.</string>
+    <string name="widget_nori_ancho_nombre">Nori and your habits</string>
+    <string name="widget_nori_ancho_descripcion">Today\'s habits. Tap to check them off without opening the app.</string>
+    <string name="widget_nori_muestra_fraccion">1/3</string>
+    <string name="widget_nori_muestra_fraccion_pequeno">1 / 3</string>
+    <string name="widget_nori_muestra_x_de_y">1 of 3</string>
+    <string name="widget_nori_muestra_habito_1">Walk</string>
+    <string name="widget_nori_muestra_habito_2">Read</string>
+    <string name="widget_nori_muestra_habito_3_hecho"><strike>Drink water</strike></string>
+    <string name="widget_nori_no_se_pudo">Couldn\'t mark it</string>
+    <string name="widget_nori_sin_sesion">Open Norday and meet Nori</string>
+</resources>

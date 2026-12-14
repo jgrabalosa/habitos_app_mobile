@@ -95,6 +95,89 @@ void main() {
     }
   });
 
+  group('número del día con letra del sistema (T-122b)', () {
+    Widget conEscala(double escala) => montar(
+      Builder(
+        builder: (context) => MediaQuery(
+          data: MediaQuery.of(
+            context,
+          ).copyWith(textScaler: TextScaler.linear(escala)),
+          child: tira(),
+        ),
+      ),
+    );
+
+    testWidgets('con letra a 2,5 el número cabe en su cuadro, en las tres', (
+      tester,
+    ) async {
+      await tester.binding.setSurfaceSize(const Size(360, 640));
+      addTearDown(() => tester.binding.setSurfaceSize(null));
+
+      for (final codigo in catalogoIdentidades.keys) {
+        aplicarIdentidadEquipada(codigo);
+        await tester.pumpWidget(conEscala(2.5));
+        await tester.pumpAndSettle();
+        expect(tester.takeException(), isNull, reason: codigo);
+
+        for (var d = 12; d < 19; d++) {
+          // El cuadro recorta el tamaño que informa el texto, así que se
+          // exige el FittedBox y se mide con las esquinas ya transformadas.
+          expect(
+            find.ancestor(
+              of: find.text('$d'),
+              matching: find.byWidgetPredicate(
+                (w) => w is FittedBox && w.fit == BoxFit.scaleDown,
+              ),
+            ),
+            findsOneWidget,
+            reason: '$codigo, $d FittedBox',
+          );
+          final texto = Rect.fromPoints(
+            tester.getTopLeft(find.text('$d')),
+            tester.getBottomRight(find.text('$d')),
+          );
+          final cuadro = tester.getRect(
+            find.ancestor(
+              of: find.text('$d'),
+              matching: find.byType(AnimatedContainer),
+            ),
+          );
+          expect(cuadro.width, closeTo(32, 0.01), reason: '$codigo, $d');
+          // El desvío de la cifra (Dulce) la corre una fracción de em.
+          expect(
+            texto.left,
+            greaterThanOrEqualTo(cuadro.left - 3),
+            reason: '$codigo, $d izquierda',
+          );
+          expect(
+            texto.right,
+            lessThanOrEqualTo(cuadro.right + 3),
+            reason: '$codigo, $d derecha',
+          );
+          expect(texto.height, lessThanOrEqualTo(cuadro.height + 0.5));
+        }
+      }
+    });
+
+    testWidgets('con letra normal el número mide lo que un Text sin ajuste', (
+      tester,
+    ) async {
+      aplicarIdentidadEquipada('TEMA_PROFUNDIDAD');
+      await tester.pumpWidget(montar(tira()));
+      await tester.pumpAndSettle();
+
+      final estilo = tester.widget<Text>(find.text('12')).style;
+      final medido = tester.getSize(find.text('12'));
+
+      final p = TextPainter(
+        text: TextSpan(text: '12', style: estilo),
+        textDirection: TextDirection.ltr,
+      )..layout();
+      expect(medido.width, closeTo(p.width, 0.01));
+      expect(medido.height, closeTo(p.height, 0.01));
+    });
+  });
+
   group('cifra del día centrada', () {
     /// Lo que la cifra «12» se corre en x, según el Transform que la envuelve.
     /// Sin Transform, 0.

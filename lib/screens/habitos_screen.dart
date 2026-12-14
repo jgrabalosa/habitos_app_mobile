@@ -8,18 +8,65 @@ import '../l10n/catalogos.dart';
 import 'package:lucide_icons_flutter/lucide_icons.dart';
 import '../models/habito.dart';
 import '../widgets/hoja_categoria.dart';
+import '../widgets/hoja_norday.dart';
 import '../widgets/identidad_ui.dart';
-import '../widgets/pausa_habito.dart';
-import 'habito_screen.dart';
+import 'habito_detalle_screen.dart';
 import 'ideas_habito_screen.dart';
 
 enum _Orden { recientes, masCumplidos }
 
 enum _AccionCategoria { cambiar, borrar }
 
+/// Minúsculas y sin tildes (`á é í ó ú ü`), para comparar nombres.
+String _claveNombre(String s) {
+  const de = 'áéíóúüÁÉÍÓÚÜ';
+  const a = 'aeiouuaeiouu';
+  final b = StringBuffer();
+  for (final r in s.toLowerCase().runes) {
+    final ch = String.fromCharCode(r);
+    final i = de.indexOf(ch);
+    b.write(i >= 0 ? a[i] : ch);
+  }
+  return b.toString();
+}
+
+/// Las categorías para la fila de filtros, cada una con su número de hábitos
+/// en [resumen] (los pausados cuentan): de más a menos hábitos, con empate por
+/// nombre visible sin mayúsculas ni tildes, y las de 0 al final, también por
+/// nombre.
+@visibleForTesting
+List<({Map c, int n})> ordenarCategorias(
+  List<dynamic> categorias,
+  List<Map<String, dynamic>> resumen,
+  String Function(dynamic c) nombre,
+) {
+  final lista = [
+    for (final c in categorias)
+      (
+        c: c as Map,
+        n: resumen
+            .where(
+              (r) => (r['habito'] as Habito).categoriaId == c['categoriaId'],
+            )
+            .length,
+        k: _claveNombre(nombre(c)),
+      ),
+  ];
+  lista.sort((a, b) {
+    final porNumero = b.n.compareTo(a.n);
+    return porNumero != 0 ? porNumero : a.k.compareTo(b.k);
+  });
+  return [for (final e in lista) (c: e.c, n: e.n)];
+}
+
 class HabitosScreen extends StatefulWidget {
   final int usuarioId;
-  const HabitosScreen({super.key, required this.usuarioId});
+
+  /// Cómo volver a la pantalla de Nori; solo con la pantalla de Nori nueva
+  /// encendida. Lo usa la tienda de la pausa (T-147), como la del Menú.
+  final VoidCallback? alIrANori;
+
+  const HabitosScreen({super.key, required this.usuarioId, this.alIrANori});
 
   /// Seams de test: de dónde sale lo que se enseña y qué llamadas gestionan
   /// las categorías propias. En producción, la red.
@@ -59,7 +106,6 @@ class _HabitosScreenState extends State<HabitosScreen> {
   int? _filtroCategoriaId; // null = todas
   _Orden _orden = _Orden.recientes;
   int? _reanudando; // el hábito que se está reanudando, mientras tanto
-  int? _pausando; // el hábito que se está pausando, mientras tanto
 
   @override
   void initState() {
@@ -99,22 +145,6 @@ class _HabitosScreenState extends State<HabitosScreen> {
       if (!mounted) return;
       setState(() => _loading = false);
       _avisarError(e);
-    }
-  }
-
-  /// Pausa desde la lista, con la misma ventana que el detalle. La lista se
-  /// recarga sola por el aviso de hábitos cambiados.
-  Future<void> _pausar(Habito habito) async {
-    setState(() => _pausando = habito.habitoId);
-    try {
-      await pausarHabito(
-        context,
-        usuarioId: widget.usuarioId,
-        habitoId: habito.habitoId,
-        nombre: habito.nombre,
-      );
-    } finally {
-      if (mounted) setState(() => _pausando = null);
     }
   }
 
@@ -207,47 +237,68 @@ class _HabitosScreenState extends State<HabitosScreen> {
       floatingActionButton: FloatingActionButton(
         shape: formaBotonFlotante(identidad(context), t),
         elevation: elevacionBotonFlotante(identidad(context)),
-        onPressed: () async {
-          final result = await abrirAltaHabito(
-            context,
-            usuarioId: widget.usuarioId,
-            categoriasIniciales: _categorias,
-            nombresHabitosExistentes: _resumen
-                .map((r) => (r['habito'] as Habito).nombre)
-                .toList(),
-          );
-          if (result == true) {
-            _cargarDatos();
-            notificarHabitosCambiados();
-          }
-        },
+        onPressed: _crearHabito,
         child: const Icon(LucideIcons.plus),
       ),
       body: RefreshIndicator(
         onRefresh: _cargarDatos,
-        child: ListView(
-          padding: const EdgeInsets.fromLTRB(16, 16, 16, 96),
-          children: [
-            _filtrosCategoria(l, t),
-            const SizedBox(height: 12),
-            _selectorOrden(l),
-            const SizedBox(height: 16),
-            if (lista.isEmpty)
-              Center(
-                child: Padding(
-                  padding: const EdgeInsets.only(top: 40),
-                  child: Text(
-                    l.habitosSinFiltro,
-                    style: TextStyle(color: t.textMuted),
-                  ),
+        child: _resumen.isEmpty
+            // Ningún hábito, ni pausado: ni filtros ni orden sirven de nada.
+            ? LayoutBuilder(
+                builder: (context, caja) => ListView(
+                  physics: const AlwaysScrollableScrollPhysics(),
+                  children: [
+                    SizedBox(
+                      height: caja.maxHeight,
+                      child: EstadoVacio(
+                        titulo: l.habitosVacioTitulo,
+                        texto: l.habitosVacioCuerpo,
+                        textoAccion: l.crearPrimerHabito,
+                        alAccion: _crearHabito,
+                      ),
+                    ),
+                  ],
                 ),
               )
-            else
-              ...lista.map((r) => _tarjetaHabito(l, r, t)),
-          ],
-        ),
+            : ListView(
+                padding: const EdgeInsets.fromLTRB(16, 16, 16, 96),
+                children: [
+                  _filtrosCategoria(l, t),
+                  const SizedBox(height: 12),
+                  _selectorOrden(l),
+                  const SizedBox(height: 16),
+                  if (lista.isEmpty)
+                    Center(
+                      child: Padding(
+                        padding: const EdgeInsets.only(top: 40),
+                        child: Text(
+                          l.habitosSinFiltro,
+                          style: TextStyle(color: t.textMuted),
+                        ),
+                      ),
+                    )
+                  else
+                    ...lista.map((r) => _tarjetaHabito(l, r, t)),
+                ],
+              ),
       ),
     );
+  }
+
+  /// El alta de un hábito: el «+» y el botón del estado vacío.
+  Future<void> _crearHabito() async {
+    final result = await abrirAltaHabito(
+      context,
+      usuarioId: widget.usuarioId,
+      categoriasIniciales: _categorias,
+      nombresHabitosExistentes: _resumen
+          .map((r) => (r['habito'] as Habito).nombre)
+          .toList(),
+    );
+    if (result == true) {
+      _cargarDatos();
+      notificarHabitosCambiados();
+    }
   }
 
   Widget _filtrosCategoria(AppLocalizations l, TokensContextuales t) {
@@ -261,10 +312,14 @@ class _HabitosScreenState extends State<HabitosScreen> {
             () => setState(() => _filtroCategoriaId = null),
             t,
           ),
-          for (final c in _categorias)
+          for (final e in ordenarCategorias(
+            _categorias,
+            _resumen,
+            (c) => Catalogos.categoria(context, c['codigo'], c['nombre']),
+          ))
             Padding(
               padding: const EdgeInsets.only(left: 8),
-              child: _chipCategoria(l, t, c),
+              child: _chipCategoria(l, t, e.c, e.n),
             ),
           Padding(
             padding: const EdgeInsets.only(left: 8),
@@ -275,10 +330,17 @@ class _HabitosScreenState extends State<HabitosScreen> {
     );
   }
 
-  Widget _chipCategoria(AppLocalizations l, TokensContextuales t, dynamic c) {
+  Widget _chipCategoria(
+    AppLocalizations l,
+    TokensContextuales t,
+    dynamic c,
+    int n,
+  ) {
+    final etiqueta =
+        '${c['icono'] ?? ''} ${Catalogos.categoria(context, c['codigo'], c['nombre'])}'
+            .trim();
     final chip = _chip(
-      '${c['icono'] ?? ''} ${Catalogos.categoria(context, c['codigo'], c['nombre'])}'
-          .trim(),
+      n > 0 ? '$etiqueta · $n' : etiqueta,
       _filtroCategoriaId == c['categoriaId'],
       () => setState(() => _filtroCategoriaId = c['categoriaId']),
       t,
@@ -336,9 +398,8 @@ class _HabitosScreenState extends State<HabitosScreen> {
   Future<void> _gestionarCategoria(dynamic c) async {
     final l = AppLocalizations.of(context)!;
     final t = tokens(context);
-    final accion = await showModalBottomSheet<_AccionCategoria>(
-      context: context,
-      showDragHandle: true,
+    final accion = await mostrarHojaNorday<_AccionCategoria>(
+      context,
       builder: (ctx) => SafeArea(
         child: Column(
           mainAxisSize: MainAxisSize.min,
@@ -456,7 +517,7 @@ class _HabitosScreenState extends State<HabitosScreen> {
               )
               as OutlinedBorder,
       labelStyle: Theme.of(context).textTheme.labelLarge?.copyWith(
-        color: selected ? t.primary : t.textMuted,
+        color: selected ? t.successText : t.textMuted,
       ),
     );
   }
@@ -494,21 +555,25 @@ class _HabitosScreenState extends State<HabitosScreen> {
     final total = r['totalCompletados'] as int;
 
     return TarjetaIdentidad(
+      // Tocar un hábito abre siempre el Detalle (D-107); la edición, desde
+      // el lápiz del Detalle.
       onTap: () async {
-        final result = await Navigator.push(
+        await Navigator.push(
           context,
           MaterialPageRoute(
-            builder: (_) => HabitoScreen(
+            builder: (_) => HabitoDetalleScreen(
+              habitoId: habito.habitoId,
               usuarioId: widget.usuarioId,
-              habito: habito,
-              categoriasIniciales: _categorias,
+              nombre: habito.nombre,
+              descripcion: habito.descripcion,
+              fechaInicio: habito.fechaInicio,
+              codigoIcono: habito.codigoIcono,
+              alIrANori: widget.alIrANori,
+              activo: habito.activo,
             ),
           ),
         );
-        if (result == true) {
-          _cargarDatos();
-          notificarHabitosCambiados();
-        }
+        if (mounted) _cargarDatos();
       },
       child: Padding(
         padding: const EdgeInsets.all(16),
@@ -518,9 +583,7 @@ class _HabitosScreenState extends State<HabitosScreen> {
             // identidades; se atenúa con el resto si el hábito está en pausa.
             Opacity(
               opacity: habito.activo ? 1.0 : 0.5,
-              child: ExcludeSemantics(
-                child: Icon(habito.icono, size: 24, color: t.textMuted),
-              ),
+              child: IconoHabito(habito.icono),
             ),
             const SizedBox(width: AppSpacing.ms),
             Expanded(
@@ -540,12 +603,12 @@ class _HabitosScreenState extends State<HabitosScreen> {
                       ).textTheme.titleMedium?.copyWith(color: t.text),
                     ),
                     if (!habito.activo) ...[
-                      const SizedBox(height: 2),
+                      const SizedBox(height: AppSpacing.xs),
                       Text(
                         l.pausaEnPausa,
                         style: Theme.of(
                           context,
-                        ).textTheme.labelMedium?.copyWith(color: t.primary),
+                        ).textTheme.labelMedium?.copyWith(color: t.successText),
                       ),
                     ],
                     const SizedBox(height: 4),
@@ -583,20 +646,8 @@ class _HabitosScreenState extends State<HabitosScreen> {
               ),
             ),
             const SizedBox(width: 8),
-            // Con el nombre en la etiqueta: hay varios «Pausar» en la pantalla.
-            if (habito.activo)
-              Semantics(
-                button: true,
-                label: l.pausaTitulo(habito.nombre),
-                excludeSemantics: true,
-                child: TextButton(
-                  onPressed: _pausando == habito.habitoId
-                      ? null
-                      : () => _pausar(habito),
-                  child: Text(l.pausaAccion),
-                ),
-              )
-            else
+            // «Pausar» vive en el Detalle; aquí solo la salida de la pausa.
+            if (!habito.activo)
               TextButton(
                 onPressed: _reanudando == habito.habitoId
                     ? null

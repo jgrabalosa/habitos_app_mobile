@@ -32,43 +32,44 @@ class CabeceraOtroDia extends StatelessWidget {
         : mes[0].toUpperCase() + mes.substring(1);
 
     return AnimatedSize(
-      duration: sinAnimacion
-          ? Duration.zero
-          : const Duration(milliseconds: 200),
+      duration: sinAnimacion ? Duration.zero : AppMovimiento.corto,
       alignment: Alignment.topCenter,
       child: viendoHoy
           ? const SizedBox.shrink()
           : Padding(
               padding: const EdgeInsets.only(bottom: 8),
-              child: Stack(
+              // El mes se centra en el sitio que deja el botón: con letra
+              // grande no se pisan.
+              child: Row(
                 children: [
-                  Center(
+                  Expanded(
                     child: Text(
                       mesMayuscula,
+                      textAlign: TextAlign.center,
+                      maxLines: 2,
+                      overflow: TextOverflow.ellipsis,
                       style: Theme.of(
                         context,
                       ).textTheme.labelLarge?.copyWith(color: t.textMuted),
                     ),
                   ),
-                  Align(
-                    alignment: Alignment.centerRight,
-                    // El mismo botón de la cabecera de antes: 48 de zona táctil
-                    // (Android) y el texto en tinta, 4.61 sobre el rosa en Dulce.
-                    child: FilledButton(
-                      onPressed: onHoy,
-                      style: FilledButton.styleFrom(
-                        backgroundColor: t.primary,
-                        foregroundColor: t.tinta,
-                        padding: const EdgeInsets.symmetric(
-                          horizontal: 14,
-                          vertical: 0,
-                        ),
-                        minimumSize: const Size(0, 32),
-                        tapTargetSize: MaterialTapTargetSize.padded,
-                        textStyle: Theme.of(context).textTheme.labelLarge,
+                  const SizedBox(width: AppSpacing.sm),
+                  // El mismo botón de la cabecera de antes: 48 de zona táctil
+                  // (Android) y el texto en tinta, 4.61 sobre el rosa en Dulce.
+                  FilledButton(
+                    onPressed: onHoy,
+                    style: FilledButton.styleFrom(
+                      backgroundColor: t.primary,
+                      foregroundColor: t.tinta,
+                      padding: const EdgeInsets.symmetric(
+                        horizontal: 14,
+                        vertical: 0,
                       ),
-                      child: Text(l.navHoy),
+                      minimumSize: const Size(0, 32),
+                      tapTargetSize: MaterialTapTargetSize.padded,
+                      textStyle: Theme.of(context).textTheme.labelLarge,
                     ),
+                    child: Text(l.navHoy),
                   ),
                 ],
               ),

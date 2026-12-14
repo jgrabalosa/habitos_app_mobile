@@ -7,6 +7,8 @@ import 'package:google_fonts/google_fonts.dart';
 import 'package:habitos_app_mobile/l10n/app_localizations.dart';
 import 'package:habitos_app_mobile/screens/habito_screen.dart';
 import 'package:habitos_app_mobile/screens/home_shell.dart';
+import 'package:habitos_app_mobile/services/anclas_recorrido.dart';
+import 'package:habitos_app_mobile/services/fase_nori.dart';
 import 'package:habitos_app_mobile/services/recorrido_onboarding.dart';
 import 'package:habitos_app_mobile/widgets/permiso_avisos.dart';
 import 'package:habitos_app_mobile/widgets/regalo_gorro.dart';
@@ -36,6 +38,7 @@ void main() {
     HomeShell.comprobarActualizacion = (_) async {
       comprobaciones++;
     };
+    FaseNori.leerMascota = (_) async => {'fase': 'HUEVO'};
     PermisoAvisos.concedido = () async => false;
     PermisoAvisos.bloqueadoEnAjustes = () async => false;
     PermisoAvisos.pedirYRegistrar = (_) async {
@@ -74,6 +77,8 @@ void main() {
     HabitoScreen.crearHabito = crearOriginal;
     PermisoAvisos.reiniciarParaTest();
     RegaloGorro.reiniciarParaTest();
+    FaseNori.reiniciarParaTest();
+    faseMascotaNotifier.value = null;
     aplicarIdentidadEquipada(identidadInicial.codigo);
   });
 
@@ -110,7 +115,7 @@ void main() {
     WidgetTester tester,
     AppLocalizations l,
   ) async {
-    await tester.tap(find.widgetWithText(ElevatedButton, l.bienvenidaCrear));
+    await tester.tap(find.widgetWithText(FilledButton, l.bienvenidaCrear));
     await asentar(tester);
     await tester.tap(find.text(l.ideasDesdeCero));
     await asentar(tester);
@@ -220,17 +225,30 @@ void main() {
     ) async {
       final l = await textos();
       await montar(tester, onboarding: true);
-      expect(find.text(l.bienvenidaTitulo), findsOneWidget);
+      expect(find.text(l.presentacionTitulo), findsOneWidget);
       await guardarPrimerHabito(tester, l);
 
       // Guardado: la pista está abierta y la tarjeta aún no.
       expect(find.text(l.pistaCheckTitulo), findsOneWidget);
       expect(find.text(l.permisoAvisosTitulo), findsNothing);
 
-      await tester.tap(find.text(l.recFin));
+      // Las anclas de la barra están enganchadas mientras dura la pista.
+      expect(rectDeAncla(AnclasRecorrido.pestanaNori), isNotNull);
+      expect(rectDeAncla(AnclasRecorrido.menu), isNotNull);
+
+      await tester.tap(find.text(l.recSiguiente));
+      await asentar(tester);
+      expect(find.text(l.pistaNoriTitulo), findsOneWidget);
+      await tester.tap(find.text(l.recSiguiente));
+      await asentar(tester);
+      expect(find.text(l.pistaMenuTitulo), findsOneWidget);
+      expect(find.text(l.permisoAvisosTitulo), findsNothing);
+      await tester.tap(find.text(l.recListo));
       await asentar(tester);
       await asentar(tester);
 
+      expect(AnclasRecorrido.pestanaNori.currentContext, isNull);
+      expect(AnclasRecorrido.menu.currentContext, isNull);
       expect(find.text(l.pistaCheckTitulo), findsNothing);
       expect(find.text(l.permisoAvisosTitulo), findsOneWidget);
 
@@ -252,7 +270,7 @@ void main() {
       });
       await montar(tester, onboarding: true);
       await guardarPrimerHabito(tester, l);
-      await tester.tap(find.text(l.recFin));
+      await tester.tap(find.text(l.recSaltar));
       await asentar(tester);
       await asentar(tester);
 

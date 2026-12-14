@@ -16,10 +16,12 @@ const String direccionNorday = 'hola@norday.app';
 enum ApartadoComoFunciona {
   hoy('hoy'),
   diarios('diarios_semanales'),
-  ritmo('ritmo'),
-  puntos('puntos'),
   nori('nori'),
-  tienda('tienda');
+  puntos('puntos'),
+  logros('logros'),
+  ritmo('ritmo'),
+  widget('widget'),
+  cuenta('cuenta');
 
   const ApartadoComoFunciona(this.id);
 
@@ -31,19 +33,23 @@ enum ApartadoComoFunciona {
   String titulo(AppLocalizations l) => switch (this) {
     hoy => l.comoFuncionaHoyTitulo,
     diarios => l.comoFuncionaDiariosTitulo,
-    ritmo => l.comoFuncionaRitmoTitulo,
-    puntos => l.comoFuncionaPuntosTitulo,
     nori => l.comoFuncionaNoriTitulo,
-    tienda => l.comoFuncionaTiendaTitulo,
+    puntos => l.comoFuncionaPuntosTitulo,
+    logros => l.comoFuncionaLogrosTitulo,
+    ritmo => l.comoFuncionaRitmoTitulo,
+    widget => l.comoFuncionaWidgetTitulo,
+    cuenta => l.comoFuncionaCuentaTitulo,
   };
 
   String cuerpo(AppLocalizations l) => switch (this) {
     hoy => l.comoFuncionaHoyCuerpo,
     diarios => l.comoFuncionaDiariosCuerpo,
-    ritmo => l.comoFuncionaRitmoCuerpo,
-    puntos => l.comoFuncionaPuntosCuerpo,
     nori => l.comoFuncionaNoriCuerpo,
-    tienda => l.comoFuncionaTiendaCuerpo,
+    puntos => l.comoFuncionaPuntosCuerpo,
+    logros => l.comoFuncionaLogrosCuerpo,
+    ritmo => l.comoFuncionaRitmoCuerpo,
+    widget => l.comoFuncionaWidgetCuerpo,
+    cuenta => l.comoFuncionaCuentaCuerpo,
   };
 }
 
@@ -66,8 +72,8 @@ Future<void> abrirComoFunciona(
   MaterialPageRoute(builder: (_) => ComoFuncionaScreen(abierto: apartado)),
 );
 
-/// «Cómo funciona»: las reglas de Norday en seis apartados que se despliegan
-/// (uno abierto a la vez), y, abajo, «Ver otra vez la pista».
+/// «Cómo funciona»: las reglas de Norday en ocho apartados, en el orden de la app, que
+/// se despliegan (uno abierto a la vez), y, abajo, «Ver otra vez la guía».
 ///
 /// Las cifras de los textos salen del backend (`ParametrosPremio`,
 /// `MascotaService`): si cambian allí, se cambian en los `comoFunciona…` de
@@ -79,9 +85,10 @@ class ComoFuncionaScreen extends StatefulWidget {
   /// El apartado que arranca desplegado, o `null` para ninguno.
   final ApartadoComoFunciona? abierto;
 
-  /// Vuelve a Hoy y lanza la pista del primer hábito. Sin él, o sin hábitos,
-  /// el botón no sale. Lo llama la pantalla después de cerrarse.
-  final VoidCallback? alVerPista;
+  /// Vuelve a Hoy y lanza la pista; el `bool` es «hay hábitos» (si no se sabe,
+  /// `true`). Sin él, el botón no sale. Lo llama la pantalla después de
+  /// cerrarse.
+  final ValueChanged<bool>? alVerPista;
 
   final CargarHayHabitos cargarHayHabitos;
 
@@ -103,7 +110,9 @@ class ComoFuncionaScreen extends StatefulWidget {
 
 class _ComoFuncionaScreenState extends State<ComoFuncionaScreen> {
   ApartadoComoFunciona? _abierto;
-  bool _hayHabitos = false;
+
+  /// `null` = no se sabe (cargando o sin red).
+  bool? _hayHabitos;
 
   @override
   void initState() {
@@ -113,14 +122,14 @@ class _ComoFuncionaScreenState extends State<ComoFuncionaScreen> {
   }
 
   Future<void> _comprobarHabitos() async {
-    var hay = false;
     try {
-      hay = await widget.cargarHayHabitos(widget.usuarioId);
+      final hay = await widget.cargarHayHabitos(widget.usuarioId);
+      if (mounted) setState(() => _hayHabitos = hay);
     } catch (e) {
-      // Sin red no se sabe: mejor sin botón que una pista sin hábito.
+      // Sin red no se sabe: se queda en null y la pista sale con el círculo
+      // (si no aparece, el recorrido saca su botón para seguir).
       debugPrint('Cómo funciona: no se pudo saber si hay hábitos: $e');
     }
-    if (mounted && hay) setState(() => _hayHabitos = true);
   }
 
   void _alternar(ApartadoComoFunciona a) {
@@ -141,10 +150,11 @@ class _ComoFuncionaScreenState extends State<ComoFuncionaScreen> {
 
   void _verPista() {
     final alVerPista = widget.alVerPista;
+    final hay = _hayHabitos ?? true;
     Navigator.pop(context);
     if (alVerPista != null) {
       // Cuando Hoy ya está a la vista.
-      WidgetsBinding.instance.addPostFrameCallback((_) => alVerPista());
+      WidgetsBinding.instance.addPostFrameCallback((_) => alVerPista(hay));
     }
   }
 
@@ -155,11 +165,17 @@ class _ComoFuncionaScreenState extends State<ComoFuncionaScreen> {
     // Sin backgroundColor: el papel de Dulce lo pone el Scaffold, porque su
     // fondo solo dibuja las burbujas. Transparente, se veía negro.
     return Scaffold(
-      appBar: AppBar(title: Text(l.comoFuncionaTitulo)),
+      extendBodyBehindAppBar: true,
+      appBar: AppBar(
+        backgroundColor: Colors.transparent,
+        elevation: 0,
+        scrolledUnderElevation: 0,
+        title: Text(l.comoFuncionaTitulo),
+      ),
       body: Stack(
         fit: StackFit.expand,
         children: [
-          const Positioned.fill(child: FondoIdentidad()),
+          const Positioned.fill(child: FondoIdentidad.habitacion()),
           SafeArea(
             child: ListView(
               padding: const EdgeInsets.all(AppSpacing.lg),
@@ -182,7 +198,7 @@ class _ComoFuncionaScreenState extends State<ComoFuncionaScreen> {
                       alPulsar: () => _alternar(a),
                     ),
                   ),
-                if (widget.alVerPista != null && _hayHabitos) ...[
+                if (widget.alVerPista != null) ...[
                   const SizedBox(height: AppSpacing.md),
                   SizedBox(
                     width: double.infinity,
@@ -229,6 +245,20 @@ class _Apartado extends StatelessWidget {
     final id = identidad(context);
     final tema = Theme.of(context).textTheme;
     final reducir = MediaQuery.maybeDisableAnimationsOf(context) ?? false;
+    final Widget cuerpo = abierto
+        ? Padding(
+            padding: const EdgeInsets.fromLTRB(
+              AppSpacing.md,
+              0,
+              AppSpacing.md,
+              AppSpacing.md,
+            ),
+            child: Text(
+              apartado.cuerpo(l),
+              style: tema.bodyMedium?.copyWith(color: t.text),
+            ),
+          )
+        : const SizedBox(width: double.infinity);
 
     // La tarjeta de la identidad, no una caja a mano: en Dulce una caja
     // blanca sin el filo a lápiz tapaba las burbujas y parecía un corte. El
@@ -272,26 +302,16 @@ class _Apartado extends StatelessWidget {
                 ),
               ),
             ),
-            AnimatedSize(
-              duration: reducir
-                  ? Duration.zero
-                  : const Duration(milliseconds: 200),
-              alignment: Alignment.topCenter,
-              child: abierto
-                  ? Padding(
-                      padding: const EdgeInsets.fromLTRB(
-                        AppSpacing.md,
-                        0,
-                        AppSpacing.md,
-                        AppSpacing.md,
-                      ),
-                      child: Text(
-                        apartado.cuerpo(l),
-                        style: tema.bodyMedium?.copyWith(color: t.text),
-                      ),
-                    )
-                  : const SizedBox(width: double.infinity),
-            ),
+            // Con «reducir movimiento», sin AnimatedSize: con duración cero
+            // se marca a sí mismo durante su layout (aserción de Flutter).
+            if (reducir)
+              cuerpo
+            else
+              AnimatedSize(
+                duration: AppMovimiento.corto,
+                alignment: Alignment.topCenter,
+                child: cuerpo,
+              ),
           ],
         ),
       ),

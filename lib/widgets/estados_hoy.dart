@@ -13,10 +13,11 @@ import 'identidad_ui.dart';
 /// tarjetas: si el estado vacío fuera genérico, sería lo primero que ve un
 /// usuario nuevo y lo único de la app sin identidad.
 
-/// Silueta de carga. Reutiliza el pulso y los bloques del paquete —el patrón
-/// de skeleton ya existía— pero con la forma real de una fila de Hoy: nombre,
-/// chip, heatmap y check. `SkeletonLista` pinta una tarjeta genérica de dos
-/// líneas, que no se parece a esto y hace que el contenido "salte" al llegar.
+/// Silueta de carga con la forma real de Hoy (T-193a): la tira de la semana,
+/// la tarjeta del ritmo, el antetítulo de la sección y las filas de hábito,
+/// con los mismos rellenos que la lista de `DashboardScreen`. `SkeletonLista`
+/// pinta una tarjeta genérica que no se parece a esto y hace que el contenido
+/// "salte" al llegar.
 class SkeletonHoy extends StatelessWidget {
   final int cantidad;
   final EdgeInsetsGeometry padding;
@@ -24,12 +25,21 @@ class SkeletonHoy extends StatelessWidget {
   const SkeletonHoy({
     super.key,
     this.cantidad = 3,
-    this.padding = const EdgeInsets.fromLTRB(16, 16, 16, 96),
+    // Abajo, la franja de Nori (136), igual que la lista de Hoy (T-193b).
+    this.padding = const EdgeInsets.fromLTRB(
+      16,
+      16,
+      16,
+      // ignore: invalid_use_of_visible_for_testing_member
+      MiniMascota.tamanoNominal + 2 * AppSpacing.ms,
+    ),
   });
 
   @override
   Widget build(BuildContext context) {
     final l = AppLocalizations.of(context)!;
+    final id = identidad(context);
+    final radioCelda = id.forma == FormaIdentidad.chamfer ? 2.0 : AppRadius.sm;
     return Semantics(
       label: l.a11yCargando,
       child: ExcludeSemantics(
@@ -37,23 +47,39 @@ class SkeletonHoy extends StatelessWidget {
           child: ListView(
             padding: padding,
             children: [
-              // La cabecera: título, fecha y el aro del resumen.
+              // La tira: un hueco de 48 a cada lado (las flechas) y siete días.
               Row(
                 children: [
-                  const Expanded(
-                    child: Column(
-                      crossAxisAlignment: CrossAxisAlignment.start,
-                      children: [
-                        SkeletonBox(width: 120, height: 22),
-                        SizedBox(height: 8),
-                        SkeletonBox(width: 180, height: 12),
-                      ],
+                  const SizedBox(width: 48),
+                  ...List.generate(
+                    7,
+                    (_) => Expanded(
+                      child: Column(
+                        children: [
+                          const SkeletonBox(width: 24, height: 12),
+                          const SizedBox(height: AppSpacing.xs),
+                          SkeletonBox(
+                            width: 32,
+                            height: 32,
+                            radius: radioCelda,
+                          ),
+                        ],
+                      ),
                     ),
                   ),
-                  SkeletonBox(width: 64, height: 64, radius: 32),
+                  const SizedBox(width: 48),
                 ],
               ),
-              const SizedBox(height: 24),
+              const SizedBox(height: AppSpacing.ms),
+              // La tarjeta del ritmo.
+              SkeletonBox(height: 48, radius: id.radioSecundario),
+              const SizedBox(height: AppSpacing.md),
+              // El antetítulo de la sección.
+              const Align(
+                alignment: Alignment.centerLeft,
+                child: SkeletonBox(width: 72, height: 12),
+              ),
+              const SizedBox(height: AppSpacing.sm),
               ...List.generate(cantidad, (_) => const _FilaSkeleton()),
             ],
           ),
@@ -72,8 +98,11 @@ class _FilaSkeleton extends StatelessWidget {
     final t = tokens(context);
 
     return Container(
-      margin: const EdgeInsets.only(bottom: 8),
-      padding: const EdgeInsets.all(16),
+      margin: const EdgeInsets.only(bottom: AppSpacing.sm),
+      padding: const EdgeInsets.symmetric(
+        horizontal: AppSpacing.md,
+        vertical: AppSpacing.ms,
+      ),
       decoration: ShapeDecoration(
         // Aunque no haya nada dentro, la silueta ya tiene la forma de la
         // identidad: el salto entre carga y contenido es sólo de contenido.
@@ -88,17 +117,19 @@ class _FilaSkeleton extends StatelessWidget {
               children: [
                 Row(
                   children: [
-                    SkeletonBox(width: 130, height: 15),
-                    SizedBox(width: 8),
-                    SkeletonBox(width: 62, height: 15, radius: 999),
+                    SkeletonBox(width: 20, height: 20),
+                    SizedBox(width: AppSpacing.sm),
+                    SkeletonBox(width: 130, height: 16),
                   ],
                 ),
-                SizedBox(height: 12),
-                SkeletonBox(height: 14),
+                SizedBox(height: AppSpacing.xs),
+                SkeletonBox(width: 96, height: 20, radius: AppRadius.capsula),
+                SizedBox(height: AppSpacing.xs),
+                SkeletonBox(width: 136, height: 16),
               ],
             ),
           ),
-          const SizedBox(width: 12),
+          const SizedBox(width: AppSpacing.ms),
           SkeletonBox(
             width: 44,
             height: 44,
@@ -111,19 +142,26 @@ class _FilaSkeleton extends StatelessWidget {
 }
 
 /// Sin ningún hábito creado todavía. Lo primero que ve un usuario nuevo.
+///
+/// Es el `EstadoVacio` del core, con Nori y un botón para crear el primero.
+/// Va dentro de la lista de Hoy (alto sin límite), por eso lleva alto propio.
 class EstadoVacioHoy extends StatelessWidget {
-  const EstadoVacioHoy({super.key});
+  final VoidCallback alCrear;
+
+  const EstadoVacioHoy({super.key, required this.alCrear});
 
   @override
   Widget build(BuildContext context) {
     final l = AppLocalizations.of(context)!;
-    final t = tokens(context);
 
-    return _PanelEstado(
-      icono: LucideIcons.sprout,
-      colorIcono: t.success,
-      titulo: l.dashVacioTitulo,
-      cuerpo: l.dashVacioCuerpo,
+    return SizedBox(
+      height: 360,
+      child: EstadoVacio(
+        titulo: l.dashVacioTitulo,
+        texto: l.dashVacioCuerpo,
+        textoAccion: l.crearPrimerHabito,
+        alAccion: alCrear,
+      ),
     );
   }
 }
@@ -183,7 +221,7 @@ class _PanelEstado extends StatelessWidget {
         child: Column(
           children: [
             Icon(icono, size: 44, color: colorIcono),
-            const SizedBox(height: 14),
+            const SizedBox(height: AppSpacing.ms),
             Text(
               titulo,
               textAlign: TextAlign.center,
@@ -191,7 +229,7 @@ class _PanelEstado extends StatelessWidget {
                 context,
               ).textTheme.titleLarge?.copyWith(color: t.text),
             ),
-            const SizedBox(height: 6),
+            const SizedBox(height: AppSpacing.xs),
             Text(
               cuerpo,
               textAlign: TextAlign.center,
@@ -234,7 +272,10 @@ class TarjetaTodoHecho extends StatelessWidget {
     return TarjetaIdentidad(
       margen: EdgeInsets.zero,
       child: Padding(
-        padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 18),
+        padding: const EdgeInsets.symmetric(
+          horizontal: 20,
+          vertical: AppSpacing.md,
+        ),
         child: Column(
           children: [
             SizedBox(
@@ -250,7 +291,7 @@ class TarjetaTodoHecho extends StatelessWidget {
                 ],
               ),
             ),
-            const SizedBox(height: 10),
+            const SizedBox(height: AppSpacing.ms),
             Text(
               l.dashTodoHecho,
               textAlign: TextAlign.center,
@@ -288,8 +329,16 @@ class FiguraDelDiaHoy extends StatelessWidget {
 
   const FiguraDelDiaHoy({super.key, required this.total});
 
-  /// Alto del sitio en la lista.
-  static const double alto = 220;
+  /// Alto máximo del sitio en la lista (móvil alto).
+  static const double altoMaximo = 144;
+
+  /// Alto mínimo del sitio (móvil bajo, p. ej. 360×640).
+  static const double altoMinimo = 112;
+
+  /// Alto del sitio según el alto de la pantalla: el 16 %, entre
+  /// [altoMinimo] y [altoMaximo] (T-193b; antes 24 % entre 160 y 220).
+  static double altoPara(double altoPantalla) =>
+      (altoPantalla * 0.16).clamp(altoMinimo, altoMaximo);
 
   /// Si la identidad con este fondo tiene su figura en la lista.
   static bool tieneSitio(FondoIdentidadTipo fondo) =>
@@ -303,6 +352,7 @@ class FiguraDelDiaHoy extends StatelessWidget {
     final l = AppLocalizations.of(context)!;
     final lc = NordayCoreLocalizations.of(context)!;
     final enNeotokyo = fondo == FondoIdentidadTipo.ciudad;
+    final alto = altoPara(MediaQuery.sizeOf(context).height);
     return ValueListenableBuilder<bool>(
       valueListenable: diaCerradoNotifier,
       builder: (context, cerrado, figura) => Semantics(
@@ -314,9 +364,7 @@ class FiguraDelDiaHoy extends StatelessWidget {
             : null,
         child: figura,
       ),
-      child: enNeotokyo
-          ? const LetreroDelDia(alto: alto)
-          : const RamoDelDia(alto: alto),
+      child: enNeotokyo ? LetreroDelDia(alto: alto) : RamoDelDia(alto: alto),
     );
   }
 }

@@ -2,7 +2,7 @@ name: habitos_app_mobile
 description: "A new Flutter project."
 publish_to: 'none'
 
-version: 1.4.0+12
+version: 2.0.0+13
 
 environment:
   sdk: ^3.12.2
@@ -17,7 +17,7 @@ dependencies:
   norday_flutter_core:
     git:
       url: https://github.com/jgrabalosa/norday_flutter_core.git
-      ref: v0.63.0
+      ref: v0.65.0
   intl: any
   cupertino_icons: ^1.0.8
   shared_preferences: ^2.5.5
@@ -53,25 +53,52 @@ flutter:
 flutter_launcher_icons:
   android: "ic_launcher"
   ios: false
-  # Icono adaptativo: el fondo va a sangre y el símbolo se queda en la zona
-  # segura (72dp de 108dp), así que es el launcher quien decide la forma —
-  # círculo, squircle o lo que use el fabricante.
-  adaptive_icon_background: "#0A1628"
-  adaptive_icon_foreground: store/icono_adaptativo_frente.png
-  # El PNG ya viene con la zona segura calculada, así que el inset del 16%
-  # que mete el paquete por defecto sobra: encogería el símbolo dos veces.
+  # Icono adaptativo con Nori (marketing, 4-dic-2026, versión A;
+  # encargos/PEDIDO_APP_2026-12-04_icono-habits.md del proyecto). Tres capas de
+  # 1024 = 108 dp, tal cual: el lanzador enseña los 72 dp centrales y los
+  # recorta con su forma (círculo, squircle o lo que use el fabricante). Para
+  # pasar a la versión B basta con sustituir los tres PNG y regenerar.
+  # **Hasta el 7-ene-2027, con el gorro de Papá Noel** (marketing, D-180;
+  # encargos/PEDIDO_APP_2026-12-08_icono-noel.md): solo cambian el frente y el
+  # legado. Para volver a la A, `icono_nori_frente.png` e
+  # `icono_nori_legado_512.png` en las dos líneas, rehacer el redondo y
+  # regenerar.
+  adaptive_icon_background: store/icono_nori_fondo.png
+  adaptive_icon_foreground: store/icono_noel_frente.png
+  # La silueta para los iconos con tema (Android 13 o posterior). Sin ella,
+  # desde Android 16 QPR2 el móvil se inventa una.
+  adaptive_icon_monochrome: store/icono_nori_monocromo.png
+  # Los PNG ya vienen con la zona segura calculada, así que el inset del 16%
+  # que mete el paquete por defecto sobra: encogería a Nori dos veces.
   adaptive_icon_foreground_inset: 0
-  # Respaldo para Android 7, que no entiende iconos adaptativos. El PNG de
-  # 512 es el que va a sangre; icono_app_1024.png trae esquinas negras.
-  image_path: store/icono_app_512x512.png
+  # Respaldo para Android 7, que no entiende iconos adaptativos: fondo y
+  # figura juntos, los 72 dp centrales, en cuadrado. El redondo
+  # (mipmap-*/ic_launcher_round.png) sale de lo mismo, recortado en círculo.
+  image_path: store/icono_noel_legado_512.png
   min_sdk_android: 24
 
+# La pantalla de arranque: Nori en el centro y la brújula con «Norday» abajo
+# (marketing, 8-dic-2026; encargos/PEDIDO_APP_2026-12-08_arranque.md, T-145).
+# Los PNG van tal cual. `SplashGenerico` (lib/main.dart) pinta lo mismo para
+# que al pasar a la pantalla de carga no salte nada: si se cambia algo aquí,
+# se cambia allí.
 flutter_native_splash:
   color: "0A1628"
-  image: assets/branding/simbolo_negativo.png
+  # El oscuro, igual que el claro. Las imágenes no llevan `_dark`: Android
+  # toma las de siempre cuando no hay versión de noche.
+  color_dark: "0A1628"
+  # Android 7-11: Nori ya recortado en el círculo central (683 px de 1024).
+  image: assets/branding/arranque_centro.png
+  # La marca abajo, 800x320 = 200x80 dp. A 60 dp del borde, como la pone el
+  # sistema en Android 12+ (que no lee este margen), para que se vea igual en
+  # todos.
+  branding: assets/branding/arranque_marca.png
+  branding_bottom_padding: 60
   android_12:
     color: "0A1628"
+    color_dark: "0A1628"
     # Android 12+ ignora `image` y dibuja el icono del launcher salvo que se
-    # le dé uno propio. Este va a 1152x1152 con el símbolo en los 768 px
+    # le dé uno propio. Este va a 1152x1152 con Nori en los 768 px
     # centrales: el sistema recorta el tercio exterior del lienzo.
-    image: store/simbolo_android12.png
+    image: store/arranque_android12.png
+    branding: assets/branding/arranque_marca.png

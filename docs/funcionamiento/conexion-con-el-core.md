@@ -41,7 +41,15 @@ puntos:
    encima del primer hábito, siempre que se mira hoy y la sección no está
    plegada, haya pendientes o no; con el día cerrado se lee «¡Todo hecho!» con
    el nombre de la figura. `FinalDelDiaHoy` solo ocupa sitio en
-   Profundidad.
+   Profundidad. El letrero/ramo mide el 16 % del alto de la pantalla, entre
+   112 y 144 (T-193b; antes 24 % entre 160 y 220): mismo sitio (D-41), menos
+   hueco. **La constelación va detrás del contenido con el día abierto**
+   (justo sobre `FondoIdentidad`, antes del `SafeArea` de las páginas: delante,
+   la fugaz y la línea cruzaban el texto) **y delante con el día cerrado**
+   (`diaCerradoNotifier`): el cierre la necesita por encima de su velo, y su
+   realce oscurece lo de debajo. Una `GlobalKey` (`_claveConstelacion`) la
+   mueve entre los dos sitios sin remontarla, para no perder las estrellas en
+   vuelo.
 7. **El cierre del día** — `HomeShell` monta `CapaCierreDelDia` y
    `DashboardScreen` llama a `mostrarCierreDelDia` al completar lo último del
    día. Sale una vez al día por usuario (fecha guardada en el dispositivo,
@@ -53,8 +61,10 @@ puntos:
    Las páginas y la barra van envueltas en `OcultoAlLectorDuranteCierre`
    (core v0.39.0) para que el lector de pantalla no llegue a lo de debajo
    durante la ceremonia.
-8. **`SplashGenerico.rutaImagen`** — el símbolo de la brújula,
-   `assets/branding/simbolo_negativo.png`.
+8. **`SplashGenerico.rutaImagen`** y **`rutaMarca`** — Nori,
+   `assets/branding/arranque_centro.png` a 288 dp, y la brújula con «Norday»
+   abajo, `assets/branding/arranque_marca.png` a 200 × 80 dp y a 60 dp del
+   borde, sin wordmark: igual que la pantalla del sistema (T-145).
 9. **El grano de papel** — el `builder` del `MaterialApp` (en `main.dart`,
    `envolverConGrano`) pone `GranoPapel` (core v0.45.0) encima de todo;
    solo pinta en Dulce.
@@ -74,3 +84,12 @@ puntos:
     cierre la que salga (gorro, permiso de avisos o «Así fue tu semana»). El seam
     `HomeShell.comprobarActualizacion` (`@visibleForTesting`) lo sustituye en
     los tests (`test/home_shell_actualizacion_test.dart`).
+12. **La pestaña de Nori** — `HomeShell` la rotula con el nombre de
+    `nombreMascotaNotifier` (core, T-115b) o, si es `null` o está en blanco, con
+    «Nori» (`navMascota`). Escucha el aviso con un `ValueListenableBuilder`; no
+    pide la mascota a la red (`test/pestana_nori_test.dart`).
+13. **`CelebracionService.alVerLogros`** (core, T-123d) — `HomeShell` lo pone
+    en cuanto conoce al usuario (`_abrirLogros`, que abre `LogrosScreen`
+    encima de lo que haya con `nordayNavigatorKey`) y lo quita en `dispose`
+    solo si sigue siendo el suyo. Con él puesto, la celebración de un logro
+    enseña «Ver mis logros».

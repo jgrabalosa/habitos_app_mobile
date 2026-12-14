@@ -30,3 +30,13 @@ cometer.
   máquina**: su SHA-1 en Firebase y un cliente OAuth Android propio en Google
   Cloud (Firebase sola no basta). Cada máquina tiene su clave de depuración,
   así que cada una necesita su cliente. Sin eso, se prueba con APK de release.
+- **Lo que solo falla en release no lo ve ningún test** (12-dic-2026, H51):
+  tocar una fila del widget 4×2 no hacía nada en la APK release. R8 había
+  borrado el constructor de `MarcarHabitoAction`, que Glance crea por reflexión
+  (`NoSuchMethodException`). Se vio con `adb logcat -c`, tocar, y
+  `adb logcat -d --pid=$(adb shell pidof com.norday.habitos.prueba)`. Regla:
+  lo que Android o una librería crean por su nombre (acciones de Glance,
+  workers, receptores) lleva su regla en `android/app/proguard-rules.pro`.
+- **`flutter pub get` falla a menudo la primera vez tras cambiar el `ref:` del
+  core** (`package_graph.json … missing`, «Changed N dependencies» con
+  líneas en «-»): `git checkout -- pubspec.lock`, `flutter clean` y otra vez.

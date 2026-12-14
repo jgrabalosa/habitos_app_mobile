@@ -1,0 +1,43 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Vista previa del selector (previewLayout) del 2×1: Nori a la izquierda y
+     «1 / 3» con «hábitos hoy» a la derecha. Cifras de ejemplo: NO es el
+     initialLayout (ahí van los widget_nori_preview*, sin cifras). -->
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    android:layout_width="match_parent"
+    android:layout_height="match_parent"
+    android:orientation="horizontal"
+    android:gravity="center_vertical"
+    android:background="@drawable/widget_preview_fondo"
+    android:padding="4dp">
+
+    <ImageView
+        android:layout_width="32dp"
+        android:layout_height="32dp"
+        android:scaleType="fitCenter"
+        android:src="@drawable/widget_nori_muestra"
+        android:contentDescription="@null" />
+
+    <LinearLayout
+        android:layout_width="0dp"
+        android:layout_height="wrap_content"
+        android:layout_weight="1"
+        android:layout_marginStart="8dp"
+        android:orientation="vertical">
+
+        <TextView
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:text="@string/widget_nori_muestra_fraccion_pequeno"
+            android:textColor="@color/widget_texto"
+            android:textSize="16sp"
+            android:textStyle="bold" />
+
+        <TextView
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:maxLines="1"
+            android:text="@string/widget_nori_habitos_hoy"
+            android:textColor="@color/widget_texto_suave"
+            android:textSize="12sp" />
+    </LinearLayout>
+</LinearLayout>

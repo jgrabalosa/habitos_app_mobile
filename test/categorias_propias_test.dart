@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:google_fonts/google_fonts.dart';
 import 'package:habitos_app_mobile/l10n/app_localizations.dart';
+import 'package:habitos_app_mobile/models/habito.dart';
 import 'package:habitos_app_mobile/screens/habitos_screen.dart';
 import 'package:habitos_app_mobile/services/api_service_habitos.dart';
 import 'package:habitos_app_mobile/widgets/hoja_categoria.dart';
@@ -38,7 +39,19 @@ void main() {
   setUp(() async {
     l = await AppLocalizations.delegate.load(const Locale('es'));
     categorias = [global, propia];
-    HabitosScreen.cargarResumen = (_) async => <Map<String, dynamic>>[];
+    // Con cero hábitos no hay filtros (T-191): un hábito para que sigan.
+    HabitosScreen.cargarResumen = (_) async => [
+      {
+        'habito': Habito.fromJson({
+          'habitoId': 1,
+          'nombre': 'Leer',
+          'frecuencia': 'DIARIO',
+          'meta': 1,
+          'activo': true,
+        }),
+        'totalCompletados': 0,
+      },
+    ];
     HabitosScreen.cargarCategorias = (_) async => categorias;
   });
 
@@ -84,6 +97,42 @@ void main() {
       expect(find.text(l.catBorrar), findsOneWidget);
     });
 
+    testWidgets('las acciones de una propia salen en la hoja de Habits '
+        '(T-190)', (tester) async {
+      await montar(tester);
+      await mantener(tester, '🏠 Casa');
+
+      final hoja = tester.widget<BottomSheet>(find.byType(BottomSheet));
+      expect(hoja.shape, isNull);
+      // El fondo lo resuelve el tema, no la hoja.
+      expect(
+        hoja.backgroundColor,
+        Theme.of(
+          tester.element(find.byType(BottomSheet)),
+        ).bottomSheetTheme.modalBackgroundColor,
+      );
+      expect(hoja.showDragHandle, isTrue);
+    });
+
+    testWidgets('la hoja de categoría nueva es la de Habits (T-190)', (
+      tester,
+    ) async {
+      await montar(tester);
+      await tester.tap(find.byType(ActionChip));
+      await tester.pumpAndSettle();
+
+      final hoja = tester.widget<BottomSheet>(find.byType(BottomSheet));
+      expect(hoja.shape, isNull);
+      // El fondo lo resuelve el tema, no la hoja.
+      expect(
+        hoja.backgroundColor,
+        Theme.of(
+          tester.element(find.byType(BottomSheet)),
+        ).bottomSheetTheme.modalBackgroundColor,
+      );
+      expect(hoja.showDragHandle, isTrue);
+    });
+
     testWidgets('una global no responde al mantener pulsado', (tester) async {
       await montar(tester);
       await mantener(tester, '💪 Salud');
@@ -106,6 +155,24 @@ void main() {
 
       expect(find.text(l.catNuevaEtiqueta), findsOneWidget);
       expect(find.text(l.catGuardar), findsOneWidget);
+    });
+
+    testWidgets('el campo del nombre usa el borde del tema (T-189)', (
+      tester,
+    ) async {
+      await montar(tester);
+      await tester.tap(find.byType(ActionChip));
+      await tester.pumpAndSettle();
+
+      final campo = find.descendant(
+        of: find.byType(BottomSheet),
+        matching: find.byType(InputDecorator),
+      );
+      expect(campo, findsOneWidget);
+      final borde =
+          tester.widget<InputDecorator>(campo).decoration.border
+              as OutlineInputBorder;
+      expect(borde.borderRadius, BorderRadius.circular(AppRadius.sm));
     });
 
     testWidgets('el chip propio anuncia la pista de mantener pulsado', (
