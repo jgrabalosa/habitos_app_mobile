@@ -183,7 +183,7 @@ Para anunciar: nada.
 
 ## 2.0.0 (13) — 19-dic-2026
 
-Estado: preparada, sin publicar. Sale con el core 0.65.0 y el backend de la V33 a la V49 (D-114: un solo PR por repo).
+Estado: aprobada por Google el 14-dic-2026, sin publicar (publicación gestionada: se publica el 19-dic, después del backend de producción). Sale con el core 0.65.0 y el backend de la V33 a la V49 (D-114: un solo PR por repo).
 
 ### Novedades
 
