@@ -552,7 +552,7 @@ void main() {
           const Locale('es'),
         ).aparienciaTitulo;
         expect(find.text(apariencia), findsOneWidget);
-        expect(find.text(l.navColeccion), findsNothing);
+        expect(find.text('Colección'), findsNothing);
 
         await tester.tap(find.text(apariencia));
         await asentar(tester);
@@ -564,7 +564,8 @@ void main() {
     group('interruptor apagado', () {
       setUp(() => HomeShell.pantallaNoriZona = false);
 
-      testWidgets('tiene «Colección» y no «Apariencia»', (tester) async {
+      testWidgets('tiene «Apariencia» también con el interruptor apagado; '
+          'tocarla abre AparienciaScreen', (tester) async {
         final l = await textos();
         await montar(tester);
         await abrirMenu(tester, l);
@@ -572,8 +573,12 @@ void main() {
         final apariencia = lookupNordayCoreLocalizations(
           const Locale('es'),
         ).aparienciaTitulo;
-        expect(find.text(l.navColeccion), findsOneWidget);
-        expect(find.text(apariencia), findsNothing);
+        expect(find.text(apariencia), findsOneWidget);
+        expect(find.text('Colección'), findsNothing);
+
+        await tester.tap(find.text(apariencia));
+        await asentar(tester);
+        expect(find.byType(AparienciaScreen), findsOneWidget);
         await desmontar(tester);
       });
     });

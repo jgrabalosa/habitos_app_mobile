@@ -234,3 +234,11 @@ Estado: publicada en Producción el 15-dic-2026 a las 23:05, al 100 % (aprobada 
 - Todas las hojas de abajo (Minutos, Ritmo, Meta, Categoría, Icono y las acciones de una categoría) salen de una sola función, con la forma, el fondo y la barrita de la identidad; la celda elegible de emojis e iconos comparte forma, y el permiso de avisos del formulario es la tarjeta de Nori de siempre (T-190).
 - Detalle, Formulario, Ideas, Cómo funciona e Invitar llevan el cielo de la identidad con la barra transparente, como Logros y Tienda; el formulario toma la forma de la identidad y sus campos, el borde del tema. «Empieza con una idea» ya no repite el título (T-189).
 - El Menú: entradas más cómodas, iconos neutros, forma de la identidad sin sombra negra, y «Cerrar sesión» pide confirmación. Con una hoja de Nori abierta, atrás solo la cierra (T-188).
+
+## Sin publicar
+
+### Cambios
+
+- El Menú ya no tiene la entrada antigua de Colección: la identidad se cambia en Apariencia (T-260).
+
+Para anunciar: nada.

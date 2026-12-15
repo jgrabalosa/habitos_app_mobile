@@ -62,10 +62,7 @@ void main() {
     final yLogros = y(app.logrosTitulo);
     // Primera entrada tras el filo.
     final yDespuesDelFilo = y(app.invitarMenu);
-    final primera = find.text(core.aparienciaTitulo).evaluate().isNotEmpty
-        ? core.aparienciaTitulo
-        : app.navColeccion;
-    final yPrimera = y(primera);
+    final yPrimera = y(core.aparienciaTitulo);
 
     expect(yPrimera, lessThan(yTienda));
     expect(yTienda, lessThan(yLogros));
