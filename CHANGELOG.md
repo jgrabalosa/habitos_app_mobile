@@ -181,9 +181,9 @@ Estado: publicada en Producción el 23-nov-2026 a las 12:24, al 100 % (la primer
 
 Para anunciar: nada.
 
-## 2.0.0 (13) — 19-dic-2026
+## 2.0.0 (13) — 15-dic-2026
 
-Estado: preparada, sin publicar. Sale con el core 0.65.0 y el backend de la V33 a la V49 (D-114: un solo PR por repo).
+Estado: publicada en Producción el 15-dic-2026 a las 23:05, al 100 % (aprobada por Google el 14-dic, con publicación gestionada), con el backend `06285fd` (V34 a V49) desplegado a las 22:57 y el arte del cuarto y de las comidas en producción. Con el core 0.65.0. La versión mínima sube a 13 (23:08): la actualización es obligatoria.
 
 ### Novedades
 
@@ -237,8 +237,12 @@ Estado: preparada, sin publicar. Sale con el core 0.65.0 y el backend de la V33 
 
 ## Sin publicar
 
+### Cambios
+
+- El Menú ya no tiene la entrada antigua de Colección: la identidad se cambia en Apariencia (T-260).
+
 ### Arreglos
 
-- Abrir la app desde fuera con un enlace que no conoce ya no deja un error en Crashlytics; se ignora y se apunta para saber de dónde viene.
+- Abrir la app desde fuera con un enlace que no conoce ya no deja un error en Crashlytics; se ignora y se apunta para saber de dónde viene (T-259).
 
 Para anunciar: nada.

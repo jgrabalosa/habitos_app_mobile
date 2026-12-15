@@ -60,14 +60,13 @@ void main() {
       findsOneWidget,
     );
     expect(find.text('Cerrar sesión'), findsNothing);
-    final yColeccion = tester
+    final yLogros = tester
         .getTopLeft(
-          // «Logros» está siempre en el menú; «Colección» se cambia por
-          // «Apariencia» con pantallaNoriZona, así que no sirve de referencia.
+          // «Logros» está siempre en el menú y va después de «Guarda a Nori».
           find.text(lookupAppLocalizations(const Locale('es')).logrosTitulo),
         )
         .dy;
-    expect(tester.getTopLeft(guarda).dy, lessThan(yColeccion));
+    expect(tester.getTopLeft(guarda).dy, lessThan(yLogros));
   });
 
   testWidgets('cuenta normal: sin «Guarda a Nori» y con «Cerrar sesión»', (

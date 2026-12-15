@@ -27,7 +27,7 @@ párrafo de este fichero.
   `test/postal_exportar_test.dart`, que solo corre con
   `--dart-define=EXPORTAR_POSTAL=true` y deja los PNG en `build/postal/`). El panel del menú es la función suelta
   `mostrarMenuShell`, para poder probar sus entradas sin montar las
-  pestañas. Primer grupo: Apariencia (o Colección), Tienda y Mis logros
+  pestañas. Primer grupo: Apariencia, Tienda y Mis logros
   (D-93: la entrada principal a Logros será la copa del cuarto). El alta
   nueva arranca en `HomeShell`: `PresentacionNori` (T-194,
   `widgets/presentacion_nori.dart`, antes `Bienvenida`: una `TarjetaNovedad`
@@ -327,10 +327,10 @@ párrafo de este fichero.
   `pausarHabito`: con ella, «Ir a la tienda» sin pausas abre el escaparate en
   «Comida y pausas» (`pestanaInicial: PestanaTienda.comida`); sin ella, la
   tienda de hoy (T-147).
-  Con el mismo interruptor, el Menú cambia «Colección» por «Apariencia» (la
-  pantalla del core para cambiar de identidad; T-070b): encendido, «Apariencia»
-  ocupa el sitio de «Colección» y abre `AparienciaScreen`; apagado, Colección,
-  como hasta ahora. Colección se borra después de la salida.
+  El Menú enseña siempre «Apariencia» (la pantalla del core para cambiar de
+  identidad; T-070b), con el interruptor encendido o apagado, y abre
+  `AparienciaScreen`. Colección se retiró con T-260; la pantalla del core la
+  quita T-262.
 - `models/` — `iconos_habito.dart` (el catálogo de 27 iconos de hábito, código
   → `LucideIcons`; `iconoDeHabito(codigo)` da `sparkles` si el código es nulo
   o desconocido, y `nombreIconoHabito` el nombre traducido para el lector de
