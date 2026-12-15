@@ -2,11 +2,9 @@
 
 App Android de **Norday Habits**, la app de hábitos del ecosistema **Norday**.
 En Producción en Google Play (`com.norday.habitos`) desde el 22-oct-2026; la
-última publicada, 1.4.0 (12), el 23-nov-2026, con el core v0.62.0 (`main` ya
-apunta a v0.63.0). **La 2.0** (el cuarto de Nori, la tienda nueva, el widget, el
-invitado) está entera en la rama `wip-prueba-4dic` y sale con el core v0.65.0;
-lo que sigue describe la 2.0. Sale sin «Empezar sesión», que llegará cuando
-Norday Focus esté en Producción.
+última publicada, **2.0.0 (13), el 15-dic-2026**, con el core v0.65.0 (el
+cuarto de Nori, la tienda nueva, el widget, el invitado). Sale sin «Empezar
+sesión», que llegará cuando Norday Focus esté en Producción.
 
 ## Qué hace
 

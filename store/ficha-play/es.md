@@ -1,6 +1,6 @@
 # Ficha de Google Play: español
 
-_Copiada de Play Console («Ficha de Play Store predeterminada») el 22-nov-2026, tal como está publicada, con Nori en masculino (D-9; corregido el 22-nov: Play Console aún dice «compañera», «adulta» y «aliméntala»). Es la fuente única: si cambia aquí, se pega en Play Console, y al revés. Las traducciones (`en-US.md`, `pt-PT.md`) siguen esta misma estructura (T-062)._
+_Igual que Play Console («Ficha de Play Store predeterminada») desde el 14-dic-2026: los tres idiomas, con «monedas» y Nori en masculino, enviados y aprobados ese día; la descripción breve en español se copió de Play, que era más nueva. Es la fuente única: si cambia aquí, se pega en Play Console, y al revés. Las traducciones (`en-US.md`, `pt-PT.md`) siguen esta misma estructura (T-062)._
 
 ## Nombre
 
@@ -8,7 +8,7 @@ Norday Habits: Hábitos diarios
 
 ## Descripción breve
 
-Seguimiento de hábitos sin presión, con Nori: una mascota que crece contigo
+Hábitos sin rachas: fallar un día no borra tu progreso. Con Nori
 
 ## Descripción completa
 
