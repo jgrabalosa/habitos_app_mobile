@@ -326,7 +326,7 @@ párrafo de este fichero.
   El Menú enseña siempre «Apariencia» (la pantalla del core para cambiar de
   identidad; T-070b), con el interruptor encendido o apagado, y abre
   `AparienciaScreen`. Colección se retiró con T-260; la pantalla del core la
-  quita T-261.
+  quita T-262.
 - `models/` — `iconos_habito.dart` (el catálogo de 27 iconos de hábito, código
   → `LucideIcons`; `iconoDeHabito(codigo)` da `sparkles` si el código es nulo
   o desconocido, y `nombreIconoHabito` el nombre traducido para el lector de
