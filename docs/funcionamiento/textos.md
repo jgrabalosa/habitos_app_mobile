@@ -10,8 +10,8 @@ clases**, y los dos delegados conviven en `MaterialApp`:
 - Lo genérico → los `core_*.arb` del paquete, con
   `NordayCoreLocalizations.of(context)!`.
 
-Ocho claves viven duplicadas a propósito porque las usan los dos lados
-(`comunContinuar`, `logrosTitulo`, `navColeccion`, `navHoy`, `cancelar`,
+Siete claves viven duplicadas a propósito porque las usan los dos lados
+(`comunContinuar`, `logrosTitulo`, `navHoy`, `cancelar`,
 `perfilTitulo`, `plantillaBeberAgua`, `dashCompletados`).
 `comunContinuar` solo la usa el core y `dashCompletados` solo la app.
 `logrosTitulo` no vale lo mismo: «Mis logros» en el menú de la app y «Logros»
