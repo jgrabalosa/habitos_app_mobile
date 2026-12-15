@@ -126,10 +126,10 @@ el resto, en `docs/funcionamiento/textos.md`.
 
 ## Tocar el paquete y compilar
 
-- **Core fijado por tag: `main`, `v0.63.0`**; la 2.0 se prueba con el core por
-  commit en la rama `wip-prueba-4dic` (nunca se mergea) y sale con `v0.65.0`
-  (`resolved-ref` en el `pubspec.lock`, que se versiona; del lock, solo las
-  líneas del core). Cambiarlo es un procedimiento de varios pasos:
+- **Core fijado por tag: `v0.65.0`** (la 2.0, publicada el 15-dic-2026;
+  `resolved-ref` en el `pubspec.lock`, que se versiona; del lock, solo las
+  líneas del core). Una versión siguiente se prueba con el core por commit en
+  una rama `wip-prueba-<fecha>` (nunca se mergea). Cambiarlo es un procedimiento de varios pasos:
   `docs/procedimientos/tocar-el-paquete.md`. `pubspec_overrides.yaml` (rama
   del core sin tag) no se commitea.
 - **`--flavor` siempre.** `produccion` es la de Play (`com.norday.habitos`).
