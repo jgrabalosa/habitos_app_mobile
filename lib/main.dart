@@ -16,6 +16,7 @@ import 'orientacion.dart';
 import 'services/crashlytics_service.dart';
 import 'services/marcar_desde_widget.dart';
 import 'services/medir_widget_nori.dart';
+import 'services/rutas_externas.dart';
 import 'services/widget_habits.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 import 'screens/home_shell.dart';
@@ -79,6 +80,9 @@ void main() async {
   await Firebase.initializeApp();
   // Lo primero tras Firebase: si algo de lo de abajo revienta, ya hay red.
   await CrashlyticsService.inicializar();
+  // Antes de runApp: el primer observer registrado gana, y el del MaterialApp
+  // se registra con runApp. Si fuera después, este no llegaría a verlo.
+  registrarRutasExternas();
   // El widget ya está iniciado (arriba) y Firebase listo: se mide si abre la
   // app y si está añadido. Sin esperar: no retrasa el primer frame.
   unawaited(MedirWidgetNori.alArrancar());

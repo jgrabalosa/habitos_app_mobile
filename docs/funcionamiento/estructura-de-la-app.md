@@ -269,7 +269,11 @@ párrafo de este fichero.
   `textMuted`, y no cambia al completarse. El porqué, en
   `docs/decisiones/0001-catalogo-iconos-habito.md`.
 - `services/` — `ApiServiceHabitos`, `AnalyticsHabitos`,
-  `CrashlyticsService`, la pista de Hoy tras el primer hábito
+  `CrashlyticsService`, `rutas_externas.dart` (un observer que `main()`
+  registra antes de `runApp`, para que gane al del `MaterialApp`: ignora los
+  intents con datos que Android manda con la app abierta, sin navegar, y los
+  apunta en Crashlytics como no fatal `RutaExternaIgnorada` con la URI),
+  la pista de Hoy tras el primer hábito
   (`recorrido_onboarding.dart`, y `anclas_recorrido.dart`, que hoy tiene una
   sola ancla: el check del hábito),
   `descubrimiento_detalle.dart` (si el usuario ya entró alguna vez en un
