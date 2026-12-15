@@ -241,4 +241,8 @@ Estado: publicada en Producción el 15-dic-2026 a las 23:05, al 100 % (aprobada 
 
 - El Menú ya no tiene la entrada antigua de Colección: la identidad se cambia en Apariencia (T-260).
 
+### Arreglos
+
+- Abrir la app desde fuera con un enlace que no conoce ya no deja un error en Crashlytics; se ignora y se apunta para saber de dónde viene (T-259).
+
 Para anunciar: nada.
