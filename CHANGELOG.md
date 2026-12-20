@@ -1,8 +1,8 @@
 # Norday Habits — Historial de cambios
 
-## 2.1.0 (14) — sin publicar
+## 2.1.0 (14) — 20-dic-2026
 
-Estado: lista para Play; falta publicarla (y antes, el backend de producción a la V51). Con el core 0.73.0.
+Estado: publicada en Producción el 20-dic-2026 a las 22:30, al 100 % (aprobada por Google el mismo día, con publicación gestionada), con el backend `6447763` (V50 y V51) desplegado a las 20:39. Con el core 0.73.0. La versión mínima sigue en 13: no obliga a actualizar.
 
 ### Cambios
 
