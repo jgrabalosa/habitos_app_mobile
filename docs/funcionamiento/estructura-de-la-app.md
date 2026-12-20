@@ -216,13 +216,13 @@ Medición `como_funciona_<id>`. **Todo `AyudaCampo` de `lib/` lleva `id`**
 El icono es Nori, de marketing: tres capas de 1024 sin margen
 (`icono_nori_frente.png`, `_fondo.png`, `_monocromo.png`), el cuadrado para
 Android 7 (`icono_nori_legado_512.png`) y el redondo (`ic_launcher_round`, a
-mano: `flutter_launcher_icons` no lo genera). **Hasta el 7-ene-2027 lleva el
-gorro** (`icono_noel_frente.png` e `icono_noel_legado_512.png` en el
-`pubspec.yaml`; fondo y monocromo, los de siempre). Volver: esas dos líneas a
-`icono_nori_*`, `dart run flutter_launcher_icons` y rehacer el redondo desde el
-legado de 512 (reducido con Lanczos, con una máscara circular dibujada a 4× y
-reducida igual). Cambiar de diseño es lo mismo con los tres PNG nuevos y el
-cuadrado rehecho.
+mano: `flutter_launcher_icons` no lo genera). **La 2.0 y la 2.1.0 llevaron el
+gorro de Papá Noel** (`icono_noel_frente.png` e `icono_noel_legado_512.png`, que
+se quedan en `store/`; fondo y monocromo, los de siempre); la 2.1.1 ya no. Para
+otra Navidad: esas dos líneas del `pubspec.yaml` a `icono_noel_*`, `dart run
+flutter_launcher_icons` y rehacer el redondo desde el legado de 512 (reducido con
+Lanczos, con una máscara circular dibujada a 4× y reducida igual). Cambiar de
+diseño es lo mismo con los tres PNG nuevos y el cuadrado rehecho.
 
 El arranque: Nori en el centro y la brújula con «Norday» abajo, sobre
 `#0A1628`: `store/arranque_android12.png`, `assets/branding/arranque_centro.png`

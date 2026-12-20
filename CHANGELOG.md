@@ -2,19 +2,13 @@
 
 ## Sin publicar
 
-En la rama `wip-habits-arreglos`.
+## 2.1.1 (15) — sin publicar
 
-### Arreglos
-
-- Sin conexión, la pestaña Hábitos ya no dice «Aún no tienes hábitos»: dice que no los ha podido cargar y deja reintentar.
-- En el detalle de un hábito, la fecha de cada registro se lee «24 dic 2026».
-- TalkBack dice qué hace cada botón de icono y lee los días del calendario del detalle.
-- La rueda de los minutos sale con la letra de tu identidad, y no con la del móvil.
-
-En la rama `wip-habits-comun`, encima de la anterior. Necesita el core siguiente al 0.76.0 (rama `wip-core-comun`).
+Estado: en preparación, para publicarla hacia el 7-ene-2027, cuando acabe la Navidad. Con el core 0.78.0. No necesita nada nuevo del backend.
 
 ### Cambios
 
+- El icono vuelve a ser Nori sin el gorro de Papá Noel (D-97).
 - Abre al momento, aunque la red vaya mal: entra con lo que ya sabe tu móvil y se pone al día por detrás (D-157).
 - Una llegada más limpia: al elegir el aspecto entras sin la ventana de premio, y «¿Cómo nos conociste?» espera a otro día, con «Saltar» siempre a la vista (D-157).
 - Los logros sueltos llevan a Nori en vez de un trofeo, y los de una serie, su medalla. «Ver mis logros» lleva al logro que se celebra.
@@ -25,6 +19,13 @@ En la rama `wip-habits-comun`, encima de la anterior. Necesita el core siguiente
 - La pestaña elegida de la barra de abajo se marca con una pastilla, como en Norday Focus (D-158).
 - En Profundidad, el cielo ya no lleva estrellas grandes debajo del texto (D-158).
 - Una contraseña nueva pide 8 caracteres o más. Cambiarla ya no te saca de la app, y cambiar el correo pide la contraseña.
+
+### Arreglos
+
+- Sin conexión, la pestaña Hábitos ya no dice «Aún no tienes hábitos»: dice que no los ha podido cargar y deja reintentar.
+- En el detalle de un hábito, la fecha de cada registro se lee «24 dic 2026».
+- TalkBack dice qué hace cada botón de icono y lee los días del calendario del detalle.
+- La rueda de los minutos sale con la letra de tu identidad, y no con la del móvil.
 
 ## 2.1.0 (14) — 20-dic-2026
 
