@@ -240,6 +240,9 @@ Estado: publicada en Producción el 15-dic-2026 a las 23:05, al 100 % (aprobada 
 ### Cambios
 
 - El Menú ya no tiene la entrada antigua de Colección: la identidad se cambia en Apariencia (T-260).
+- «¿Cómo me has encontrado?»: una pregunta de un toque, una sola vez, tras la presentación de Nori (o al abrir la app, si ya la usabas). Se puede saltar (D-132).
+- La valoración en Google Play se pide una sola vez: tras tu primer día completado o, desde tu tercer día, tras el primer hábito del día. Antes, hasta tres veces (D-132).
+- Los sonidos de logro y de completar suenan a la mitad y el modo silencio los calla (core 0.70).
 
 ### Arreglos
 

@@ -60,7 +60,6 @@ void main() {
   final identidadInicial = identidadEquipadaNotifier.value;
   final usuarioOriginal = DashboardScreen.cargarUsuario;
   final hoyOriginal = DashboardScreen.cargarHoy;
-  final resenaOriginal = DashboardScreen.solicitarResena;
   final completarOriginal = PanelMinutos.completar;
   final registrosOriginal = PanelMinutos.registros;
   final menuOriginal = PostalCierre.menu;
@@ -109,7 +108,7 @@ void main() {
       }
       return hoy;
     };
-    DashboardScreen.solicitarResena = () async => peticionesResena++;
+    ValoracionPlay.solicitar = () async => peticionesResena++;
     PanelMinutos.registros = (_) async => const [];
     PanelMinutos.completar =
         (
@@ -134,7 +133,7 @@ void main() {
     aplicarIdentidadEquipada(identidadInicial.codigo);
     DashboardScreen.cargarUsuario = usuarioOriginal;
     DashboardScreen.cargarHoy = hoyOriginal;
-    DashboardScreen.solicitarResena = resenaOriginal;
+    ValoracionPlay.solicitar = () async {};
     PanelMinutos.completar = completarOriginal;
     PanelMinutos.registros = registrosOriginal;
     PostalCierre.menu = menuOriginal;

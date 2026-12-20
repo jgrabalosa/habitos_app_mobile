@@ -22,7 +22,6 @@ void main() {
 
   final usuarioOriginal = DashboardScreen.cargarUsuario;
   final hoyOriginal = DashboardScreen.cargarHoy;
-  final resenaOriginal = DashboardScreen.solicitarResena;
   final eventoOriginal = DashboardScreen.registrarResenaPedida;
   final invitadoOriginal = DashboardScreen.esInvitado;
   final guardaOriginal = DashboardScreen.mostrarGuardaANori;
@@ -62,7 +61,7 @@ void main() {
     OfertaWidgetNori.mostrarHoja = hojaFalsa;
     DashboardScreen.cargarUsuario = () async => {'usuarioId': 7};
     DashboardScreen.cargarHoy = _hoyDelServidor(() => minutosEnviados);
-    DashboardScreen.solicitarResena = () async {};
+    ValoracionPlay.solicitar = () async {};
     DashboardScreen.registrarResenaPedida = (_) async {};
     DashboardScreen.esInvitado = () async => false;
     DashboardScreen.mostrarGuardaANori = (context, origen) async {
@@ -97,7 +96,7 @@ void main() {
     OfertaWidgetNori.reiniciarParaTest();
     DashboardScreen.cargarUsuario = usuarioOriginal;
     DashboardScreen.cargarHoy = hoyOriginal;
-    DashboardScreen.solicitarResena = resenaOriginal;
+    ValoracionPlay.solicitar = () async {};
     DashboardScreen.registrarResenaPedida = eventoOriginal;
     DashboardScreen.esInvitado = invitadoOriginal;
     DashboardScreen.mostrarGuardaANori = guardaOriginal;
@@ -243,7 +242,9 @@ void main() {
 
   testWidgets('primer cierre sin otra hoja: sale la del widget con cierre_dia '
       'y ahora no, y se marca', (tester) async {
-    prefs(diasUso: 5);
+    // Sin otra hoja: la valoración de Play ya se pidió en este móvil (si no,
+    // saldría ella en este cierre, D-132).
+    prefs(diasUso: 5, extra: {ValoracionPlay.claveHecha: true});
     await montar(tester);
     await completarElDia(tester);
 

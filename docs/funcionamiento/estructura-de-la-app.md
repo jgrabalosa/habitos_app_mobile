@@ -124,7 +124,7 @@ párrafo de este fichero.
   hábitos.** No pide nada al backend: se comparte igual sin red. Evento
   `cierre_compartido` (`identidad` y `total_habitos`), salvo que se cancele el
   menú. Seams de test: `PostalCierre.menu` y `PostalCierre.medir`. Ese día no
-  se pide la reseña (ver abajo).
+  se pide la valoración de Play (ver abajo).
 - **Compartir mi Nori** (T-063b): `home_shell.dart` pasa
   `alCompartir: (datos) => PostalNori.compartir(context, datos)` a
   `MascotaScreen`. `PostalNori` (`services/postal_nori.dart`) sigue el modelo
@@ -137,23 +137,47 @@ párrafo de este fichero.
   `RenderImage` tiene `image == null`, con plazo de 6 s (pasado, captura con
   lo que haya). Evento `nori_compartido` (`identidad` y `fase`), salvo menú
   cancelado. Seams: `PostalNori.menu` y `PostalNori.medir`.
-- **La reseña de Play (In-App Review)** se pide justo después de la ceremonia
-  del cierre del día, nunca a mitad del día. `DashboardScreen` cuenta los días
-  de uso (distintos días en que se completa un hábito; `resena_dias_uso` y
-  `resena_ultima_fecha`) antes de `_cerrarDia`; al llegar a un hito de
-  `_hitosResena` (`[3, 15, 30]`, como mucho tres veces en la vida) solo guarda
-  `resena_pendiente`, y `_cerrarDia` la pide y la borra tras
-  `mostrarCierreDelDia`. Si no hay ceremonia (día ya cerrado, pista de Hoy
-  abierta) no se pide y la marca sigue. Sin preguntas previas, sin botón y sin
-  nada encima de la tarjeta (normas de Google). Justo antes de pedirla se
-  registra el evento `resena_pedida` (`AnalyticsHabitos.resenaPedida`) con
-  `hito` (3, 15 o 30): el último de `_hitosResena` que no pasa de los días de
-  uso, porque puede pedirse días después de llegar al hito. Solo dice que se
-  pidió: Google no cuenta si enseñó el diálogo ni si el usuario puntuó. Los
-  seams de test son `DashboardScreen.solicitarResena` y
-  `DashboardScreen.registrarResenaPedida`. El día que se comparte el cierre (T-043)
-  no se pide (ni se registra el evento) y `resena_pendiente` se queda para el
-  siguiente cierre.
+- **La valoración de Play (In-App Review, D-132)**, **una sola vez por
+  móvil**: la marca (`valoracion_play_pedida`) y la llamada a Google son del
+  core (`ValoracionPlay.pedirSiToca`, core 0.71.0); el momento, de
+  `DashboardScreen`. Dos momentos, el que llegue antes:
+  1. **Tras la ceremonia del cierre del día** (`_cerrarDia` →
+     `_pedirValoracion('cierre')`): el primer día completado. Si ese día sale
+     «Guarda a Nori» del invitado o se comparte el cierre (T-043), no se pide:
+     espera al siguiente cierre o check.
+  2. **Desde el tercer día de uso, tras su primer check del día.** Los días de
+     uso son días distintos con algún hábito completado (`resena_dias_uso` y
+     `resena_ultima_fecha`, que cuenta el primer check de cada día en
+     `_registrarDiaDeUso`). Desde el tercero, ese check pone
+     `resena_pendiente`, y se pide al final de la secuencia del check
+     (`_trasCompletar` → `_pedirValoracionPendiente`) **si no ha salido otro
+     modal** (un logro, el cierre) ni nada aplazado; si no, en el siguiente
+     check sin modal o en el cierre. Si ese día no marca nada, el siguiente que
+     marque. Una `resena_pendiente` que dejaran puesta los hitos de antes (3,
+     15 y 30, hasta la 2.0) también vale.
+  Quien ya usaba Habits (más de 3 días) la verá una vez con la regla nueva
+  (pregunta 3 de D-132, «sí»): la marca del core es nueva. Sin preguntas
+  previas, sin botón y sin nada encima de la tarjeta (normas de Google). Si el
+  core la pide en ese momento, se registra `resena_pedida`
+  (`AnalyticsHabitos.resenaPedida`) con `momento` (`cierre` o `check`; hasta
+  la 2.0, `hito`). Solo dice que se pidió: Google no cuenta si enseñó la
+  tarjeta ni si el usuario puntuó. Seams de test: `ValoracionPlay.solicitar`
+  (del core; `test/flutter_test_config.dart` la deja sin hacer nada en todos
+  los tests) y `DashboardScreen.registrarResenaPedida`. Tests:
+  `test/valoracion_play_test.dart`.
+- **«¿Cómo nos conociste?» (D-132)**: la pantalla del core («¿Cómo me has
+  encontrado?», nueve opciones de un toque y «Saltar»), una vez por móvil (la
+  marca, `como_nos_conociste_hecho`, es del core). En el alta nueva,
+  `_empezarAltaNueva` (`home_shell.dart`) la enseña tras `PresentacionNori` y
+  antes del formulario del primer hábito. A quien ya usaba la app, al abrirla
+  (`_alEntrar`, sin el recorrido activo): esa apertura va sola, sin el gorro,
+  el permiso ni «Así fue tu semana» (sí el aviso de versión nueva, que no es
+  una tarjeta). La respuesta, también «Saltar» (`SALTADO`), va suelta al
+  backend (`POST /api/como-nos-conociste`, V51), sin la cuenta; si no llega,
+  se reintenta en cada apertura. Seam: `HomeShell.preguntarComoNosConociste`
+  (apagada en todos los tests por `test/flutter_test_config.dart`; la de
+  verdad, `HomeShell.preguntarDelCore`). Tests:
+  `test/home_shell_como_nos_conociste_test.dart`.
 - **Los avisos «Guarda a Nori» del invitado** (T-107h, en `DashboardScreen`):
   dos avisos suaves con la hoja del core (`GuardaANori.mostrar`; siempre se
   cierra con «Más tarde» y no se insiste). Solo si la sesión es de un invitado
@@ -161,8 +185,8 @@ párrafo de este fichero.
   escribe ninguna marca.
   1. **Primer día completo** (`origen: 'primer_dia'`): en `_cerrarDia`, tras la
      ceremonia y solo si no se compartió el cierre. Va **en lugar de** la
-     reseña pendiente, que se queda para el siguiente cierre (como el día que
-     se comparte). Marcas: `muro_primer_dia_visto` y `muro_primer_dia_fecha`
+     valoración de Play, que espera al siguiente cierre o check (como el día
+     que se comparte). Marcas: `muro_primer_dia_visto` y `muro_primer_dia_fecha`
      (hoy, `AAAA-MM-DD`), puestas antes de abrir la hoja.
   2. **Nori sale del huevo o 3 días de uso** (`origen: 'huevo'` o
      `'tres_dias'`): una sola vez (`muro_huevo_visto`, puesta antes de abrir).
@@ -444,8 +468,10 @@ con `_secuenciaEnCurso` a `true`.
 - **No cuentan como modal**: la animación de puntos y el `SnackBar` del extra
   de la semana.
 - **El cierre del día** cuenta como uno solo con su hoja de después (la
-  ceremonia y, como mucho, una hoja: compartir, primer día, reseña, huevo o
-  widget).
+  ceremonia y, como mucho, una hoja: compartir, primer día, valoración de
+  Play, huevo o widget).
+- **La valoración de Play tras un check** (D-132) solo se pide si el check no
+  trae logro ni cierra el día y no había nada aplazado.
 - **La pista `extra_semana`** solo se pide si el check no trae logro ni cierra
   el día.
 - **Si hay logro y el check cierra el día**: solo sale el logro;
@@ -615,8 +641,8 @@ anclaje son del core. Lo que decide esta app es **dónde y cuándo** sale, en
 - **Primer cierre del día**: una vez, con origen `cierre_dia` y «Ahora no».
   Sale al final de `_cerrarDia` (`dashboard_screen.dart`), y solo si en ese
   cierre no ha salido ya otra hoja (`hojaAbierta`): la del primer día del
-  invitado, la de Huevo o la reseña. Si ya salió alguna, espera al siguiente
-  cierre.
+  invitado, la de Huevo o la valoración de Play. Si ya salió alguna, espera
+  al siguiente cierre.
 - **Tarjeta «Así fue tu semana»**: un enlace discreto que abre la hoja con
   origen `semana` y «Ahora no». Sale una vez.
 
@@ -631,7 +657,8 @@ A quien ya tiene el widget (`WidgetNori.tieneWidget()`) no se le ofrece ni en el
 cierre ni en la semana. El Menú, sí.
 
 **Por qué no pisa a los otros avisos.** Un cierre puede traer varias hojas
-(el primer día del invitado, la reseña, la de Huevo). Solo se abre una: las
+(el primer día del invitado, la valoración de Play, la de Huevo). Solo se
+abre una: las
 demás tienen prioridad y, si una sale, la del widget no se pide en ese cierre ni
 se marca. Así no se apilan tres hojas seguidas, y la del widget no se pierde: se
 ofrece en el cierre siguiente, porque su marca no se ha puesto.

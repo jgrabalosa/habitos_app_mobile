@@ -11,7 +11,6 @@ import '../services/oferta_widget_nori.dart';
 import '../services/postal_cierre.dart';
 import '../services/app_refresh.dart';
 import 'package:flutter/services.dart';
-import 'package:in_app_review/in_app_review.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 import '../models/habito.dart';
 import '../models/hoy.dart';
@@ -110,14 +109,11 @@ class DashboardScreen extends StatefulWidget {
   static Future<Map<String, dynamic>> Function(int habitoId, {String? fecha})
   completarHabito = _completarConLaRed;
 
-  /// Seam de test: lo que pide la reseña de Play. Por defecto, In-App Review.
+  /// Seam de test: el evento `resena_pedida` con su momento (`cierre` o
+  /// `check`). Por defecto, Analytics. La tarjeta de Google la abre el core
+  /// (`ValoracionPlay`; en los tests, `ValoracionPlay.solicitar`).
   @visibleForTesting
-  static Future<void> Function() solicitarResena = _resenaConInAppReview;
-
-  /// Seam de test: el evento `resena_pedida` con su hito. Por defecto,
-  /// Analytics.
-  @visibleForTesting
-  static Future<void> Function(int hito) registrarResenaPedida =
+  static Future<void> Function(String momento) registrarResenaPedida =
       AnalyticsHabitos.resenaPedida;
 
   /// Seam de test: si la sesión es de un invitado. En producción, el core.
@@ -166,16 +162,6 @@ Future<Map<String, dynamic>> _completarConLaRed(
   String? fecha,
 }) => ApiServiceHabitos.completarHabito(habitoId, fecha: fecha);
 
-Future<void> _resenaConInAppReview() async {
-  final InAppReview inAppReview = InAppReview.instance;
-  if (await inAppReview.isAvailable()) {
-    // `requestReview()` no dice si se mostró el diálogo ni si el usuario
-    // valoró —Google aplica su propia cuota y calla—, así que los reintentos
-    // de los hitos siguientes van a ciegas a propósito.
-    await inAppReview.requestReview();
-  }
-}
-
 class _DashboardScreenState extends State<DashboardScreen>
     with TickerProviderStateMixin {
   /// La pantalla entera, tal como la manda `/hoy` para el día que se mira.
@@ -214,12 +200,15 @@ class _DashboardScreenState extends State<DashboardScreen>
   /// El último día ya contado, en `AAAA-MM-DD`, para no sumar dos veces.
   String _ultimaFechaResena = '';
 
-  /// Días de uso en los que se pide la reseña. En el último se acaba: si a
-  /// la tercera no la ha dejado, insistir sólo molesta.
-  static const List<int> _hitosResena = [3, 15, 30];
+  /// Desde este día de uso, el primer check del día deja pedida la
+  /// valoración de Play (D-132), si no se pidió ya en un cierre del día.
+  static const int _diasParaValoracion = 3;
 
-  /// La marca de que un hito dejó la reseña por pedir: se pide tras la
-  /// ceremonia del siguiente cierre del día.
+  /// La marca de que toca pedir la valoración de Play en el primer momento
+  /// sin otra hoja tras un check (D-132). La pone el primer check del día
+  /// desde el tercer día de uso; antes de la 2.1 la ponían los hitos 3, 15 y
+  /// 30, y una que quedara puesta también vale. La quita pedirla (o ver que
+  /// el core ya la pidió).
   static const String _clavePendienteResena = 'resena_pendiente';
 
   /// El último día en que se cerró el día, en `AAAA-MM-DD`: una sola vez al
@@ -865,8 +854,11 @@ class _DashboardScreenState extends State<DashboardScreen>
     } finally {
       _secuenciaEnCurso = false;
     }
-    // Si este check no ha enseñado ningún modal, es momento de lo aplazado.
-    if (!hayModal) await _mostrarAplazados();
+    // Si este check no ha enseñado ningún modal, es momento de lo aplazado
+    // y, si no había nada, de la valoración de Play que esperaba (D-132).
+    if (!hayModal && !await _mostrarAplazados()) {
+      await _pedirValoracionPendiente();
+    }
   }
 
   /// La secuencia en sí de [_trasCompletar]. Devuelve si ha enseñado un modal
@@ -968,8 +960,8 @@ class _DashboardScreenState extends State<DashboardScreen>
       }
     }
 
-    // El día de uso se cuenta antes del cierre: si hoy es un hito y además se
-    // cierra el día, la reseña sale en este mismo cierre.
+    // El día de uso se cuenta antes del cierre: si además se cierra el día, la
+    // valoración sale en ese cierre.
     await _registrarDiaDeUso();
 
     if (diaCompleto) {
@@ -1028,10 +1020,11 @@ class _DashboardScreenState extends State<DashboardScreen>
           }
         } else {
           // Justo después de la ceremonia: el aviso del primer día de un
-          // invitado, que va en lugar de la reseña (se queda para el
-          // siguiente cierre); si no, la reseña pendiente de un hito.
+          // invitado, que va en lugar de la valoración (se queda para el
+          // siguiente cierre o check); si no, la valoración de Play, que el
+          // core pide una sola vez por móvil (D-132).
           hojaAbierta = await _avisoPrimerDia();
-          if (!hojaAbierta) hojaAbierta = await _pedirResenaPendiente();
+          if (!hojaAbierta) hojaAbierta = await _pedirValoracion('cierre');
         }
         if (!hojaAbierta && mounted) hojaAbierta = await _avisoHuevo();
         // Una sola hoja por cierre: si ya salió la del invitado, la reseña o
@@ -1124,11 +1117,11 @@ class _DashboardScreenState extends State<DashboardScreen>
     await _cargarHoy();
   }
 
-  /// Suma un día de uso si hoy no estaba contado, y pide la reseña si con
-  /// eso se alcanza uno de los hitos.
+  /// Suma un día de uso si hoy no estaba contado y, desde el tercero, deja
+  /// pedida la valoración de Play para el primer momento libre (D-132).
   ///
   /// Se llama al completar un hábito, no al abrir la app: abrirla y no hacer
-  /// nada no es usarla.
+  /// nada no es usarla. Así, el primer check de cada día es el que cuenta.
   Future<void> _registrarDiaDeUso() async {
     try {
       final ahora = DateTime.now();
@@ -1149,10 +1142,10 @@ class _DashboardScreenState extends State<DashboardScreen>
         });
       }
 
-      // En un hito no se pide en el acto: se apunta, y se pide al cerrarse la
-      // ceremonia del siguiente cierre del día. La marca vive en el
-      // dispositivo, así que sobrevive a cerrar la app.
-      if (_hitosResena.contains(dias)) {
+      // No se pide en el acto: la marca espera al final de la secuencia del
+      // check (o al cierre del día, si lo cierra). Vive en el dispositivo, así
+      // que sobrevive a cerrar la app.
+      if (dias >= _diasParaValoracion && !await ValoracionPlay.yaPedida()) {
         await prefs.setBool(_clavePendienteResena, true);
       }
     } catch (_) {
@@ -1160,34 +1153,34 @@ class _DashboardScreenState extends State<DashboardScreen>
     }
   }
 
-  /// Pide la reseña si hay una marca pendiente, y la borra. Se llama solo
-  /// tras la ceremonia del cierre del día.
-  /// Devuelve si ha pedido la reseña: entonces, en ese cierre no sale otra
-  /// hoja (el aviso del huevo espera al siguiente momento tranquilo).
-  Future<bool> _pedirResenaPendiente() async {
+  /// La valoración que esperaba a un momento libre tras un check, si la hay.
+  /// Devuelve si la ha pedido.
+  Future<bool> _pedirValoracionPendiente() async {
     try {
       final prefs = await SharedPreferences.getInstance();
       if (prefs.getBool(_clavePendienteResena) != true) return false;
-      await prefs.remove(_clavePendienteResena);
-      // Puede pedirse días después de llegar al hito: vale el último que no
-      // pasa de los días de uso.
-      final hitos = _hitosResena.where((h) => h <= _diasUsoResena);
-      if (hitos.isNotEmpty) {
-        await DashboardScreen.registrarResenaPedida(hitos.last);
-      }
-      await _solicitarResena();
-      return true;
     } catch (_) {
-      // Si no se puede leer o borrar la marca, no se pide ni se molesta.
       return false;
     }
+    return _pedirValoracion('check');
   }
 
-  Future<void> _solicitarResena() async {
+  /// Pide la valoración de Play (D-132): la tarjeta de Google tal cual, una
+  /// sola vez por móvil (lo vigila el core, `ValoracionPlay`). Quita la marca
+  /// pendiente y, si la ha pedido ahora, registra `resena_pedida` con
+  /// [momento] (`cierre` o `check`). Devuelve si la ha pedido: entonces no
+  /// sale otra hoja detrás. Solo dice que se pidió: Google no cuenta si
+  /// enseñó la tarjeta ni si se puntuó.
+  Future<bool> _pedirValoracion(String momento) async {
     try {
-      await DashboardScreen.solicitarResena();
-    } catch (e) {
-      // Si falla, no bloqueamos nada
+      final pedida = await ValoracionPlay.pedirSiToca();
+      final prefs = await SharedPreferences.getInstance();
+      await prefs.remove(_clavePendienteResena);
+      if (pedida) await DashboardScreen.registrarResenaPedida(momento);
+      return pedida;
+    } catch (_) {
+      // Si algo falla, no se pide ni se molesta.
+      return false;
     }
   }
 

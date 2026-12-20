@@ -39,7 +39,7 @@ login con el aviso.
 
 - La entrada automática de «la primera vez» y la marca
   `invitado_arranque_hecho`: ya no se lee ni se escribe. `resena_dias_uso` es
-  solo de la reseña.
+  solo de la valoración de Play.
 - «Ya tengo cuenta» en la elección de identidad del invitado
   (`_yaTengoCuenta` y el parámetro `alTenerCuenta` de `destinoConIdentidad`): la
   bienvenida ya ofrece Google y el correo antes de crear nada. El parámetro de

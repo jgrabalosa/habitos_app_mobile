@@ -92,6 +92,26 @@ class HomeShell extends StatefulWidget {
   @visibleForTesting
   static bool pantallaNoriZona = true;
 
+  /// «¿Cómo nos conociste?» (D-132): la pregunta del core, una vez por
+  /// móvil. Devuelve si la ha enseñado ahora. Sustituible en tests:
+  /// `test/flutter_test_config.dart` la apaga para todos (taparía la app en
+  /// cada test).
+  @visibleForTesting
+  static Future<bool> Function(BuildContext context) preguntarComoNosConociste =
+      preguntarDelCore;
+
+  /// La pregunta del core si aún no se hizo en este móvil; si ya se hizo,
+  /// reintenta lo que no llegó al backend, sin esperar.
+  static Future<bool> preguntarDelCore(BuildContext context) async {
+    if (await ComoNosConociste.yaPreguntado()) {
+      unawaited(ComoNosConociste.enviarPendiente());
+      return false;
+    }
+    if (!context.mounted) return false;
+    await ComoNosConociste.preguntarSiToca(context);
+    return true;
+  }
+
   @override
   State<HomeShell> createState() => _HomeShellState();
 }
@@ -308,11 +328,19 @@ class _HomeShellState extends State<HomeShell> with WidgetsBindingObserver {
     }
   }
 
-  /// Lo que puede salir al entrar, de uno en uno: la tarjeta del gorro; si no
-  /// ha salido, la del permiso de avisos (como mucho una tarjeta por
+  /// Lo que puede salir al entrar, de uno en uno: «¿Cómo nos conociste?» a
+  /// quien aún no la contestó en este móvil (D-132: a todos, también a quien
+  /// ya usaba la app), que esa apertura va sola; si no, la tarjeta del gorro;
+  /// si no ha salido, la del permiso de avisos (como mucho una tarjeta por
   /// apertura); y, cuando se cierra (o si no sale ninguna), el aviso de versión
   /// nueva.
   Future<void> _alEntrar() async {
+    if (!mounted) return;
+    if (!_recorrido.activo &&
+        await HomeShell.preguntarComoNosConociste(context)) {
+      _avisarDeActualizacion();
+      return;
+    }
     if (!mounted) return;
     final salioGorro = await RegaloGorro.mostrarSiToca(
       context,
@@ -343,12 +371,15 @@ class _HomeShellState extends State<HomeShell> with WidgetsBindingObserver {
     unawaited(HomeShell.comprobarActualizacion(context));
   }
 
-  /// El alta nueva: la bienvenida, el formulario real del primer hábito y,
-  /// si se guarda, una pista sobre su círculo en Hoy. Si se vuelve sin
-  /// guardar, Hoy queda vacío y sin pista.
+  /// El alta nueva: la bienvenida, «¿Cómo nos conociste?» (D-132, una vez por
+  /// móvil), el formulario real del primer hábito y, si se guarda, una pista
+  /// sobre su círculo en Hoy. Si se vuelve sin guardar, Hoy queda vacío y sin
+  /// pista.
   Future<void> _empezarAltaNueva() async {
     if (!mounted) return;
     await PresentacionNori.mostrar(context, usuarioId: _usuarioId);
+    if (!mounted) return;
+    await HomeShell.preguntarComoNosConociste(context);
     if (!mounted) return;
     final guardado = await abrirAltaHabito(
       context,

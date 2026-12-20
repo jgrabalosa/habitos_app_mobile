@@ -58,7 +58,6 @@ void main() {
 
   final usuarioOriginal = DashboardScreen.cargarUsuario;
   final hoyOriginal = DashboardScreen.cargarHoy;
-  final resenaOriginal = DashboardScreen.solicitarResena;
   final eventoOriginal = DashboardScreen.registrarResenaPedida;
   final invitadoOriginal = DashboardScreen.esInvitado;
   final hojaOriginal = DashboardScreen.mostrarGuardaANori;
@@ -109,7 +108,7 @@ void main() {
     DashboardScreen.cargarUsuario = () async => {'usuarioId': 7};
     DashboardScreen.cargarHoy = (int usuarioId, {String? fecha}) async =>
         hoyConUnHabito(20 + minutosEnviados);
-    DashboardScreen.solicitarResena = () async {
+    ValoracionPlay.solicitar = () async {
       peticionesResena++;
     };
     DashboardScreen.registrarResenaPedida = (_) async {};
@@ -136,7 +135,7 @@ void main() {
     faseMascotaNotifier.value = null;
     DashboardScreen.cargarUsuario = usuarioOriginal;
     DashboardScreen.cargarHoy = hoyOriginal;
-    DashboardScreen.solicitarResena = resenaOriginal;
+    ValoracionPlay.solicitar = () async {};
     DashboardScreen.registrarResenaPedida = eventoOriginal;
     DashboardScreen.esInvitado = invitadoOriginal;
     DashboardScreen.mostrarGuardaANori = hojaOriginal;
