@@ -6,6 +6,9 @@ El motor genérico ya **no vive aquí**: está extraído en el paquete
 que esta app consume como dependencia Git, por tag (`ref: vX.Y.Z`).
 Qué hace la app, para quien no la conozca: ver el `README.md`.
 
+**Habits está en pausa desde la 2.1 (20-dic-2026).** Antes de retomarla, lee
+`docs/CIERRE.md`: cómo queda, qué falta y con qué condición.
+
 ## Antes de tocar…, lee…
 
 Lo que solo importa en una parte del código vive en `docs/`. Antes de tocar
