@@ -1,7 +1,5 @@
 # Hábitos de minutos
 
-Movido tal cual del `CLAUDE.md`.
-
 - **El check**: en Hoy, un hábito de minutos lleva el mismo `CheckCircular`
   que uno de veces (un solo check en toda la app, 20-nov-2026), marcado al
   cumplir la meta. Su toque, hecho o no, abre el panel; lo que se lleva a
@@ -30,8 +28,11 @@ Movido tal cual del `CLAUDE.md`.
   «Empezar sesión» solo sale si el día que se mira es hoy, porque una sesión
   cuenta en el día en que empieza y desde otro día sumaría a hoy. **Hoy está
   apagado**: `PanelMinutos.enfoqueDisponible = false` (salida A, 15-nov).
-  Se enciende cuando Focus sea visible en Producción; los tests de «Empezar
-  sesión» lo encienden en `setUp`.
+  **Habits con «Empezar sesión» no sale a Producción hasta que Norday Focus
+  sea visible en Producción** (o salen a la vez): sin ella, el botón lleva a
+  una ficha que no existe. En prueba cerrada solo vale si los testers de
+  Habits también lo son de Focus. Lo abre `services/abrir_enfoque.dart`. Los
+  tests de «Empezar sesión» lo encienden en `setUp`.
 - **Plantillas** (`models/plantilla_habito.dart`): son datos, 14 en el orden
   del día, con `unidad`, `minutos`, su hora de aviso (`horaAviso`, que el
   formulario trae puesta) y `nombresAntiguos` (los que tuvieron, para seguir

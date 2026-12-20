@@ -1,9 +1,7 @@
 # Lecciones aprendidas: Flutter y tests
 
-Movidas tal cual del `CLAUDE.md` (subsección «Flutter y tests» de «Lecciones
-aprendidas»). Errores que ya se cometieron una vez. No se vuelven a cometer.
-«Test en rojo antes del arreglo» sigue también en el `CLAUDE.md`, porque vale en
-cada sesión.
+Errores que ya se cometieron una vez. No se vuelven a cometer. «Test en rojo
+antes del arreglo» sigue también en el `CLAUDE.md`, porque vale en cada sesión.
 
 - **En `flutter test` Firebase no está inicializado**: acceder a
   `FirebaseAnalytics.instance` lanza `[core/no-app]`. Sirve para probar que un

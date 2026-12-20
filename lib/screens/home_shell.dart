@@ -88,7 +88,7 @@ class HomeShell extends StatefulWidget {
   precargarElCuarto = (context, usuarioId) =>
       precargarCuarto(context, usuarioId: usuarioId);
 
-  /// La pantalla de Nori nueva (la casa, la tarjeta del momento y las hojas, T-065). Apagado hasta la versión grande: sale todo junto. Para probarlo, cambiar false por true en una rama `wip-prueba-`; los tests lo encienden en `setUp`.
+  /// La pantalla de Nori nueva (la casa, la tarjeta del momento y las hojas, T-065). Encendida desde la 2.0; los tests lo encienden en `setUp`.
   @visibleForTesting
   static bool pantallaNoriZona = true;
 

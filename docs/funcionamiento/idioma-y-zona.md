@@ -1,7 +1,5 @@
 # Idioma y zona horaria
 
-Movido tal cual del `CLAUDE.md`.
-
 Son **dos preferencias independientes**, no una derivada de la otra: un
 brasileño y un portugués hablan lo mismo y están a cuatro horas. Misma
 pantalla, dos selectores (`SelectorPreferencias`). Los dos servicios viven

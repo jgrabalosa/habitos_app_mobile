@@ -63,10 +63,10 @@ mismo `destinoTrasInvitado`), no al login, y quita todo lo de debajo
 - Una cuenta normal ve el mismo Menú sin «Guarda a Nori»; su «Cerrar sesión»
   está en el Perfil.
 
-## Pendiente
+## Los avisos para guardar la cuenta
 
-- Los avisos para guardar la cuenta (al terminar el primer día y cuando Nori
-  sale del huevo) son de T-107h.
+Al terminar el primer día y cuando Nori sale del huevo (T-107h, hecho): «Los
+avisos "Guarda a Nori" del invitado» en `estructura-de-la-app.md`.
 
 Tests: `arranque_invitado_test.dart`, `menu_invitado_test.dart`,
 `home_shell_cerrar_sesion_test.dart`.

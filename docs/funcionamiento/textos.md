@@ -1,7 +1,7 @@
 # Textos (catálogos ARB y catálogos del backend)
 
-Movido tal cual del `CLAUDE.md`. El `CLAUDE.md` conserva el resumen
-(«ninguna pantalla nueva lleva literales», dos catálogos, caída obligatoria).
+El `CLAUDE.md` lleva el resumen («ninguna pantalla nueva lleva literales»,
+dos catálogos, caída obligatoria); aquí, el detalle.
 
 Ninguna pantalla nueva lleva literales. **Hay dos catálogos de textos y dos
 clases**, y los dos delegados conviven en `MaterialApp`:
@@ -30,7 +30,7 @@ aquí no hay claves `cat*` para ellas); productos, niveles y logros también con
 `CatalogosCore`.
 **Caída obligatoria**: si el código no está traducido o viene a `null` —caso
 de las categorías que crea el usuario (T-031b: se crean desde el formulario
-del hábito y desde «Mis hábitos»)— se muestra el nombre que manda el backend
+del hábito y desde Hábitos)— se muestra el nombre que manda el backend
 tal cual, sin traducir. Nunca un código crudo.
 
 Una excepción a «el texto crudo del backend no se enseña al usuario»: el 409 de

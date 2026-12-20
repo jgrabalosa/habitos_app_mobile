@@ -1,9 +1,7 @@
 # Qué vive en la app (carpetas de `lib/`)
 
-Movido tal cual del `CLAUDE.md` (sección «Qué vive aquí»). Ver también
-`conexion-con-el-core.md` (el punto 6 de ahí es «El progreso del día») y
-`habitos-de-minutos.md`. «Ver abajo» de `widgets/` se refiere al último
-párrafo de este fichero.
+Ver también `conexion-con-el-core.md` (el punto 6 de ahí es «El progreso del
+día») y `habitos-de-minutos.md`.
 
 - **El arranque (T-170, D-99):** sin sesión, el splash abre la
   `BienvenidaScreen` del core (con un invitado guardado entra solo; con la
@@ -55,8 +53,8 @@ párrafo de este fichero.
   (`identidad_ui.dart`).
 - **«Cómo funciona»** (T-053, `screens/como_funciona_screen.dart`): entrada del
   Menú, la última, tras «Mi cuenta» (icono `circleQuestionMark`). Nori
-  pequeño arriba y seis apartados (`ApartadoComoFunciona`) que se despliegan de
-  uno en uno; `abierto` arranca con uno desplegado. «Ver otra vez la pista»
+  pequeño arriba y ocho apartados (`ApartadoComoFunciona`) que se despliegan de
+  uno en uno; `abierto` arranca con uno desplegado. «Ver otra vez la guía»
   sale siempre que `mostrarMenuShell` reciba `alVerPista` (`HomeShell` lo
   pasa: va a Hoy y llama a `_iniciarPista`, que repite los tres pasos sin la
   bienvenida). El callback es `ValueChanged<bool>`: «hay hábitos»
@@ -108,8 +106,9 @@ párrafo de este fichero.
   «Hiciste N de M», los días completos como celdas llenas (`celdaHeatmap`, sin
   huecos: el backend manda cuántos, no cuáles), los semanales con `completo`
   (con su icono), el ritmo (`palabraRitmo`, `IndicadorNivel` y una flecha
-  Lucide, sin color de alarma si baja) y el hábito que más sube. Sin «Compartir»
-  por ahora. Evento `semana_vista` sin parámetros. Seams de test:
+  Lucide, sin color de alarma si baja) y el hábito que más sube; lo vigila
+  `test/tarjeta_semana_test.dart`. Sin «Compartir» por ahora. Evento
+  `semana_vista` sin parámetros. Seams de test:
   `TarjetaSemana.obtener`, `preferencias`, `ahora` y `medir`.
 - **Compartir el cierre del día** (T-043): `_cerrarDia` pasa
   `textoCompartir` (`cierreCompartir`) a `mostrarCierreDelDia`; si devuelve
@@ -234,7 +233,7 @@ párrafo de este fichero.
   lista de Hoy, empujando lo de debajo, nunca encima**: `esta_semana` bajo el
   título «ESTA SEMANA», `semana_cerrada` bajo la tarjeta del ritmo y
   `extra_semana` bajo la tarjeta del hábito que acaba de completarse. Reglas, en
-  el `CLAUDE.md`. Evento `pista_vista` (parámetro `pista`) con
+  `pistas-nori.md`. Evento `pista_vista` (parámetro `pista`) con
   `AnalyticsCore.pistaVista`, del core. Seams de test:
   `PistasNori.preferencias`, `ahora` y `registrarVista`.
 - **El icono pequeño de las notificaciones** es `ic_stat_norday`: desde el
@@ -310,8 +309,9 @@ párrafo de este fichero.
   intents con datos que Android manda con la app abierta, sin navegar, y los
   apunta en Crashlytics como no fatal `RutaExternaIgnorada` con la URI),
   la pista de Hoy tras el primer hábito
-  (`recorrido_onboarding.dart`, y `anclas_recorrido.dart`, que hoy tiene una
-  sola ancla: el check del hábito),
+  (`recorrido_onboarding.dart`, y `anclas_recorrido.dart`, con las cuatro
+  anclas del recorrido: `checkHabito`, `pestanaNori`, `pestanaHabitos` y
+  `menu`),
   `descubrimiento_detalle.dart` (si el usuario ya entró alguna vez en un
   detalle), `habitos_refresh.dart` (aviso de que la lista ha cambiado),
   `app_refresh.dart` (la señal para que las pantallas vivas se recarguen al
@@ -326,23 +326,15 @@ párrafo de este fichero.
   la de prueba), por un canal
   de `MainActivity.kt`; los dos paquetes de Enfoque van en `<queries>` del
   AndroidManifest).
-  **Norday Habits con «Empezar sesión» no sale a Producción hasta que Norday
-  Focus sea visible en Producción** (o salen a la vez): sin ella, el botón
-  lleva a una ficha que no existe. En prueba cerrada solo vale si los testers
-  de Habits también lo son de Focus. La guía del despliegue conjunto está en
-  `docs/despliegue.md` del backend (`habitos-app`). **Hoy está apagado**:
-  `PanelMinutos.enfoqueDisponible = false` (salida A, 15-nov). Se enciende
-  cuando Focus sea visible en Producción; los tests de «Empezar sesión» lo
-  encienden en `setUp`.
+  «Empezar sesión» está apagado hasta que Focus sea visible en Producción:
+  la regla y cómo se enciende, en `habitos-de-minutos.md`.
 - `HomeShell.pantallaNoriZona` (`screens/home_shell.dart`, T-065b) — el
   interruptor de la pantalla de Nori nueva: la casa de Nori a pantalla
   completa, la tarjeta del momento y las hojas Comer, Vestir y Decorar (T-065,
   en el core). Encendido, la pestaña de Nori monta `MascotaScreen` con
   `disenoZona: true` (sin `alVerHabitos`, que salió en T-142), y no monta la
-  constelación de identidad; en Hoy y en Hábitos, todo igual. **Hoy está
-  apagado** (`false`): la pestaña de Nori es la de antes. Se enciende con la
-  versión grande, cuando exista el tag `v0.65.0` del core. Para probarlo antes,
-  cambiar `false` por `true` en una rama `wip-prueba-`; los tests de
+  constelación de identidad; en Hoy y en Hábitos, todo igual. **Encendido
+  desde la 2.0** (`true`). Los tests de
   `test/home_shell_nori_zona_test.dart` lo encienden en `setUp`.
   Con Comer, Vestir o Decorar abiertas (T-161; `alCambiarHojaAbierta` del
   core), las pestañas de abajo se esconden (200 ms, sin animación con «reducir
@@ -386,7 +378,7 @@ párrafo de este fichero.
   empezar: menos de siete días desde el alta).
 - `l10n/` — `AppLocalizations` y `Catalogos` (los logros de hábito; las
   categorías, `CatalogosCore.categoria`).
-- `widgets/` — ver abajo.
+- `widgets/` — ver «Las piezas de `widgets/`», tras esta lista.
 - **El widget de Android** (`android/…/widget/NoriWidget.kt`, T-196): casilla
   redonda de 20 (T-249) con el check dibujado en la tinta de lo hecho (clave
   `nori_color_tinta_exito`, `tintaExito` del core: blanco, y `#00141A` en
@@ -422,6 +414,8 @@ párrafo de este fichero.
   volver a la A:** las dos líneas del `pubspec.yaml` a `icono_nori_*`,
   `dart run flutter_launcher_icons` y rehacer el redondo desde
   `icono_nori_legado_512.png`.
+
+## Las piezas de `widgets/`
 
 También `lib/widgets/identidad_ui.dart` (tarjeta de hábito, chip de frecuencia,
 celda del heatmap y tema de la barra inferior) y `lib/widgets/estados_hoy.dart`
@@ -509,22 +503,6 @@ con `_secuenciaEnCurso` a `true`.
   `registroId`) está completado y sin valorar; abre la `ValoracionSheet` y
   guarda con `_editarValoracion`.
 
-## Tarjeta «Así fue tu semana» (T-056)
-
-`widgets/tarjeta_semana.dart` (`TarjetaSemana.mostrarSiToca`), desde
-`HomeShell._alEntrar`, **después del gorro y del permiso y solo si no ha salido
-ninguna de las dos** (una tarjeta por apertura; el aviso de versión sigue al
-final). Sale el primer día de la semana que se abre la app: si
-`semana_vista_<usuarioId>` (`SharedPreferences`, con el lunes de la semana del
-móvil) no es el lunes de hoy y `/semana-pasada` trae `hayActividad`. Se marca al
-enseñarla, o al saber que no hubo actividad; **no** se marca con error de red,
-con la pista del alta abierta ni si otra tarjeta ocupó la apertura. Si el
-servidor manda una semana que para el móvil no está cerrada (zona distinta), no
-sale. **Nunca nombra lo que faltó** (D-70): solo hechos, días completos
-(pintados solo llenos), semanales logrados y ritmo; lo vigila
-`test/tarjeta_semana_test.dart`. Evento `semana_vista`. Detalle en
-`docs/funcionamiento/estructura-de-la-app.md`.
-
 ## Los tres widgets de Nori (T-166)
 
 El widget nativo (Kotlin + Glance, `android/app/src/main/kotlin/com/norday/habitos/widget/`)
@@ -538,14 +516,14 @@ receptor le da su `Diseno`, su `xml/…_info.xml` y su `<receiver>` del manifies
 | «Nori pequeño» | `NoriWidgetPequenoReceiver` | `DOS_UNO` | `nori_widget_pequeno_info.xml` | 2×1, 110 × 40 dp |
 | «Nori y tus hábitos» | `NoriWidgetAnchoReceiver` | `CUATRO_DOS` | `nori_widget_ancho_info.xml` | 4×2, 250 × 110 dp |
 
-**El 4×2, apagado en la 2.0** (Quim, 12-dic: marcar desde él fallaba en release,
+**El 4×2, apagado desde la 2.0** (Quim, 12-dic: marcar desde él fallaba en release,
 la zona de toque es pequeña y en Dulce corta los hábitos). Su `<receiver>` lleva
 `android:enabled="false"` (no sale en el selector; uno ya puesto deja de
 funcionar) y `widgetGrandeDisponible = false` (`services/widget_habits.dart`) lo
 saca de `receptoresWidgetNori` y de `receptoresPorTamano`, así que la hoja del
 Menú ofrece Pequeño y Mediano (el Mediano elegido). **Para encenderlo, las dos
 cosas a la vez.** El código del 4×2 (Kotlin, marcar desde el widget, T-249 y
-T-250) se queda, con el arreglo de R8 de abajo, para después de la 2.0.
+T-250) se queda, con el arreglo de R8 de abajo, para cuando se encienda.
 
 **Vistas previas (T-257).** Cada `*_info.xml` tiene tres cosas distintas:
 `previewLayout` (Android 12+, lo que enseña el selector de widgets) apunta a

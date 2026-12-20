@@ -1,8 +1,8 @@
 # Variantes: produccion y prueba
 
-Movido tal cual del `CLAUDE.md`. El `CLAUDE.md` conserva un resumen con las
-reglas de cada compilación (`--flavor`, `entorno.dart`, nunca instalar
-`produccion` sobre la de Play, la de prueba nunca abre Play).
+El `CLAUDE.md` lleva, en una línea, las reglas de cada compilación
+(`--flavor`, `entorno.dart`, nunca instalar `produccion` sobre la de Play, la
+de prueba nunca abre Play); aquí, el detalle.
 
 - **`--flavor` siempre.** `produccion` es la de Play (`com.norday.habitos`).
   `prueba` es `com.norday.habitos.prueba`, se llama «Habits PRUEBA» y va contra

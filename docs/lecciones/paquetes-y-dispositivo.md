@@ -1,8 +1,6 @@
 # Lecciones aprendidas: paquetes y dispositivo
 
-Movidas tal cual del `CLAUDE.md` (subsecciones «Paquetes» y «Dispositivo» de
-«Lecciones aprendidas»). Errores que ya se cometieron una vez. No se vuelven a
-cometer.
+Errores que ya se cometieron una vez. No se vuelven a cometer.
 
 ## Paquetes
 

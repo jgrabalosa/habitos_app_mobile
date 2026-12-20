@@ -1,7 +1,5 @@
 # Pistas de Nori «la primera vez»
 
-Movidas tal cual del `CLAUDE.md` (sección «Pistas de Nori "la primera vez"»).
-
 Mecanismo genérico en `lib/services/pistas_nori.dart` (`PistasNori`) y
 `widgets/nota_pista.dart` (`NotaPista`, sobre `BurbujaContexto` del core). Una
 pista es un `id`; el servicio no sabe qué dice ni de qué trata.
@@ -27,7 +25,8 @@ los tres `app_*.arb` (`pista…`); en el sitio donde se da el momento,
 pista: sale la primera vez y no la segunda (`test/pistas_nori_test.dart`).
 `extra_semana` no sale si el check trae un logro o cierra el día (T-192b): no
 se pide, así que no se gasta y sale con el siguiente extra.
-Las tres de hoy están en `DashboardScreen` (`_evaluarPistas`, `_ofrecerPista`).
+Las cuatro de hoy (`esta_semana`, `semana_cerrada`, `extra_semana` y
+`logros`) están en `DashboardScreen` (`_evaluarPistas`, `_ofrecerPista`).
 
 **La de Logros (T-208)**: `PistasNori.logros` (`logros`), «¡Una serie nueva! En
 Menú › Mis logros las tienes todas.» (`pistaLogros`). Sale en Hoy tras un check
