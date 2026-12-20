@@ -14,6 +14,7 @@
 ### Arreglos
 
 - Abrir la app desde fuera con un enlace que no conoce ya no deja un error en Crashlytics; se ignora y se apunta para saber de dónde viene (T-259).
+- En Android 14 o anterior, la app se dibuja de borde a borde, como en Android 15: la barra de estado deja de tener el velo oscuro y la de navegación queda transparente encima de la app. Quita el aviso de Android vitals de Play Console.
 
 Para anunciar: nada.
 

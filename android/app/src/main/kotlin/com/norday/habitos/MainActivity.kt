@@ -3,11 +3,27 @@ package com.norday.habitos
 import android.content.ActivityNotFoundException
 import android.content.Intent
 import android.net.Uri
+import android.os.Bundle
+import androidx.core.view.WindowCompat
 import io.flutter.embedding.android.FlutterActivity
 import io.flutter.embedding.engine.FlutterEngine
 import io.flutter.plugin.common.MethodChannel
 
 class MainActivity : FlutterActivity() {
+    // De borde a borde también antes de Android 15, como pide Play Console
+    // (aviso de Android vitals, 2.0.0): «To enable edge-to-edge on previous
+    // Android versions, manually call enableEdgeToEdge in onCreate of your
+    // Activity» (https://developer.android.com/training/gestures/edge-to-edge).
+    // Desde Android 15 (targetSdk 36) ya lo es, y las pantallas ya apartan las
+    // barras del sistema: así, en Android 14 o antes se ve igual que en 15.
+    // Va después de super.onCreate, que en esas versiones pinta la barra de
+    // estado con un velo negro (configureStatusBarForFullscreenFlutterExperience
+    // de FlutterActivity); enableEdgeToEdge la deja transparente, como en 15.
+    override fun onCreate(savedInstanceState: Bundle?) {
+        super.onCreate(savedInstanceState)
+        WindowCompat.enableEdgeToEdge(window)
+    }
+
     override fun configureFlutterEngine(flutterEngine: FlutterEngine) {
         super.configureFlutterEngine(flutterEngine)
         // Abre un enlace con un Intent ACTION_VIEW; con "paquete", solo con esa
