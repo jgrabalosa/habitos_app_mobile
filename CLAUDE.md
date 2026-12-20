@@ -144,10 +144,9 @@ el resto, en `docs/funcionamiento/textos.md`.
   mismo paquete, otra firma, y la salida sería desinstalar la de Play.
 - Cinta «PRUEBA», nombre visible, `google-services.json` y la SHA-1 de la
   firma de Play: `docs/procedimientos/variantes-y-entornos.md`.
-- **Hábitos de minutos:** «Empezar sesión» está apagado
-  (`PanelMinutos.enfoqueDisponible = false`) y Habits con él no sale a
-  Producción hasta que Focus sea visible en Producción. Ver
-  `docs/funcionamiento/habitos-de-minutos.md`.
+- **Hábitos de minutos:** «Empezar sesión» está encendido
+  (`PanelMinutos.enfoqueDisponible = true`) desde que Norday Focus está en
+  Producción. Ver `docs/funcionamiento/habitos-de-minutos.md`.
 - **El widget 4×2 está apagado en la 2.0** (receptor con `android:enabled="false"`
   y `widgetGrandeDisponible = false` en `services/widget_habits.dart`): se
   enciende cambiando las dos cosas a la vez. Salen el 2×1 y el 2×2.

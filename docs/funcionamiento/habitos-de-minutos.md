@@ -28,10 +28,10 @@ Movido tal cual del `CLAUDE.md`.
   hubo respuesta clara; mientras envía no se cierra, y cerrar tras un envío
   incierto devuelve `desconocido`. El hueco de Enfoque es lo último del panel:
   «Empezar sesión» solo sale si el día que se mira es hoy, porque una sesión
-  cuenta en el día en que empieza y desde otro día sumaría a hoy. **Hoy está
-  apagado**: `PanelMinutos.enfoqueDisponible = false` (salida A, 15-nov).
-  Se enciende cuando Focus sea visible en Producción; los tests de «Empezar
-  sesión» lo encienden en `setUp`.
+  cuenta en el día en que empieza y desde otro día sumaría a hoy. **Encendido
+  desde que Norday Focus está en Producción** (la salida B;
+  `PanelMinutos.enfoqueDisponible = true`; apagado desde la salida A, 15-nov,
+  hasta entonces).
 - **Plantillas** (`models/plantilla_habito.dart`): son datos, 14 en el orden
   del día, con `unidad`, `minutos`, su hora de aviso (`horaAviso`, que el
   formulario trae puesta) y `nombresAntiguos` (los que tuvieron, para seguir

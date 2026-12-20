@@ -24,12 +24,11 @@ class PanelMinutos {
   PanelMinutos._();
 
   /// El botón «Empezar sesión», que abre Norday Focus con este hábito como
-  /// destino, o su ficha de Google Play si no está; apagado hasta que Norday
-  /// Focus esté en Producción (la salida B), porque la ficha de una app en
-  /// prueba cerrada no la ve nadie fuera de los testers. Para encenderlo,
-  /// cambiar false por true.
+  /// destino, o su ficha de Google Play si no está. Estuvo apagado hasta que
+  /// Norday Focus salió a Producción (la salida B): la ficha de una app en
+  /// prueba cerrada no la ve nadie fuera de los testers.
   @visibleForTesting
-  static bool enfoqueDisponible = false;
+  static bool enfoqueDisponible = true;
 
   /// Quién abre Enfoque o su ficha. En los tests, un falso.
   @visibleForTesting

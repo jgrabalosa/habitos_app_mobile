@@ -326,14 +326,11 @@ párrafo de este fichero.
   la de prueba), por un canal
   de `MainActivity.kt`; los dos paquetes de Enfoque van en `<queries>` del
   AndroidManifest).
-  **Norday Habits con «Empezar sesión» no sale a Producción hasta que Norday
-  Focus sea visible en Producción** (o salen a la vez): sin ella, el botón
-  lleva a una ficha que no existe. En prueba cerrada solo vale si los testers
-  de Habits también lo son de Focus. La guía del despliegue conjunto está en
-  `docs/despliegue.md` del backend (`habitos-app`). **Hoy está apagado**:
-  `PanelMinutos.enfoqueDisponible = false` (salida A, 15-nov). Se enciende
-  cuando Focus sea visible en Producción; los tests de «Empezar sesión» lo
-  encienden en `setUp`.
+  **Encendido** (`PanelMinutos.enfoqueDisponible = true`) desde que Norday
+  Focus es visible en Producción: antes, el botón habría llevado a una ficha
+  que no ve nadie fuera de los testers (salida A, 15-nov: apagado). La guía
+  del despliegue conjunto está en `docs/despliegue.md` del backend
+  (`habitos-app`).
 - `HomeShell.pantallaNoriZona` (`screens/home_shell.dart`, T-065b) — el
   interruptor de la pantalla de Nori nueva: la casa de Nori a pantalla
   completa, la tarjeta del momento y las hojas Comer, Vestir y Decorar (T-065,

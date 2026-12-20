@@ -18,8 +18,8 @@ sesión», que llegará cuando Norday Focus esté en Producción.
 - **Hábitos de minutos**: un objetivo de minutos por día (de 1 a 600), al
   que se llega con varias sesiones que se suman (+5, +15, +30, una cifra libre
   y «Completar»). Desde 60 minutos, en horas («1 h 30 min»).
-- **«Empezar sesión»** (apagado hasta que Norday Focus esté en Producción,
-  `PanelMinutos.enfoqueDisponible`): abrirá Norday Focus con ese hábito.
+- **«Empezar sesión»** (`PanelMinutos.enfoqueDisponible`): abre Norday Focus
+  con ese hábito, o su ficha de Google Play si no está instalada.
 - **Detalle** de cada hábito con su historial, ritmo y notas.
 - **Ritmo, monedas, logros y pausas**: cada hábito tiene un ritmo que sube
   deprisa al cumplirlo y baja despacio al fallar. Cada día cumplido da monedas

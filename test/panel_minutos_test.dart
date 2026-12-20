@@ -373,8 +373,9 @@ void main() {
   });
 
   group('Empezar sesión (Norday Focus)', () {
+    // Encendido de serie desde la salida B; se deja puesto por si otro test
+    // lo apaga.
     setUp(() => PanelMinutos.enfoqueDisponible = true);
-    tearDown(() => PanelMinutos.enfoqueDisponible = false);
 
     const enlace = 'norday-enfoque://sesion?destino=habito&id=5';
     const market = 'market://details?id=com.norday.enfoque';

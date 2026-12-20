@@ -666,7 +666,7 @@ packages:
     description:
       path: "."
       ref: "v0.72.0"
-      resolved-ref: "a5da994ce3a8729c4ba3b5512a789e3c75ccdc19"
+      resolved-ref: a5da994ce3a8729c4ba3b5512a789e3c75ccdc19
       url: "https://github.com/jgrabalosa/norday_flutter_core.git"
     source: git
     version: "0.72.0"
