@@ -414,14 +414,15 @@ párrafo de este fichero.
   dp, a 60 dp del borde: `branding_bottom_padding` y `margenInferiorMarca`).
   Si se toca uno, el otro: la del sistema y la de carga deben verse igual.
   Se regenera con `dart run flutter_native_splash:create`.
-  **Hasta el 7-ene-2027, con el gorro de Papá Noel** (marketing, D-180):
-  `icono_noel_frente.png` e `icono_noel_legado_512.png` en el `pubspec.yaml`;
-  el fondo y el monocromo (sin gorro, a propósito) son los de la A. El
-  redondo se saca del legado de 512 reducido con Lanczos y una máscara
-  circular dibujada a 4× y reducida igual (así salió el de la A). **Para
-  volver a la A:** las dos líneas del `pubspec.yaml` a `icono_nori_*`,
-  `dart run flutter_launcher_icons` y rehacer el redondo desde
-  `icono_nori_legado_512.png`.
+  **Del 8-dic-2026 al 7-ene-2027 llevó el gorro de Papá Noel** (marketing,
+  D-180): `icono_noel_frente.png` e `icono_noel_legado_512.png` en el
+  `pubspec.yaml`; el fondo y el monocromo, los de la A. **Se volvió a la A**
+  devolviendo los 15 ficheros de `android/app/src/main/res` (frente, cuadrado
+  y redondo) a los del commit `c960199` (los de la A, sin cambios desde el
+  gorro) y las dos líneas del `pubspec.yaml` a `icono_nori_*`. **Para otra
+  Navidad:** las dos líneas a `icono_noel_*`, `dart run flutter_launcher_icons`
+  y el redondo desde el legado de 512 reducido con Lanczos y una máscara
+  circular dibujada a 4× y reducida igual.
 
 También `lib/widgets/identidad_ui.dart` (tarjeta de hábito, chip de frecuencia,
 celda del heatmap y tema de la barra inferior) y `lib/widgets/estados_hoy.dart`
