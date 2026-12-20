@@ -196,6 +196,14 @@
   "detMas": "Más",
   "detSinCompletar": "Sin completar",
   "detCompletado": "Completado",
+  "detRegistroLogros": "{n, plural, =1{Logro: {nombres}} other{Logros: {nombres}}}",
+  "@detRegistroLogros": {
+    "description": "Los logros que dio un registro, en «Últimos registros» del Detalle (D-126): sus nombres, separados por comas",
+    "placeholders": {
+      "n": {"type": "int"},
+      "nombres": {"type": "String"}
+    }
+  },
   "detUltimosRegistros": "Últimos registros",
   "detVacioTitulo": "Tu historia empieza hoy",
   "detDiarioMeta": "Diario · {n, plural, =1{1 vez al día} other{{n} veces al día}}",

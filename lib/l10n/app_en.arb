@@ -169,6 +169,7 @@
   "detMas": "More",
   "detSinCompletar": "Not done",
   "detCompletado": "Done",
+  "detRegistroLogros": "{n, plural, =1{Achievement: {nombres}} other{Achievements: {nombres}}}",
   "detUltimosRegistros": "Recent entries",
   "detVacioTitulo": "Your story starts today",
   "detDiarioMeta": "Daily · {n, plural, =1{once a day} other{{n} times a day}}",

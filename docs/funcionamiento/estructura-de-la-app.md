@@ -286,6 +286,17 @@ párrafo de este fichero.
 - **El Detalle** carga con esqueleto (`esqueleto_detalle`) y, si falla sin
   datos, con `EstadoError` y «Reintentar» (sin `SnackBar`; el `SnackBar` solo
   sale si ya había datos). Al cambiar de mes se dejan los datos viejos.
+- **Lo ganado en «Últimos registros» del Detalle** (D-126): cada registro
+  enseña lo que dio (`monedas`, `xp` y `logros` de `ultimosRegistros`, que el
+  backend saca de `ReversionRegistro`; `_ganadoDe` y `_lineasGanado` de
+  `habito_detalle_screen.dart`): los logros con su nombre en su propia línea
+  («Logros: A la tercera, …», `detRegistroLogros`, nombrados con
+  `CatalogosCore.logro`; un código sin nombre no sale) y `LineaGanado` del
+  core («+20 [moneda] · +10 XP») a la derecha de las estrellas. Sin datos
+  (un backend sin el cambio, registros viejos) o con todo a 0, nada. Las
+  monedas son todas las del paso, también las de sus logros (en el historial
+  de Focus, del hábito no cuentan las de los logros). Tests:
+  `test/detalle_ganado_test.dart`.
 - El icono del hábito: `habito_screen.dart` manda el `codigoIcono` de la
   plantilla al crear desde ella y el que ya tenía el hábito al editar; desde
   cero, `sparkles`. La fila «Icono» abre la rejilla

@@ -169,6 +169,7 @@
   "detMas": "Mais",
   "detSinCompletar": "Por concluir",
   "detCompletado": "Concluído",
+  "detRegistroLogros": "{n, plural, =1{Conquista: {nombres}} other{Conquistas: {nombres}}}",
   "detUltimosRegistros": "Registos recentes",
   "detVacioTitulo": "A tua história começa hoje",
   "detDiarioMeta": "Diário · {n, plural, =1{1 vez por dia} other{{n} vezes por dia}}",
