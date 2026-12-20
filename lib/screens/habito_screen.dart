@@ -8,7 +8,6 @@ import '../models/objetivo_programado.dart';
 import '../services/api_service_habitos.dart';
 import 'como_funciona_screen.dart';
 import '../services/analytics_service.dart';
-import '../l10n/catalogos.dart';
 import 'package:lucide_icons_flutter/lucide_icons.dart';
 import '../models/habito.dart';
 import '../models/iconos_habito.dart';
@@ -1014,7 +1013,7 @@ class _HabitoScreenState extends State<HabitoScreen> {
                                   (c) => DropdownMenuItem<int?>(
                                     value: c['categoriaId'],
                                     child: Text(
-                                      '${c['icono'] ?? ''} ${Catalogos.categoria(context, c['codigo'], c['nombre'])}'
+                                      '${c['icono'] ?? ''} ${CatalogosCore.categoria(context, c['codigo'], c['nombre'])}'
                                           .trim(),
                                       overflow: TextOverflow.ellipsis,
                                     ),

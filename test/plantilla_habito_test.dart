@@ -1,9 +1,9 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:habitos_app_mobile/l10n/app_localizations.dart';
-import 'package:habitos_app_mobile/l10n/catalogos.dart';
 import 'package:habitos_app_mobile/models/habito.dart';
 import 'package:habitos_app_mobile/models/plantilla_habito.dart';
+import 'package:norday_flutter_core/norday_flutter_core.dart';
 
 PlantillaHabito _plantilla(String id) =>
     plantillasHabito.firstWhere((p) => p.id == id);
@@ -114,10 +114,13 @@ void main() {
       await tester.pumpWidget(
         Localizations(
           locale: const Locale('es'),
-          delegates: AppLocalizations.localizationsDelegates,
+          delegates: [
+            ...AppLocalizations.localizationsDelegates,
+            ...NordayCoreLocalizations.localizationsDelegates,
+          ],
           child: Builder(
             builder: (context) {
-              codigos = Catalogos.codigosCategoria(context).toList();
+              codigos = CatalogosCore.codigosCategoria(context).toList();
               return const SizedBox();
             },
           ),

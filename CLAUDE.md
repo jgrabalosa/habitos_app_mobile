@@ -6,25 +6,28 @@ El motor genérico ya **no vive aquí**: está extraído en el paquete
 que esta app consume como dependencia Git, por tag (`ref: vX.Y.Z`).
 Qué hace la app, para quien no la conozca: ver el `README.md`.
 
+**Habits está en pausa desde la 2.1 (20-dic-2026).** Antes de retomarla, lee
+`docs/CIERRE.md`: cómo queda, qué falta y con qué condición.
+
 ## Antes de tocar…, lee…
 
 Lo que solo importa en una parte del código vive en `docs/`. Antes de tocar
 esa parte, léelo.
 
 - Antes de tocar `screens/`, `services/`, `models/`, `widgets/` o `store/`
-  (qué hay en cada carpeta, el permiso de notificaciones, «Empezar sesión» y
-  Focus, las piezas de Hoy por identidad), lee
+  (qué hay en cada carpeta, el permiso de notificaciones, las piezas de Hoy
+  por identidad, el widget de Android), lee
   `docs/funcionamiento/estructura-de-la-app.md`.
 - Antes de tocar `main.dart`, `home_shell.dart`, `destinoTrasLogin`, los
   registros en el motor (`Catalogos.registrarEnElMotor`,
   `registrarTextosHabits`), el progreso del día, el cierre del día o el grano
   de papel, lee `docs/funcionamiento/conexion-con-el-core.md`.
 - Antes de tocar el arranque sin login (cuenta de invitado, `_checkSession`,
-  `invitado_arranque_hecho`, el Menú del invitado), lee
+  el Menú del invitado), lee
   `docs/funcionamiento/cuenta-invitado-habits.md`.
 - Antes de tocar hábitos de minutos (`models/minutos.dart`,
-  `widgets/panel_minutos.dart`, `l10n/textos_minutos.dart`, las plantillas),
-  lee `docs/funcionamiento/habitos-de-minutos.md`.
+  `widgets/panel_minutos.dart`, `l10n/textos_minutos.dart`, las plantillas,
+  «Empezar sesión» y Focus), lee `docs/funcionamiento/habitos-de-minutos.md`.
 - Antes de tocar `l10n/`, un `.arb` o los catálogos del backend (categorías,
   logros, productos), lee `docs/funcionamiento/textos.md`.
 - Antes de tocar las pistas de Nori (`lib/services/pistas_nori.dart`,
@@ -69,12 +72,10 @@ Antes de escribir algo genérico aquí, para: probablemente va en el paquete.
 Sesión, usuario, preferencias, gamificación, tienda, mascota y
 notificaciones (`ApiServiceCore`), los servicios genéricos (celebración,
 sonido, idioma, zona), el tema y las identidades, los
-widgets genéricos, los fondos de cada identidad, el cierre del día, las 9
-pantallas genéricas (login, recuperación, elección de identidad, tienda,
-mascota, logros, colección, perfil y actualización obligatoria),
-`NordayCoreLocalizations`,
-`CatalogosCore`, y los assets de animations, sounds y mascota. La lista
-completa, en el `CLAUDE.md` del paquete.
+widgets genéricos, los fondos de cada identidad, el cierre del día, las
+pantallas genéricas, `NordayCoreLocalizations`, `CatalogosCore`, y los assets
+de animations, sounds y mascota. La lista completa, en `inventario-core.md`
+del paquete (su carpeta `docs/funcionamiento/`).
 
 ### Qué vive aquí
 
@@ -91,18 +92,16 @@ aquí; los puntos de conexión están en
 
 - **Nombre**: **Norday Habits**, en todos los idiomas. **Norday** es la
   marca del ecosistema.
-- **Símbolo**: la brújula con la N, en el icono de los avisos, la marca
-  (`store/` y `assets/branding/`) y abajo en el arranque, que desde T-145
-  lleva a Nori en el centro. **El icono de la app, desde el
-  4-dic-2026, es Nori** (marketing; `store/icono_nori_*.png`, con capa
-  monocroma).
-- **Nori** es la mascota y una funcionalidad central, y también aparece como
-  presencia de marca en el login. **Si la cara de Norday es la brújula o Nori
-  está por decidir**, después de la prueba cerrada con testers. Hasta
-  entonces, no dar ninguna de las dos como decidida.
+- **La cara de Norday es Nori** (decidido por Quim el 20-dic-2026): la
+  mascota, una funcionalidad central y la presencia de marca en el login. El
+  icono de la app (desde el 4-dic-2026) y el de los avisos (desde el 8-dic)
+  son Nori, de marketing; detalle en
+  `docs/funcionamiento/estructura-de-la-app.md`.
+- **La brújula con la N** queda donde ya está: en la marca (`store/` y
+  `assets/branding/`) y abajo en el arranque, con Nori en el centro (T-145).
 - **Identidades**: salen tres, Profundidad, Neotokyo+ y Dulce. Alba está
   retirada desde el 6-sep-2026. Cada identidad trae sus colores, tipografía,
-  formas y fondo; el detalle, en el `CLAUDE.md` del paquete.
+  formas y fondo; el detalle, en `identidades-y-equipamiento.md` del paquete.
 - **Tipografía**: la guía original fijaba Manrope como única familia. Hoy el
   tema por defecto usa Space Grotesk para titulares y Manrope para el
   cuerpo, y cada identidad trae las suyas.
@@ -126,30 +125,21 @@ el resto, en `docs/funcionamiento/textos.md`.
 
 ## Tocar el paquete y compilar
 
-- **Core fijado por tag: `v0.65.0`** (la 2.0, publicada el 15-dic-2026;
-  `resolved-ref` en el `pubspec.lock`, que se versiona; del lock, solo las
-  líneas del core). Una versión siguiente se prueba con el core por commit en
-  una rama `wip-prueba-<fecha>` (nunca se mergea). Cambiarlo es un procedimiento de varios pasos:
-  `docs/procedimientos/tocar-el-paquete.md`. `pubspec_overrides.yaml` (rama
-  del core sin tag) no se commitea.
-- **`--flavor` siempre.** `produccion` es la de Play (`com.norday.habitos`).
-  `prueba` es `com.norday.habitos.prueba`, se llama «Habits PRUEBA» y va contra
-  staging con `--dart-define=NORDAY_API_URL=https://staging-api.norday.app/api`.
-  Los comandos están en el README.
-- **`lib/entorno.dart` para la app al arrancar** si el flavor y la URL no
-  cuadran. No se quita ni se salta.
-- **La de prueba nunca abre Google Play** (`AperturaEnfoque.faltaPrueba`).
-- **Nunca se instala `--flavor produccion` en un móvil con la app de Play**:
-  mismo paquete, otra firma, y la salida sería desinstalar la de Play.
-- Cinta «PRUEBA», nombre visible, `google-services.json` y la SHA-1 de la
-  firma de Play: `docs/procedimientos/variantes-y-entornos.md`.
-- **Hábitos de minutos:** «Empezar sesión» está apagado
-  (`PanelMinutos.enfoqueDisponible = false`) y Habits con él no sale a
-  Producción hasta que Focus sea visible en Producción. Ver
-  `docs/funcionamiento/habitos-de-minutos.md`.
-- **El widget 4×2 está apagado en la 2.0** (receptor con `android:enabled="false"`
-  y `widgetGrandeDisponible = false` en `services/widget_habits.dart`): se
-  enciende cambiando las dos cosas a la vez. Salen el 2×1 y el 2×2.
+- **Core fijado por tag: `v0.73.0`** (20-dic-2026; la 2.0 salió con
+  `v0.65.0`). El `pubspec.lock` se versiona, y de él solo cambian las líneas
+  del core. `pubspec_overrides.yaml` no se commitea. Cambiar el tag o probar
+  un core sin tag: `docs/procedimientos/tocar-el-paquete.md`.
+- **Variantes:** `--flavor` siempre; `lib/entorno.dart` para la app si el
+  flavor y la URL no cuadran, y no se quita ni se salta; la de prueba nunca
+  abre Google Play; **nunca se instala `--flavor produccion` en un móvil con
+  la app de Play** (mismo paquete, otra firma: habría que desinstalar la de
+  Play). Paquetes, staging, cinta y firmas:
+  `docs/procedimientos/variantes-y-entornos.md`; los comandos, en el README.
+- **«Empezar sesión» está apagado** hasta que Focus sea visible en
+  Producción: `docs/funcionamiento/habitos-de-minutos.md`.
+- **El widget 4×2 está apagado desde la 2.0**: se enciende con dos cambios a
+  la vez («Los tres widgets de Nori» en
+  `docs/funcionamiento/estructura-de-la-app.md`).
 - **R8 (release) borra lo que se crea por reflexión**: las acciones de Glance,
   y cualquier clase que Android o una librería instancien por su nombre, llevan
   regla en `android/app/proguard-rules.pro`. Lo del Kotlin y el widget se

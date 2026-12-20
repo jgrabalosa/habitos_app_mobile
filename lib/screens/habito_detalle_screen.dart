@@ -952,10 +952,7 @@ class _HabitoDetalleScreenState extends State<HabitoDetalleScreen> {
                                 style: Theme.of(context).textTheme.bodySmall
                                     ?.copyWith(color: t.successText),
                               ),
-                            if (r['valoracion'] != null)
-                              EstrellasRegistro(
-                                valoracion: r['valoracion'] as int,
-                              ),
+                            ..._lineasGanado(r),
                             if (r['nota'] != null &&
                                 r['nota'].toString().isNotEmpty)
                               Text(
@@ -1000,6 +997,71 @@ class _HabitoDetalleScreenState extends State<HabitoDetalleScreen> {
         ),
       ),
     );
+  }
+
+  /// Lo ganado con un registro (D-126): `monedas`, `xp` y `logros` de
+  /// `ultimosRegistros`, que el backend saca de su `ReversionRegistro`.
+  /// Ausente, null, negativo o de otro tipo: 0 o vacío, sin lanzar (un
+  /// backend sin el cambio, o registros anteriores a la reversión).
+  ({int monedas, int xp, List<String> logros}) _ganadoDe(Map r) {
+    int entero(Object? v) => v is num && v > 0 ? v.toInt() : 0;
+    final logros = r['logros'];
+    return (
+      monedas: entero(r['monedas']),
+      xp: entero(r['xp']),
+      logros: logros is List
+          ? logros.whereType<String>().toList()
+          : const <String>[],
+    );
+  }
+
+  /// Las líneas de lo ganado de un registro, como en el historial de Norday
+  /// Focus (D-126, D-127): los logros con su nombre en su propia línea y, en
+  /// la de las estrellas, a la derecha, `LineaGanado` del core («+20 [moneda]
+  /// · +10 XP»). Sin nada ganado, las estrellas como siempre.
+  List<Widget> _lineasGanado(Map r) {
+    final l = AppLocalizations.of(context)!;
+    final t = tokens(context);
+    final estilo = Theme.of(
+      context,
+    ).textTheme.bodySmall?.copyWith(color: t.pointsText);
+    final ganado = _ganadoDe(r);
+    // Un código sin nombre (ni del core ni del backend) no se enseña.
+    final nombres = [
+      for (final c in ganado.logros) CatalogosCore.logro(context, c, ''),
+    ].where((n) => n.isNotEmpty).toList();
+    final valoracion = r['valoracion'];
+    final estrellas = valoracion is int
+        ? EstrellasRegistro(valoracion: valoracion)
+        : null;
+    final conGanado = ganado.monedas > 0 || ganado.xp > 0;
+    return [
+      if (nombres.isNotEmpty)
+        Text(
+          l.detRegistroLogros(nombres.length, nombres.join(', ')),
+          key: const ValueKey('registro_ganado_logros'),
+          style: estilo,
+        ),
+      if (conGanado)
+        Row(
+          mainAxisAlignment: MainAxisAlignment.spaceBetween,
+          children: [
+            estrellas ?? const SizedBox.shrink(),
+            const SizedBox(width: AppSpacing.sm),
+            Flexible(
+              child: LineaGanado(
+                key: const ValueKey('registro_ganado'),
+                monedas: ganado.monedas,
+                xp: ganado.xp,
+                estilo: estilo,
+                ladoMoneda: 14,
+              ),
+            ),
+          ],
+        )
+      else
+        ?estrellas,
+    ];
   }
 
   Future<void> _editarValoracion(

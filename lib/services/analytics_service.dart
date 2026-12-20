@@ -130,14 +130,16 @@ class AnalyticsHabitos {
     }
   }
 
-  /// La app pidió la reseña de Play. [hito] es el de los días de uso al que
-  /// corresponde (3, 15 o 30). Solo dice que se pidió: Google no cuenta si
-  /// enseñó el diálogo ni si el usuario puntuó.
-  static Future<void> resenaPedida(int hito) async {
+  /// La app pidió la valoración de Play (D-132), una vez por móvil.
+  /// [momento] es `cierre` (tras la ceremonia del cierre del día) o `check`
+  /// (desde el tercer día de uso, tras un check). Hasta la 2.0 llevaba `hito`
+  /// (3, 15 o 30). Solo dice que se pidió: Google no cuenta si enseñó la
+  /// tarjeta ni si el usuario puntuó.
+  static Future<void> resenaPedida(String momento) async {
     try {
       await AnalyticsCore.analytics.logEvent(
         name: 'resena_pedida',
-        parameters: {'hito': hito},
+        parameters: {'momento': momento},
       );
     } catch (e) {
       debugPrint('Analytics: no se registró resena_pedida: $e');

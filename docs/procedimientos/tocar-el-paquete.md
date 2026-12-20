@@ -1,14 +1,35 @@
 # Tocar el paquete (`norday_flutter_core`)
 
-Movido tal cual del `CLAUDE.md` (sección «Tocar el paquete»).
+## El core de hoy
 
-Un cambio en `norday_flutter_core` no llega solo: se mergea y se tagea
-allí, se cambia aquí el `ref:` al tag nuevo y se hace
-`flutter pub upgrade norday_flutter_core`, porque pub cachea el commit
-resuelto. Antes de probar, comprobar el `resolved-ref` del `pubspec.lock`.
-Para probar una rama del core sin tag, `pubspec_overrides.yaml` con
-`path: ../norday_flutter_core`, que no se commitea (está en `.gitignore`).
+**`v0.73.0`** (20-dic-2026: la política de privacidad en el Perfil; la
+0.72.0 trajo `LineaGanado`, D-126), `resolved-ref`
+`601436e85faeaf401781323848240962d5ae06a9`. Con qué core salió
+cada versión publicada: el `CHANGELOG.md`. Los tags de antes y sus commits:
+la historia de git de este fichero.
 
-**Core fijado por `v0.65.0`** (la 2.0, publicada el 15-dic-2026: el cuarto de Nori, la tienda nueva, Logros con series, la bienvenida de tres opciones, el invitado y el widget): `resolved-ref` `25ec6445f7cb35904b1036c581c5559d70e6c08c`. Antes, `v0.63.0` (25-nov-2026: compartir a Nori con `TarjetaNori` y `alCompartir`, la mini Nori por toda la altura y el check vivo más rápido): `resolved-ref` `f5f0e97e13bd6bd7f116ba40cfc75c164f4066ae`. Antes, `v0.62.0` (23-nov-2026, para la primera mini: la versión recomendada, «Alimentar» arriba y Nori reacciona al comer, «Saber más», `escribirANorday`, la pista de la tienda y `AnalyticsCore.pistaVista`): `resolved-ref` `e8f8994774c91ae8e28dde574d37b4c04e7c0670`. Antes, `v0.61.0` (`6aba27e`): el aviso de versión nueva de Play, el interruptor «Avisos de Norday», los datos del widget de Nori, las ayudas con rastro y el fundido del ramo. Trae `home_widget` (transitiva). La 1.3.0+11 de Play salió con `v0.59.1` (`c9cd3a5`). El `pubspec.lock` se versiona;
-al cambiar de tag, comprobar que dice `source: git`, el `ref:` nuevo y el
-`resolved-ref` que da `git rev-parse <tag>^{commit}` en el core.
+## Pasar a un tag nuevo
+
+Un cambio en `norday_flutter_core` no llega solo:
+
+1. Se mergea y se tagea allí.
+2. Aquí, el `ref:` del `pubspec.yaml` al tag nuevo.
+3. `flutter pub upgrade norday_flutter_core`: pub cachea el commit resuelto.
+4. Comprobar el `pubspec.lock`: `source: git`, el `ref:` nuevo y el
+   `resolved-ref` que da `git rev-parse <tag>^{commit}` en el core.
+5. El `pubspec.lock` se versiona, pero del lock solo entran las líneas del
+   core. Si cambia algo más, no va en el commit.
+6. Leer el `CHANGELOG` del core entre los dos tags: un salto puede dejar algo
+   de aquí repetido (al pasar de la 0.65 a la 0.71 hubo que quitar
+   `lib/orientacion.dart`, porque `fijarOrientacionVertical()` ya estaba en
+   el core).
+
+## Probar un core sin tag
+
+Hay dos formas, cada una para lo suyo:
+
+- **En local, con el core en tu disco**: `pubspec_overrides.yaml` con
+  `path: ../norday_flutter_core`. No se commitea (está en `.gitignore`).
+- **Para una APK de prueba**: el core por commit (`ref:` con el hash) en una
+  rama `wip-prueba-<fecha>`. Esa rama nunca se mergea; a `main` solo llega
+  el core por tag.

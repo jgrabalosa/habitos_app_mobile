@@ -1,9 +1,7 @@
 # Lecciones aprendidas: Flutter y tests
 
-Movidas tal cual del `CLAUDE.md` (subsección «Flutter y tests» de «Lecciones
-aprendidas»). Errores que ya se cometieron una vez. No se vuelven a cometer.
-«Test en rojo antes del arreglo» sigue también en el `CLAUDE.md`, porque vale en
-cada sesión.
+Errores que ya se cometieron una vez. No se vuelven a cometer. «Test en rojo
+antes del arreglo» sigue también en el `CLAUDE.md`, porque vale en cada sesión.
 
 - **En `flutter test` Firebase no está inicializado**: acceder a
   `FirebaseAnalytics.instance` lanza `[core/no-app]`. Sirve para probar que un
@@ -34,6 +32,9 @@ cada sesión.
   `panel_minutos.dart`. «Empieza con una idea» se quedó sin ninguna de las
   dos (20-nov-2026). Se prueba con `tester.view.padding`
   (`ideas_habito_screen_test.dart`).
+  **Desde el 19-dic-2026 también en Android 14 o antes**: `MainActivity`
+  llama a `WindowCompat.enableEdgeToEdge` (androidx.core 1.17.0) por el
+  aviso de Android vitals. Una pantalla nueva se prueba en los dos.
 - **Una pantalla que crea más de un `AnimationController` en su vida usa
   `TickerProviderStateMixin`, no `SingleTickerProviderStateMixin`.** El
   segundo ticker lanza un `assert` que solo salta en depuración: Hoy lo tuvo

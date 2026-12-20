@@ -88,9 +88,29 @@ class HomeShell extends StatefulWidget {
   precargarElCuarto = (context, usuarioId) =>
       precargarCuarto(context, usuarioId: usuarioId);
 
-  /// La pantalla de Nori nueva (la casa, la tarjeta del momento y las hojas, T-065). Apagado hasta la versión grande: sale todo junto. Para probarlo, cambiar false por true en una rama `wip-prueba-`; los tests lo encienden en `setUp`.
+  /// La pantalla de Nori nueva (la casa, la tarjeta del momento y las hojas, T-065). Encendida desde la 2.0; los tests lo encienden en `setUp`.
   @visibleForTesting
   static bool pantallaNoriZona = true;
+
+  /// «¿Cómo nos conociste?» (D-132): la pregunta del core, una vez por
+  /// móvil. Devuelve si la ha enseñado ahora. Sustituible en tests:
+  /// `test/flutter_test_config.dart` la apaga para todos (taparía la app en
+  /// cada test).
+  @visibleForTesting
+  static Future<bool> Function(BuildContext context) preguntarComoNosConociste =
+      preguntarDelCore;
+
+  /// La pregunta del core si aún no se hizo en este móvil; si ya se hizo,
+  /// reintenta lo que no llegó al backend, sin esperar.
+  static Future<bool> preguntarDelCore(BuildContext context) async {
+    if (await ComoNosConociste.yaPreguntado()) {
+      unawaited(ComoNosConociste.enviarPendiente());
+      return false;
+    }
+    if (!context.mounted) return false;
+    await ComoNosConociste.preguntarSiToca(context);
+    return true;
+  }
 
   @override
   State<HomeShell> createState() => _HomeShellState();
@@ -308,11 +328,19 @@ class _HomeShellState extends State<HomeShell> with WidgetsBindingObserver {
     }
   }
 
-  /// Lo que puede salir al entrar, de uno en uno: la tarjeta del gorro; si no
-  /// ha salido, la del permiso de avisos (como mucho una tarjeta por
+  /// Lo que puede salir al entrar, de uno en uno: «¿Cómo nos conociste?» a
+  /// quien aún no la contestó en este móvil (D-132: a todos, también a quien
+  /// ya usaba la app), que esa apertura va sola; si no, la tarjeta del gorro;
+  /// si no ha salido, la del permiso de avisos (como mucho una tarjeta por
   /// apertura); y, cuando se cierra (o si no sale ninguna), el aviso de versión
   /// nueva.
   Future<void> _alEntrar() async {
+    if (!mounted) return;
+    if (!_recorrido.activo &&
+        await HomeShell.preguntarComoNosConociste(context)) {
+      _avisarDeActualizacion();
+      return;
+    }
     if (!mounted) return;
     final salioGorro = await RegaloGorro.mostrarSiToca(
       context,
@@ -343,12 +371,15 @@ class _HomeShellState extends State<HomeShell> with WidgetsBindingObserver {
     unawaited(HomeShell.comprobarActualizacion(context));
   }
 
-  /// El alta nueva: la bienvenida, el formulario real del primer hábito y,
-  /// si se guarda, una pista sobre su círculo en Hoy. Si se vuelve sin
-  /// guardar, Hoy queda vacío y sin pista.
+  /// El alta nueva: la bienvenida, «¿Cómo nos conociste?» (D-132, una vez por
+  /// móvil), el formulario real del primer hábito y, si se guarda, una pista
+  /// sobre su círculo en Hoy. Si se vuelve sin guardar, Hoy queda vacío y sin
+  /// pista.
   Future<void> _empezarAltaNueva() async {
     if (!mounted) return;
     await PresentacionNori.mostrar(context, usuarioId: _usuarioId);
+    if (!mounted) return;
+    await HomeShell.preguntarComoNosConociste(context);
     if (!mounted) return;
     final guardado = await abrirAltaHabito(
       context,
@@ -372,7 +403,10 @@ class _HomeShellState extends State<HomeShell> with WidgetsBindingObserver {
     // siguiente.
     limpiarProgresoDia();
     if (mounted) {
-      Navigator.pushReplacement(
+      // Se llama desde el Perfil, que está encima del HomeShell: con
+      // `pushReplacement` solo se iría el Perfil y el HomeShell quedaría
+      // debajo de la bienvenida.
+      Navigator.pushAndRemoveUntil(
         context,
         MaterialPageRoute(
           builder: (_) => const BienvenidaScreen(
@@ -380,6 +414,7 @@ class _HomeShellState extends State<HomeShell> with WidgetsBindingObserver {
             destinoTrasInvitado: destinoConIdentidad,
           ),
         ),
+        (_) => false,
       );
     }
   }
@@ -747,10 +782,12 @@ class _MantenerVivoState extends State<_MantenerVivo>
   }
 }
 
-/// El menú, que antes colgaba del AppBar. Se ancla abajo a la derecha,
-/// encima del botón que lo abre: el menú sale donde ha ido el dedo. Mide
-/// lo que mide su entrada más larga, no el ancho de la pantalla. No
-/// repite las tres pestañas: están en la misma barra, a dos dedos.
+/// El menú, que antes colgaba del AppBar. Desde T-266 lo pinta el core
+/// (`PanelMenuNorday`, el mismo que Norday Focus): se ancla abajo a la
+/// derecha, encima del botón que lo abre, y mide lo que mide su entrada más
+/// larga. Aquí solo se dicen las entradas y sus grupos. No repite las tres
+/// pestañas: están en la misma barra, a dos dedos. «Cerrar sesión» no está: va
+/// en el Perfil, que recibe [alCerrarSesion].
 ///
 /// Es una función suelta, y no un método de `HomeShell`, para poder probar
 /// sus entradas sin montar las tres pestañas. [context] es el de
@@ -773,250 +810,99 @@ void mostrarMenuShell(
   double? altoBarra,
 }) {
   final l = AppLocalizations.of(context)!;
-  final t = tokens(context);
-  final id = identidad(context);
+  final c = NordayCoreLocalizations.of(context)!;
 
   void abrir(WidgetBuilder pantalla) {
     Navigator.push(context, MaterialPageRoute(builder: pantalla));
   }
 
-  showDialog<void>(
-    context: context,
-    // Sin SafeArea: el alto de la barra ya incluye el margen del sistema y el
-    // panel cuenta desde el borde de la pantalla.
-    useSafeArea: false,
-    barrierColor: Colors.black.withValues(alpha: 0.35),
-    builder: (hoja) {
-      Widget entrada(
-        IconData icono,
-        String texto,
-        VoidCallback alPulsar, {
-        bool acento = false,
-      }) {
-        return InkWell(
-          onTap: () {
-            // Se cierra ANTES de navegar: si no, la ruta nueva se empuja
-            // debajo del panel y queda tapada.
-            Navigator.pop(hoja);
-            alPulsar();
-          },
-          child: ConstrainedBox(
-            constraints: const BoxConstraints(minHeight: 44),
-            child: Padding(
-              padding: const EdgeInsets.symmetric(horizontal: AppSpacing.md),
-              child: Row(
-                children: [
-                  Icon(
-                    icono,
-                    size: 18,
-                    color: acento ? t.primaryTrazo : t.points,
-                  ),
-                  const SizedBox(width: AppSpacing.ms),
-                  Flexible(
-                    child: Text(
-                      texto,
-                      softWrap: true,
-                      style: Theme.of(hoja).textTheme.bodyMedium?.copyWith(
-                        color: acento ? t.successText : t.text,
-                      ),
-                    ),
-                  ),
-                ],
-              ),
-            ),
+  // El panel del core (D-119, F3): el mismo Menú que Norday Focus. Lo cierra
+  // él antes de llamar a la entrada, así que la pantalla nueva no queda
+  // debajo. «Cerrar sesión» está en el Perfil.
+  PanelMenuNorday.mostrar(
+    context,
+    alturaBarra: altoBarra,
+    grupos: [
+      [
+        // Solo el invitado: arriba del todo, lo que más le importa.
+        if (esInvitado)
+          EntradaMenuNorday(
+            icono: LucideIcons.cloudUpload,
+            texto: l.menuGuardaANori,
+            destacada: true,
+            alPulsar: () async {
+              final resultado = await GuardaANori.mostrar(
+                context,
+                origen: 'menu',
+                destinoTrasLogin: destinoTrasLogin,
+              );
+              alGuardarCuenta?.call(resultado);
+            },
           ),
-        );
-      }
-
-      // Separa lo que uno abre por gusto de lo que uno abre por necesidad: un
-      // filo corto en el color de las monedas que se desvanece por los lados
-      // (H37, como antes de T-188 y algo más visible).
-      final filo = Padding(
-        padding: const EdgeInsets.symmetric(vertical: 6),
-        child: Center(
-          child: Container(
-            height: 1,
-            width: 64,
-            decoration: BoxDecoration(
-              gradient: LinearGradient(
-                colors: [
-                  t.points.withValues(alpha: 0.0),
-                  t.points.withValues(alpha: 0.6),
-                  t.points.withValues(alpha: 0.0),
-                ],
-              ),
+      ],
+      [
+        // Apariencia es donde se cambia la identidad (T-070b).
+        EntradaMenuNorday(
+          icono: LucideIcons.palette,
+          texto: c.aparienciaTitulo,
+          alPulsar: () => abrir(
+            (_) => AparienciaScreen(usuarioId: usuarioId, alIrANori: alIrANori),
+          ),
+        ),
+        EntradaMenuNorday(
+          icono: LucideIcons.store,
+          texto: c.tiendaTitulo,
+          alPulsar: () => abrir(
+            (_) => TiendaScreen(
+              usuarioId: usuarioId,
+              escaparate: alIrANori != null,
+              alIrANori: alIrANori,
             ),
           ),
         ),
-      );
-
-      // El alto de la NavigationBar de Material 3 es la caída para quien
-      // llama sin barra (los tests).
-      final alto = altoBarra ?? MediaQuery.paddingOf(context).bottom + 80;
-
-      return Align(
-        alignment: Alignment.bottomRight,
-        child: Padding(
-          // Justo encima de la barra de navegación, separado del borde.
-          padding: EdgeInsets.only(
-            right: AppSpacing.sm,
-            bottom: alto + AppSpacing.sm,
-            left: AppSpacing.sm,
-          ),
-          // Nunca más ancho que la pantalla menos los 8 de margen de cada
-          // lado: con letra grande una entrada larga parte en dos líneas.
-          child: ConstrainedBox(
-            constraints: BoxConstraints(
-              maxWidth: MediaQuery.sizeOf(context).width - 2 * AppSpacing.sm,
-            ),
-            child: SuperficieIdentidad(
-              key: const ValueKey('menu_panel'),
-              protagonista: true,
-              relleno: EdgeInsets.zero,
-              child: ClipPath(
-                clipper: ShapeBorderClipper(
-                  shape: formaIdentidad(id, radio: id.radioHero),
-                ),
-                child: Material(
-                  type: MaterialType.transparency,
-                  child: IntrinsicWidth(
-                    child: Column(
-                      mainAxisSize: MainAxisSize.min,
-                      crossAxisAlignment: CrossAxisAlignment.stretch,
-                      children: [
-                        // Solo el invitado: arriba del todo, lo que más le importa.
-                        if (esInvitado) ...[
-                          entrada(
-                            LucideIcons.cloudUpload,
-                            l.menuGuardaANori,
-                            () async {
-                              final resultado = await GuardaANori.mostrar(
-                                context,
-                                origen: 'menu',
-                                destinoTrasLogin: destinoTrasLogin,
-                              );
-                              alGuardarCuenta?.call(resultado);
-                            },
-                            acento: true,
-                          ),
-                          filo,
-                        ],
-                        // Apariencia es donde se cambia la identidad (T-070b); Colección se retiró (T-260).
-                        entrada(
-                          LucideIcons.palette,
-                          NordayCoreLocalizations.of(context)!.aparienciaTitulo,
-                          () => abrir(
-                            (_) => AparienciaScreen(
-                              usuarioId: usuarioId,
-                              alIrANori: alIrANori,
-                            ),
-                          ),
-                        ),
-                        entrada(
-                          LucideIcons.store,
-                          // El título sale del paquete, que es de quien es la
-                          // pantalla: aquí no se duplica la clave.
-                          NordayCoreLocalizations.of(context)!.tiendaTitulo,
-                          // Hasta ahora a la tienda sólo se llegaba desde el botón
-                          // de la pantalla de mascota, que no es donde nadie la
-                          // busca.
-                          () => abrir(
-                            (_) => TiendaScreen(
-                              usuarioId: usuarioId,
-                              escaparate: alIrANori != null,
-                              alIrANori: alIrANori,
-                            ),
-                          ),
-                        ),
-                        entrada(
-                          LucideIcons.medal,
-                          l.logrosTitulo,
-                          () =>
-                              abrir((_) => LogrosScreen(usuarioId: usuarioId)),
-                        ),
-                        filo,
-                        // Siempre: la pide quien la abre. Va antes de «Invitar».
-                        entrada(
-                          LucideIcons.smartphone,
-                          l.menuWidgetNori,
-                          () => OfertaWidgetNori.desdeMenu(context),
-                        ),
-                        entrada(
-                          LucideIcons.gift,
-                          l.invitarMenu,
-                          () =>
-                              abrir((_) => InvitarScreen(usuarioId: usuarioId)),
-                        ),
-                        entrada(
-                          LucideIcons.userRound,
-                          l.perfilTitulo,
-                          () => abrir(
-                            (_) => PerfilScreen(
-                              usuarioId: usuarioId,
-                              destinoTrasLogin: destinoTrasLogin,
-                              // Los avisos de la app (la vuelta y el momento débil)
-                              // son de Habits: solo esta app enseña su interruptor.
-                              mostrarAvisosApp: true,
-                            ),
-                          ),
-                        ),
-                        entrada(
-                          LucideIcons.circleQuestionMark,
-                          l.comoFuncionaTitulo,
-                          () => abrir(
-                            (_) => ComoFuncionaScreen(
-                              usuarioId: usuarioId,
-                              alVerPista: alVerPista,
-                            ),
-                          ),
-                        ),
-                        // Para un invitado salir es perder la cuenta: eso lo hace
-                        // «Borrar mis datos» del Perfil, con su aviso.
-                        if (!esInvitado)
-                          entrada(
-                            LucideIcons.logOut,
-                            l.shellCerrarSesion,
-                            () async {
-                              if (await confirmarCerrarSesion(context) &&
-                                  context.mounted) {
-                                alCerrarSesion();
-                              }
-                            },
-                          ),
-                      ],
-                    ),
-                  ),
-                ),
-              ),
-            ),
-          ),
-        ),
-      );
-    },
-  );
-}
-
-/// Pregunta antes de cerrar sesión. `true` solo si se confirmó: atrás o tocar
-/// fuera es `false`. La forma del diálogo la pone el `dialogTheme` de la
-/// identidad.
-Future<bool> confirmarCerrarSesion(BuildContext context) async {
-  final l = AppLocalizations.of(context)!;
-  final confirmado = await showDialog<bool>(
-    context: context,
-    builder: (dialogo) => AlertDialog(
-      title: Text(l.shellCerrarSesionTitulo),
-      content: Text(l.shellCerrarSesionCuerpo),
-      actions: [
-        TextButton(
-          onPressed: () => Navigator.pop(dialogo, false),
-          child: Text(l.cancelar),
-        ),
-        TextButton(
-          onPressed: () => Navigator.pop(dialogo, true),
-          child: Text(l.shellCerrarSesion),
+        EntradaMenuNorday(
+          icono: LucideIcons.medal,
+          texto: l.logrosTitulo,
+          alPulsar: () => abrir((_) => LogrosScreen(usuarioId: usuarioId)),
         ),
       ],
-    ),
+      [
+        EntradaMenuNorday(
+          icono: LucideIcons.smartphone,
+          texto: l.menuWidgetNori,
+          alPulsar: () => OfertaWidgetNori.desdeMenu(context),
+        ),
+        EntradaMenuNorday(
+          icono: LucideIcons.gift,
+          texto: l.invitarMenu,
+          alPulsar: () => abrir((_) => InvitarScreen(usuarioId: usuarioId)),
+        ),
+        EntradaMenuNorday(
+          icono: LucideIcons.userRound,
+          texto: l.perfilTitulo,
+          alPulsar: () => abrir(
+            (_) => PerfilScreen(
+              usuarioId: usuarioId,
+              destinoTrasLogin: destinoTrasLogin,
+              // Los avisos de la app (la vuelta y el momento débil) son de
+              // Habits: solo esta app enseña su interruptor.
+              mostrarAvisosApp: true,
+              // «Cerrar sesión», aquí (D-119). Al invitado no le sale.
+              alCerrarSesion: alCerrarSesion,
+            ),
+          ),
+        ),
+        EntradaMenuNorday(
+          icono: LucideIcons.circleQuestionMark,
+          texto: l.comoFuncionaTitulo,
+          alPulsar: () => abrir(
+            (_) => ComoFuncionaScreen(
+              usuarioId: usuarioId,
+              alVerPista: alVerPista,
+            ),
+          ),
+        ),
+      ],
+    ],
   );
-  return confirmado ?? false;
 }

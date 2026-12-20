@@ -7,9 +7,10 @@ import '../services/pausa.dart';
 ///
 /// Lo genérico —productos de la tienda, niveles, categorías de logro y los
 /// logros que se ganan sin hacer nada de dominio— lo traduce
-/// [CatalogosCore], dentro del paquete. Aquí quedan las categorías de hábito
-/// y los 38 logros que hablan de constancia, ritmo, registros y hábitos
-/// activos.
+/// [CatalogosCore], dentro del paquete, también las 10 categorías de serie
+/// (`CatalogosCore.categoria`, desde la 0.69.0). Aquí quedan los 38 logros que
+/// hablan de constancia, ritmo, registros y hábitos activos, de reserva: desde
+/// T-088 el core los traduce todos y `CatalogosCore.logro` mira antes los suyos.
 ///
 /// CAÍDA OBLIGATORIA: si el código no está traducido —o viene a null, que es
 /// el caso de las categorías que crea el usuario— se muestra el nombre que
@@ -28,9 +29,9 @@ class Catalogos {
       nombres: _logros,
       descripciones: _logrosDescripcion,
     );
-    // Los productos propios de hábitos: nombre, descripción y, como la pausa
-    // se gasta desde el detalle de un hábito, cómo se usa (Colección lo
-    // enseña en vez del botón «Usar»).
+    // Los productos propios de hábitos: nombre, descripción y cómo se usa (la
+    // pausa se gasta desde el detalle de un hábito). El uso lo enseñaba
+    // Colección, retirada del core (T-262): hoy no lo lee nadie.
     CatalogosCore.registrarProductosDeDominio(
       nombres: (context) => {
         codigoPausa: AppLocalizations.of(context)!.pausaProducto,
@@ -42,34 +43,6 @@ class Catalogos {
         codigoPausa: AppLocalizations.of(context)!.pausaProductoUso,
       },
     );
-  }
-
-  static String categoria(
-    BuildContext context,
-    String? codigo,
-    String nombreBackend,
-  ) => CatalogosCore.traducir(_categorias(context), codigo, nombreBackend);
-
-  /// Los códigos de las categorías que traduce la app (para los tests: cada
-  /// una tiene al menos una plantilla).
-  @visibleForTesting
-  static Iterable<String> codigosCategoria(BuildContext context) =>
-      _categorias(context).keys;
-
-  static Map<String, String> _categorias(BuildContext context) {
-    final l = AppLocalizations.of(context)!;
-    return {
-      'CAT_SALUD': l.catSalud,
-      'CAT_DEPORTE': l.catDeporte,
-      'CAT_ALIMENTACION': l.catAlimentacion,
-      'CAT_MENTE': l.catMente,
-      'CAT_TRABAJO': l.catTrabajo,
-      'CAT_ESTUDIO': l.catEstudio,
-      'CAT_FINANZAS': l.catFinanzas,
-      'CAT_SOCIAL': l.catSocial,
-      'CAT_CREATIVIDAD': l.catCreatividad,
-      'CAT_SUENO': l.catSueno,
-    };
   }
 
   static Map<String, String> _logros(BuildContext context) {

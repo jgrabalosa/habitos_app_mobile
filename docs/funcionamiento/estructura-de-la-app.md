@@ -1,13 +1,12 @@
 # Qué vive en la app (carpetas de `lib/`)
 
-Movido tal cual del `CLAUDE.md` (sección «Qué vive aquí»). Ver también
-`conexion-con-el-core.md` (el punto 6 de ahí es «El progreso del día») y
-`habitos-de-minutos.md`. «Ver abajo» de `widgets/` se refiere al último
-párrafo de este fichero.
+Ver también `conexion-con-el-core.md` (el punto 6 de ahí es «El progreso del
+día») y `habitos-de-minutos.md`.
 
 - **El arranque (T-170, D-99):** sin sesión, el splash abre la
   `BienvenidaScreen` del core (con un invitado guardado entra solo; con la
-  sesión caducada, el login); cerrar sesión también va a ella. Ver
+  sesión caducada, el login); cerrar sesión (desde el Perfil) también va a
+  ella. Ver
   `cuenta-invitado-habits.md`.
 - `screens/` — `HomeShell` (las pestañas Hoy, Mascota y Hábitos, y el menú),
   `DashboardScreen` (Hoy) y `dashboard_logica.dart` (sus decisiones sin
@@ -53,9 +52,9 @@ párrafo de este fichero.
   elegible de las rejillas de emojis e iconos es `formaCeldaElegible`
   (`identidad_ui.dart`).
 - **«Cómo funciona»** (T-053, `screens/como_funciona_screen.dart`): entrada del
-  Menú entre «Mi cuenta» y «Cerrar sesión» (icono `circleQuestionMark`). Nori
-  pequeño arriba y seis apartados (`ApartadoComoFunciona`) que se despliegan de
-  uno en uno; `abierto` arranca con uno desplegado. «Ver otra vez la pista»
+  Menú, la última, tras «Mi cuenta» (icono `circleQuestionMark`). Nori
+  pequeño arriba y ocho apartados (`ApartadoComoFunciona`) que se despliegan de
+  uno en uno; `abierto` arranca con uno desplegado. «Ver otra vez la guía»
   sale siempre que `mostrarMenuShell` reciba `alVerPista` (`HomeShell` lo
   pasa: va a Hoy y llama a `_iniciarPista`, que repite los tres pasos sin la
   bienvenida). El callback es `ValueChanged<bool>`: «hay hábitos»
@@ -107,8 +106,9 @@ párrafo de este fichero.
   «Hiciste N de M», los días completos como celdas llenas (`celdaHeatmap`, sin
   huecos: el backend manda cuántos, no cuáles), los semanales con `completo`
   (con su icono), el ritmo (`palabraRitmo`, `IndicadorNivel` y una flecha
-  Lucide, sin color de alarma si baja) y el hábito que más sube. Sin «Compartir»
-  por ahora. Evento `semana_vista` sin parámetros. Seams de test:
+  Lucide, sin color de alarma si baja) y el hábito que más sube; lo vigila
+  `test/tarjeta_semana_test.dart`. Sin «Compartir» por ahora. Evento
+  `semana_vista` sin parámetros. Seams de test:
   `TarjetaSemana.obtener`, `preferencias`, `ahora` y `medir`.
 - **Compartir el cierre del día** (T-043): `_cerrarDia` pasa
   `textoCompartir` (`cierreCompartir`) a `mostrarCierreDelDia`; si devuelve
@@ -124,7 +124,7 @@ párrafo de este fichero.
   hábitos.** No pide nada al backend: se comparte igual sin red. Evento
   `cierre_compartido` (`identidad` y `total_habitos`), salvo que se cancele el
   menú. Seams de test: `PostalCierre.menu` y `PostalCierre.medir`. Ese día no
-  se pide la reseña (ver abajo).
+  se pide la valoración de Play (ver abajo).
 - **Compartir mi Nori** (T-063b): `home_shell.dart` pasa
   `alCompartir: (datos) => PostalNori.compartir(context, datos)` a
   `MascotaScreen`. `PostalNori` (`services/postal_nori.dart`) sigue el modelo
@@ -137,23 +137,47 @@ párrafo de este fichero.
   `RenderImage` tiene `image == null`, con plazo de 6 s (pasado, captura con
   lo que haya). Evento `nori_compartido` (`identidad` y `fase`), salvo menú
   cancelado. Seams: `PostalNori.menu` y `PostalNori.medir`.
-- **La reseña de Play (In-App Review)** se pide justo después de la ceremonia
-  del cierre del día, nunca a mitad del día. `DashboardScreen` cuenta los días
-  de uso (distintos días en que se completa un hábito; `resena_dias_uso` y
-  `resena_ultima_fecha`) antes de `_cerrarDia`; al llegar a un hito de
-  `_hitosResena` (`[3, 15, 30]`, como mucho tres veces en la vida) solo guarda
-  `resena_pendiente`, y `_cerrarDia` la pide y la borra tras
-  `mostrarCierreDelDia`. Si no hay ceremonia (día ya cerrado, pista de Hoy
-  abierta) no se pide y la marca sigue. Sin preguntas previas, sin botón y sin
-  nada encima de la tarjeta (normas de Google). Justo antes de pedirla se
-  registra el evento `resena_pedida` (`AnalyticsHabitos.resenaPedida`) con
-  `hito` (3, 15 o 30): el último de `_hitosResena` que no pasa de los días de
-  uso, porque puede pedirse días después de llegar al hito. Solo dice que se
-  pidió: Google no cuenta si enseñó el diálogo ni si el usuario puntuó. Los
-  seams de test son `DashboardScreen.solicitarResena` y
-  `DashboardScreen.registrarResenaPedida`. El día que se comparte el cierre (T-043)
-  no se pide (ni se registra el evento) y `resena_pendiente` se queda para el
-  siguiente cierre.
+- **La valoración de Play (In-App Review, D-132)**, **una sola vez por
+  móvil**: la marca (`valoracion_play_pedida`) y la llamada a Google son del
+  core (`ValoracionPlay.pedirSiToca`, core 0.71.0); el momento, de
+  `DashboardScreen`. Dos momentos, el que llegue antes:
+  1. **Tras la ceremonia del cierre del día** (`_cerrarDia` →
+     `_pedirValoracion('cierre')`): el primer día completado. Si ese día sale
+     «Guarda a Nori» del invitado o se comparte el cierre (T-043), no se pide:
+     espera al siguiente cierre o check.
+  2. **Desde el tercer día de uso, tras su primer check del día.** Los días de
+     uso son días distintos con algún hábito completado (`resena_dias_uso` y
+     `resena_ultima_fecha`, que cuenta el primer check de cada día en
+     `_registrarDiaDeUso`). Desde el tercero, ese check pone
+     `resena_pendiente`, y se pide al final de la secuencia del check
+     (`_trasCompletar` → `_pedirValoracionPendiente`) **si no ha salido otro
+     modal** (un logro, el cierre) ni nada aplazado; si no, en el siguiente
+     check sin modal o en el cierre. Si ese día no marca nada, el siguiente que
+     marque. Una `resena_pendiente` que dejaran puesta los hitos de antes (3,
+     15 y 30, hasta la 2.0) también vale.
+  Quien ya usaba Habits (más de 3 días) la verá una vez con la regla nueva
+  (pregunta 3 de D-132, «sí»): la marca del core es nueva. Sin preguntas
+  previas, sin botón y sin nada encima de la tarjeta (normas de Google). Si el
+  core la pide en ese momento, se registra `resena_pedida`
+  (`AnalyticsHabitos.resenaPedida`) con `momento` (`cierre` o `check`; hasta
+  la 2.0, `hito`). Solo dice que se pidió: Google no cuenta si enseñó la
+  tarjeta ni si el usuario puntuó. Seams de test: `ValoracionPlay.solicitar`
+  (del core; `test/flutter_test_config.dart` la deja sin hacer nada en todos
+  los tests) y `DashboardScreen.registrarResenaPedida`. Tests:
+  `test/valoracion_play_test.dart`.
+- **«¿Cómo nos conociste?» (D-132)**: la pantalla del core («¿Cómo me has
+  encontrado?», nueve opciones de un toque y «Saltar»), una vez por móvil (la
+  marca, `como_nos_conociste_hecho`, es del core). En el alta nueva,
+  `_empezarAltaNueva` (`home_shell.dart`) la enseña tras `PresentacionNori` y
+  antes del formulario del primer hábito. A quien ya usaba la app, al abrirla
+  (`_alEntrar`, sin el recorrido activo): esa apertura va sola, sin el gorro,
+  el permiso ni «Así fue tu semana» (sí el aviso de versión nueva, que no es
+  una tarjeta). La respuesta, también «Saltar» (`SALTADO`), va suelta al
+  backend (`POST /api/como-nos-conociste`, V51), sin la cuenta; si no llega,
+  se reintenta en cada apertura. Seam: `HomeShell.preguntarComoNosConociste`
+  (apagada en todos los tests por `test/flutter_test_config.dart`; la de
+  verdad, `HomeShell.preguntarDelCore`). Tests:
+  `test/home_shell_como_nos_conociste_test.dart`.
 - **Los avisos «Guarda a Nori» del invitado** (T-107h, en `DashboardScreen`):
   dos avisos suaves con la hoja del core (`GuardaANori.mostrar`; siempre se
   cierra con «Más tarde» y no se insiste). Solo si la sesión es de un invitado
@@ -161,8 +185,8 @@ párrafo de este fichero.
   escribe ninguna marca.
   1. **Primer día completo** (`origen: 'primer_dia'`): en `_cerrarDia`, tras la
      ceremonia y solo si no se compartió el cierre. Va **en lugar de** la
-     reseña pendiente, que se queda para el siguiente cierre (como el día que
-     se comparte). Marcas: `muro_primer_dia_visto` y `muro_primer_dia_fecha`
+     valoración de Play, que espera al siguiente cierre o check (como el día
+     que se comparte). Marcas: `muro_primer_dia_visto` y `muro_primer_dia_fecha`
      (hoy, `AAAA-MM-DD`), puestas antes de abrir la hoja.
   2. **Nori sale del huevo o 3 días de uso** (`origen: 'huevo'` o
      `'tres_dias'`): una sola vez (`muro_huevo_visto`, puesta antes de abrir).
@@ -209,7 +233,7 @@ párrafo de este fichero.
   lista de Hoy, empujando lo de debajo, nunca encima**: `esta_semana` bajo el
   título «ESTA SEMANA», `semana_cerrada` bajo la tarjeta del ritmo y
   `extra_semana` bajo la tarjeta del hábito que acaba de completarse. Reglas, en
-  el `CLAUDE.md`. Evento `pista_vista` (parámetro `pista`) con
+  `pistas-nori.md`. Evento `pista_vista` (parámetro `pista`) con
   `AnalyticsCore.pistaVista`, del core. Seams de test:
   `PistasNori.preferencias`, `ahora` y `registrarVista`.
 - **El icono pequeño de las notificaciones** es `ic_stat_norday`: desde el
@@ -261,6 +285,17 @@ párrafo de este fichero.
 - **El Detalle** carga con esqueleto (`esqueleto_detalle`) y, si falla sin
   datos, con `EstadoError` y «Reintentar» (sin `SnackBar`; el `SnackBar` solo
   sale si ya había datos). Al cambiar de mes se dejan los datos viejos.
+- **Lo ganado en «Últimos registros» del Detalle** (D-126): cada registro
+  enseña lo que dio (`monedas`, `xp` y `logros` de `ultimosRegistros`, que el
+  backend saca de `ReversionRegistro`; `_ganadoDe` y `_lineasGanado` de
+  `habito_detalle_screen.dart`): los logros con su nombre en su propia línea
+  («Logros: A la tercera, …», `detRegistroLogros`, nombrados con
+  `CatalogosCore.logro`; un código sin nombre no sale) y `LineaGanado` del
+  core («+20 [moneda] · +10 XP») a la derecha de las estrellas. Sin datos
+  (un backend sin el cambio, registros viejos) o con todo a 0, nada. Las
+  monedas son todas las del paso, también las de sus logros (en el historial
+  de Focus, del hábito no cuentan las de los logros). Tests:
+  `test/detalle_ganado_test.dart`.
 - El icono del hábito: `habito_screen.dart` manda el `codigoIcono` de la
   plantilla al crear desde ella y el que ya tenía el hábito al editar; desde
   cero, `sparkles`. La fila «Icono» abre la rejilla
@@ -274,8 +309,9 @@ párrafo de este fichero.
   intents con datos que Android manda con la app abierta, sin navegar, y los
   apunta en Crashlytics como no fatal `RutaExternaIgnorada` con la URI),
   la pista de Hoy tras el primer hábito
-  (`recorrido_onboarding.dart`, y `anclas_recorrido.dart`, que hoy tiene una
-  sola ancla: el check del hábito),
+  (`recorrido_onboarding.dart`, y `anclas_recorrido.dart`, con las cuatro
+  anclas del recorrido: `checkHabito`, `pestanaNori`, `pestanaHabitos` y
+  `menu`),
   `descubrimiento_detalle.dart` (si el usuario ya entró alguna vez en un
   detalle), `habitos_refresh.dart` (aviso de que la lista ha cambiado),
   `app_refresh.dart` (la señal para que las pantallas vivas se recarguen al
@@ -290,23 +326,15 @@ párrafo de este fichero.
   la de prueba), por un canal
   de `MainActivity.kt`; los dos paquetes de Enfoque van en `<queries>` del
   AndroidManifest).
-  **Norday Habits con «Empezar sesión» no sale a Producción hasta que Norday
-  Focus sea visible en Producción** (o salen a la vez): sin ella, el botón
-  lleva a una ficha que no existe. En prueba cerrada solo vale si los testers
-  de Habits también lo son de Focus. La guía del despliegue conjunto está en
-  `docs/despliegue.md` del backend (`habitos-app`). **Hoy está apagado**:
-  `PanelMinutos.enfoqueDisponible = false` (salida A, 15-nov). Se enciende
-  cuando Focus sea visible en Producción; los tests de «Empezar sesión» lo
-  encienden en `setUp`.
+  «Empezar sesión» está apagado hasta que Focus sea visible en Producción:
+  la regla y cómo se enciende, en `habitos-de-minutos.md`.
 - `HomeShell.pantallaNoriZona` (`screens/home_shell.dart`, T-065b) — el
   interruptor de la pantalla de Nori nueva: la casa de Nori a pantalla
   completa, la tarjeta del momento y las hojas Comer, Vestir y Decorar (T-065,
   en el core). Encendido, la pestaña de Nori monta `MascotaScreen` con
   `disenoZona: true` (sin `alVerHabitos`, que salió en T-142), y no monta la
-  constelación de identidad; en Hoy y en Hábitos, todo igual. **Hoy está
-  apagado** (`false`): la pestaña de Nori es la de antes. Se enciende con la
-  versión grande, cuando exista el tag `v0.65.0` del core. Para probarlo antes,
-  cambiar `false` por `true` en una rama `wip-prueba-`; los tests de
+  constelación de identidad; en Hoy y en Hábitos, todo igual. **Encendido
+  desde la 2.0** (`true`). Los tests de
   `test/home_shell_nori_zona_test.dart` lo encienden en `setUp`.
   Con Comer, Vestir o Decorar abiertas (T-161; `alCambiarHojaAbierta` del
   core), las pestañas de abajo se esconden (200 ms, sin animación con «reducir
@@ -315,10 +343,15 @@ párrafo de este fichero.
   Con una hoja abierta, el atrás lo atiende la hoja (su `PopScope`, en el
   core) y el shell no hace nada más (H29, T-188): el core avisa del cierre al
   acabar el fotograma, así que `_hojaNoriAbierta` aún es `true` al llegar el atrás.
-  El panel del Menú (T-188): entradas de 48, iconos neutros salvo «Guarda a
-  Nori», `SuperficieIdentidad` sin sombra, el hueco con el alto real de la barra
-  (`altoBarra`, sin `SafeArea` en el diálogo) y «Cerrar sesión» con confirmación
-  (`confirmarCerrarSesion`).
+  El panel del Menú es `PanelMenuNorday` del core (T-266; el mismo que Norday
+  Focus, hecho copiando el de Habits de T-188): `mostrarMenuShell` solo dice
+  los grupos y las entradas (`EntradaMenuNorday`) y el hueco con el alto real
+  de la barra (`altoBarra`). «Cerrar sesión» ya no está en el Menú: está en el
+  Perfil (`PerfilScreen.alCerrarSesion`, que `mostrarMenuShell` recibe de
+  `HomeShell._logout`), con la confirmación del core (`confirmarCerrarSesion`,
+  sin el texto de debajo que tenía el de Habits); al invitado no le sale.
+  `_logout` va a la bienvenida con `pushAndRemoveUntil`, porque lo llama el
+  Perfil, que está encima del `HomeShell`.
   El mismo interruptor decide la tienda del Menú de la barra: encendido, abre
   el escaparate (`TiendaScreen` con `escaparate: true`) y «Probar» vuelve a la
   pestaña de Nori (`alIrANori`: vuelve a la raíz y cambia a esa pestaña);
@@ -329,8 +362,7 @@ párrafo de este fichero.
   tienda de hoy (T-147).
   El Menú enseña siempre «Apariencia» (la pantalla del core para cambiar de
   identidad; T-070b), con el interruptor encendido o apagado, y abre
-  `AparienciaScreen`. Colección se retiró con T-260; la pantalla del core la
-  quita T-262.
+  `AparienciaScreen`. Colección se retiró con T-260 y ya no existe en el core.
 - `models/` — `iconos_habito.dart` (el catálogo de 27 iconos de hábito, código
   → `LucideIcons`; `iconoDeHabito(codigo)` da `sparkles` si el código es nulo
   o desconocido, y `nombreIconoHabito` el nombre traducido para el lector de
@@ -344,8 +376,9 @@ párrafo de este fichero.
   cambio de objetivo que aún no vale), `plantilla_habito.dart` (ver «Hábitos
   de minutos») y `ritmo_reciente.dart` (si un hábito o la lista acaban de
   empezar: menos de siete días desde el alta).
-- `l10n/` — `AppLocalizations` y `Catalogos` (categorías y logros de hábito).
-- `widgets/` — ver abajo.
+- `l10n/` — `AppLocalizations` y `Catalogos` (los logros de hábito; las
+  categorías, `CatalogosCore.categoria`).
+- `widgets/` — ver «Las piezas de `widgets/`», tras esta lista.
 - **El widget de Android** (`android/…/widget/NoriWidget.kt`, T-196): casilla
   redonda de 20 (T-249) con el check dibujado en la tinta de lo hecho (clave
   `nori_color_tinta_exito`, `tintaExito` del core: blanco, y `#00141A` en
@@ -381,6 +414,8 @@ párrafo de este fichero.
   volver a la A:** las dos líneas del `pubspec.yaml` a `icono_nori_*`,
   `dart run flutter_launcher_icons` y rehacer el redondo desde
   `icono_nori_legado_512.png`.
+
+## Las piezas de `widgets/`
 
 También `lib/widgets/identidad_ui.dart` (tarjeta de hábito, chip de frecuencia,
 celda del heatmap y tema de la barra inferior) y `lib/widgets/estados_hoy.dart`
@@ -444,8 +479,10 @@ con `_secuenciaEnCurso` a `true`.
 - **No cuentan como modal**: la animación de puntos y el `SnackBar` del extra
   de la semana.
 - **El cierre del día** cuenta como uno solo con su hoja de después (la
-  ceremonia y, como mucho, una hoja: compartir, primer día, reseña, huevo o
-  widget).
+  ceremonia y, como mucho, una hoja: compartir, primer día, valoración de
+  Play, huevo o widget).
+- **La valoración de Play tras un check** (D-132) solo se pide si el check no
+  trae logro ni cierra el día y no había nada aplazado.
 - **La pista `extra_semana`** solo se pide si el check no trae logro ni cierra
   el día.
 - **Si hay logro y el check cierra el día**: solo sale el logro;
@@ -466,22 +503,6 @@ con `_secuenciaEnCurso` a `true`.
   `registroId`) está completado y sin valorar; abre la `ValoracionSheet` y
   guarda con `_editarValoracion`.
 
-## Tarjeta «Así fue tu semana» (T-056)
-
-`widgets/tarjeta_semana.dart` (`TarjetaSemana.mostrarSiToca`), desde
-`HomeShell._alEntrar`, **después del gorro y del permiso y solo si no ha salido
-ninguna de las dos** (una tarjeta por apertura; el aviso de versión sigue al
-final). Sale el primer día de la semana que se abre la app: si
-`semana_vista_<usuarioId>` (`SharedPreferences`, con el lunes de la semana del
-móvil) no es el lunes de hoy y `/semana-pasada` trae `hayActividad`. Se marca al
-enseñarla, o al saber que no hubo actividad; **no** se marca con error de red,
-con la pista del alta abierta ni si otra tarjeta ocupó la apertura. Si el
-servidor manda una semana que para el móvil no está cerrada (zona distinta), no
-sale. **Nunca nombra lo que faltó** (D-70): solo hechos, días completos
-(pintados solo llenos), semanales logrados y ritmo; lo vigila
-`test/tarjeta_semana_test.dart`. Evento `semana_vista`. Detalle en
-`docs/funcionamiento/estructura-de-la-app.md`.
-
 ## Los tres widgets de Nori (T-166)
 
 El widget nativo (Kotlin + Glance, `android/app/src/main/kotlin/com/norday/habitos/widget/`)
@@ -495,14 +516,14 @@ receptor le da su `Diseno`, su `xml/…_info.xml` y su `<receiver>` del manifies
 | «Nori pequeño» | `NoriWidgetPequenoReceiver` | `DOS_UNO` | `nori_widget_pequeno_info.xml` | 2×1, 110 × 40 dp |
 | «Nori y tus hábitos» | `NoriWidgetAnchoReceiver` | `CUATRO_DOS` | `nori_widget_ancho_info.xml` | 4×2, 250 × 110 dp |
 
-**El 4×2, apagado en la 2.0** (Quim, 12-dic: marcar desde él fallaba en release,
+**El 4×2, apagado desde la 2.0** (Quim, 12-dic: marcar desde él fallaba en release,
 la zona de toque es pequeña y en Dulce corta los hábitos). Su `<receiver>` lleva
 `android:enabled="false"` (no sale en el selector; uno ya puesto deja de
 funcionar) y `widgetGrandeDisponible = false` (`services/widget_habits.dart`) lo
 saca de `receptoresWidgetNori` y de `receptoresPorTamano`, así que la hoja del
 Menú ofrece Pequeño y Mediano (el Mediano elegido). **Para encenderlo, las dos
 cosas a la vez.** El código del 4×2 (Kotlin, marcar desde el widget, T-249 y
-T-250) se queda, con el arreglo de R8 de abajo, para después de la 2.0.
+T-250) se queda, con el arreglo de R8 de abajo, para cuando se encienda.
 
 **Vistas previas (T-257).** Cada `*_info.xml` tiene tres cosas distintas:
 `previewLayout` (Android 12+, lo que enseña el selector de widgets) apunta a
@@ -615,8 +636,8 @@ anclaje son del core. Lo que decide esta app es **dónde y cuándo** sale, en
 - **Primer cierre del día**: una vez, con origen `cierre_dia` y «Ahora no».
   Sale al final de `_cerrarDia` (`dashboard_screen.dart`), y solo si en ese
   cierre no ha salido ya otra hoja (`hojaAbierta`): la del primer día del
-  invitado, la de Huevo o la reseña. Si ya salió alguna, espera al siguiente
-  cierre.
+  invitado, la de Huevo o la valoración de Play. Si ya salió alguna, espera
+  al siguiente cierre.
 - **Tarjeta «Así fue tu semana»**: un enlace discreto que abre la hoja con
   origen `semana` y «Ahora no». Sale una vez.
 
@@ -631,7 +652,8 @@ A quien ya tiene el widget (`WidgetNori.tieneWidget()`) no se le ofrece ni en el
 cierre ni en la semana. El Menú, sí.
 
 **Por qué no pisa a los otros avisos.** Un cierre puede traer varias hojas
-(el primer día del invitado, la reseña, la de Huevo). Solo se abre una: las
+(el primer día del invitado, la valoración de Play, la de Huevo). Solo se
+abre una: las
 demás tienen prioridad y, si una sale, la del widget no se pide en ese cierre ni
 se marca. Así no se apilan tres hojas seguidas, y la del widget no se pierde: se
 ofrece en el cierre siguiente, porque su marca no se ha puesto.

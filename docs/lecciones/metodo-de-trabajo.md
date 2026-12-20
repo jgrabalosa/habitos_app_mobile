@@ -1,8 +1,7 @@
 # Lecciones aprendidas: método de trabajo (vale para los cinco repos)
 
-Movidas tal cual del `CLAUDE.md` (subsección «Método de trabajo»). Las de Git
-(paginador, `HEAD~1`, `git tag`, tag anotado) se quedan en el `CLAUDE.md`;
-aquí están las demás. Errores que ya se cometieron una vez.
+Las de Git (paginador, `HEAD~1`, `git tag`, tag anotado) están en el
+`CLAUDE.md`; aquí, las demás. Errores que ya se cometieron una vez.
 
 - **La primera línea de un prompt se comprueba, no se recuerda.** Son cinco
   repos: cuatro están en `C:\Dev\Norday\` (`habitos-app`,

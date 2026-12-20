@@ -11,7 +11,7 @@ sesión», que llegará cuando Norday Focus esté en Producción.
 - **Hoy**: los hábitos del día, con un toque en el círculo para completarlos
   (y en el hábito para ver su detalle), la semana en una tira, «Esta semana»
   para los semanales sin días fijos y el progreso del día dibujado en el fondo
-  de la identidad. Los lunes, «Así fue tu semana».
+  de la identidad. Al empezar la semana, «Así fue tu semana».
 - **Hábitos** diarios o semanales, con meta de veces, días concretos,
   categoría (también propias), descripción y recordatorio a una hora. Catorce
   ideas para empezar.
@@ -46,20 +46,21 @@ sesión», que llegará cuando Norday Focus esté en Producción.
 - **El widget de Nori** en la pantalla de inicio, en dos tamaños (2×1 y 2×2),
   con Nori en su cuarto y el progreso del día; se ofrece desde Menú › Widget
   de Nori. El 4×2 (la lista de hoy, marcable desde el widget) está apagado
-  hasta después de la 2.0.
+  desde la 2.0.
 - **Empezar sin cuenta**: la primera pantalla ofrece Google, correo o «Empezar
   sin cuenta» (una cuenta de invitado en el servidor). Desde Menú › Guarda a
   Nori se convierte en cuenta de verdad sin perder nada.
 - **La guía de la primera vez** (tres pasos tras el primer hábito, que se
   puede repetir), las pistas sueltas y **Cómo funciona** en el Menú, con
   «Escríbenos».
-- **Invitar a un amigo**, desde el menú: una tarjeta 9:16 con Nori y el
-  enlace `norday.app/invitar`, que se comparte como imagen.
+- **Invitar a un amigo**, desde el menú: una postal 4:5 con tu Nori y, si
+  quieres, su nombre y nivel; se comparte como imagen y el enlace
+  `norday.app/invitar` va en el texto.
 - En **español, inglés y portugués** (de Portugal), con zona horaria propia.
 
 Pestañas: Hoy, Nori y Hábitos, más un Menú con Guarda a Nori (solo el
 invitado), Apariencia, Tienda, Mis logros, Widget de Nori, Invitar a un amigo,
-Mi cuenta, Cómo funciona y Cerrar sesión.
+Mi cuenta y Cómo funciona. «Cerrar sesión» está en Mi cuenta.
 
 ## Stack
 
@@ -164,5 +165,8 @@ publicación. Mientras hay una revisión en curso no se toca nada.
 ## Documentación
 
 - [`CLAUDE.md`](CLAUDE.md) — arquitectura, reglas obligatorias y lecciones aprendidas.
+- [`docs/`](docs/) — cómo funciona cada parte (`funcionamiento/`), procedimientos,
+  lecciones y decisiones; `CLAUDE.md` dice cuál leer antes de tocar qué.
+- [`CHANGELOG.md`](CHANGELOG.md) — lo que trae cada versión y lo que está sin publicar.
 - `store/` — icono, icono adaptativo, banner, gráfico de funciones, logo
   horizontal y símbolos de la ficha de Play.

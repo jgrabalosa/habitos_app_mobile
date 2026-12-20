@@ -1,7 +1,7 @@
 # Textos (catálogos ARB y catálogos del backend)
 
-Movido tal cual del `CLAUDE.md`. El `CLAUDE.md` conserva el resumen
-(«ninguna pantalla nueva lleva literales», dos catálogos, caída obligatoria).
+El `CLAUDE.md` lleva el resumen («ninguna pantalla nueva lleva literales»,
+dos catálogos, caída obligatoria); aquí, el detalle.
 
 Ninguna pantalla nueva lleva literales. **Hay dos catálogos de textos y dos
 clases**, y los dos delegados conviven en `MaterialApp`:
@@ -24,11 +24,13 @@ con `Antetitulo` (`identidad_ui.dart`).
 Los `app_localizations*.dart` los genera `flutter gen-l10n` y **no** se
 versionan. (En el paquete sí se versionan los suyos — ver su CLAUDE.md.)
 
-Los catálogos llegan del backend con `codigo`. Categorías de hábito con
-`Catalogos.categoria`; productos, niveles y logros con `CatalogosCore`.
+Los catálogos llegan del backend con `codigo`. Las categorías, con
+`CatalogosCore.categoria` (las 10 de serie las traduce el core desde la 0.69.0:
+aquí no hay claves `cat*` para ellas); productos, niveles y logros también con
+`CatalogosCore`.
 **Caída obligatoria**: si el código no está traducido o viene a `null` —caso
 de las categorías que crea el usuario (T-031b: se crean desde el formulario
-del hábito y desde «Mis hábitos»)— se muestra el nombre que manda el backend
+del hábito y desde Hábitos)— se muestra el nombre que manda el backend
 tal cual, sin traducir. Nunca un código crudo.
 
 Una excepción a «el texto crudo del backend no se enseña al usuario»: el 409 de

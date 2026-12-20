@@ -12,7 +12,6 @@ import 'l10n/app_localizations.dart';
 import 'l10n/catalogos.dart';
 import 'l10n/textos_habits.dart';
 import 'entorno.dart';
-import 'orientacion.dart';
 import 'services/crashlytics_service.dart';
 import 'services/marcar_desde_widget.dart';
 import 'services/medir_widget_nori.dart';

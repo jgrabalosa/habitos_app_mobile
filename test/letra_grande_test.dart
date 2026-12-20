@@ -223,7 +223,20 @@ void main() {
           'heatmap': [
             {'fecha': '2026-12-01', 'veces': 0, 'completado': false},
           ],
-          'ultimosRegistros': <dynamic>[],
+          // Un registro con todo (D-126): estrellas, lo ganado en grande, dos
+          // logros y una nota larga.
+          'ultimosRegistros': <dynamic>[
+            {
+              'registroId': 1,
+              'fecha': '2026-12-01',
+              'completado': true,
+              'valoracion': 5,
+              'nota': nombreLargo,
+              'monedas': 999,
+              'xp': 99,
+              'logros': ['MASCOTA_CRIA', 'RACHA_3'],
+            },
+          ],
         };
         await tester.pumpWidget(
           app(
@@ -295,7 +308,9 @@ void main() {
         await tester.pumpAndSettle();
         expect(tester.takeException(), isNull);
 
-        final panel = tester.getRect(find.byKey(const ValueKey('menu_panel')));
+        final panel = tester.getRect(
+          find.byKey(const Key('panel_menu_norday')),
+        );
         expect(panel.left, greaterThanOrEqualTo(0));
         expect(panel.right, lessThanOrEqualTo(360));
       });

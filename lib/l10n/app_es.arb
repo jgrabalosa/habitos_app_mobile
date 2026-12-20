@@ -1,16 +1,6 @@
 {
   "@@locale": "es",
   "cancelar": "Cancelar",
-  "catSalud": "Salud",
-  "catDeporte": "Deporte",
-  "catAlimentacion": "Alimentación",
-  "catMente": "Mente",
-  "catTrabajo": "Trabajo",
-  "catEstudio": "Estudio",
-  "catFinanzas": "Finanzas",
-  "catSocial": "Social",
-  "catCreatividad": "Creatividad",
-  "catSueno": "Sueño",
   "logroPrimerHabito": "Tu primer hábito propio",
   "logroPrimeraCategoria": "Organizado desde el día 1",
   "logroRacha3": "A la tercera",
@@ -206,6 +196,14 @@
   "detMas": "Más",
   "detSinCompletar": "Sin completar",
   "detCompletado": "Completado",
+  "detRegistroLogros": "{n, plural, =1{Logro: {nombres}} other{Logros: {nombres}}}",
+  "@detRegistroLogros": {
+    "description": "Los logros que dio un registro, en «Últimos registros» del Detalle (D-126): sus nombres, separados por comas",
+    "placeholders": {
+      "n": {"type": "int"},
+      "nombres": {"type": "String"}
+    }
+  },
   "detUltimosRegistros": "Últimos registros",
   "detVacioTitulo": "Tu historia empieza hoy",
   "detDiarioMeta": "Diario · {n, plural, =1{1 vez al día} other{{n} veces al día}}",
@@ -250,15 +248,6 @@
   "navMascota": "Nori",
   "navMenu": "Menú",
   "shellPulsaAtras": "Pulsa atrás otra vez para salir",
-  "shellCerrarSesion": "Cerrar sesión",
-  "shellCerrarSesionTitulo": "¿Cerrar sesión?",
-  "@shellCerrarSesionTitulo": {
-    "description": "Título del aviso que pide confirmar antes de cerrar sesión desde el Menú"
-  },
-  "shellCerrarSesionCuerpo": "Tus hábitos y Nori se quedan guardados en tu cuenta. Puedes volver a entrar cuando quieras.",
-  "@shellCerrarSesionCuerpo": {
-    "description": "Cuerpo del aviso de cerrar sesión: tranquiliza, no se pierde nada"
-  },
   "menuGuardaANori": "Guarda a Nori",
   "@menuGuardaANori": {
     "description": "Entrada del menú de un invitado: abre la hoja para guardar su cuenta"

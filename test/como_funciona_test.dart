@@ -87,27 +87,34 @@ void main() {
       await tester.pumpAndSettle();
     }
 
-    testWidgets(
-      '«Cómo funciona» va tras «Mi cuenta» y antes de «Cerrar sesión»',
-      (tester) async {
-        await abrirMenu(tester);
-        final entrada = find.text('Cómo funciona');
-        expect(entrada, findsOneWidget);
-        expect(
-          find.descendant(
-            of: find.ancestor(of: entrada, matching: find.byType(InkWell)),
-            matching: find.byIcon(LucideIcons.circleQuestionMark),
-          ),
-          findsOneWidget,
-        );
-        const es = Locale('es');
-        final perfil = lookupAppLocalizations(es).perfilTitulo;
-        final salir = lookupAppLocalizations(es).shellCerrarSesion;
-        final y = tester.getTopLeft(entrada).dy;
-        expect(tester.getTopLeft(find.text(perfil)).dy, lessThan(y));
-        expect(y, lessThan(tester.getTopLeft(find.text(salir)).dy));
-      },
-    );
+    testWidgets('«Cómo funciona» va tras «Mi cuenta», la última del Menú', (
+      tester,
+    ) async {
+      await abrirMenu(tester);
+      final entrada = find.text('Cómo funciona');
+      expect(entrada, findsOneWidget);
+      expect(
+        find.descendant(
+          of: find.ancestor(of: entrada, matching: find.byType(InkWell)),
+          matching: find.byIcon(LucideIcons.circleQuestionMark),
+        ),
+        findsOneWidget,
+      );
+      const es = Locale('es');
+      final perfil = lookupAppLocalizations(es).perfilTitulo;
+      final y = tester.getTopLeft(entrada).dy;
+      expect(tester.getTopLeft(find.text(perfil)).dy, lessThan(y));
+      // T-266: «Cerrar sesión» ya no está en el Menú, así que nada va después.
+      expect(find.text('Cerrar sesión'), findsNothing);
+      final ultima = find.descendant(
+        of: find.byKey(const Key('panel_menu_norday')),
+        matching: find.byType(InkWell),
+      );
+      expect(
+        tester.getTopLeft(ultima.last).dy,
+        lessThanOrEqualTo(tester.getTopLeft(entrada).dy),
+      );
+    });
 
     testWidgets('pulsarla abre ComoFuncionaScreen', (tester) async {
       await abrirMenu(tester);

@@ -1,8 +1,5 @@
 # Lo que esta app le enchufa al paquete
 
-Movido tal cual del `CLAUDE.md` (sección «Lo que esta app le enchufa al
-paquete»).
-
 La app debe fijar `ApiServiceCore.appId = 'habitos'` antes de `runApp`.
 El core no puede asumir el dominio de esta aplicación por defecto.
 
@@ -13,17 +10,16 @@ puntos:
    `LoginScreen` y a `PerfilScreen`, que no pueden conocer `HomeShell`.
 2. **`Catalogos.registrarEnElMotor()`** en `main()` — hace dos registros en
    el motor:
-   - **`CatalogosCore.registrarLogrosDeDominio`**: los 38 logros de hábitos
-     que traduce la app. El backend siembra 39 con `origenApp` de hábitos
-     (`LogrosHabitosInitializer`); el que no está en la app es
-     `PRIMEROS_PASOS`, que traduce el core. En el paquete sólo viven los que
-     no saben de dominio (`BIENVENIDO`, `PRIMEROS_PASOS`, `LOGIN_GOOGLE`, los
-     tres de identidad, los dos de la mascota e `INTERACCION_RESENA`,
-     retirado).
+   - **`CatalogosCore.registrarLogrosDeDominio`**: los logros de hábitos
+     que traduce la app (`l10n/catalogos.dart`). Desde T-088 **el core ya
+     traduce todos los de Habits**, y `CatalogosCore.logro` mira primero los
+     suyos: el registro de la app queda de reserva, para un código que el
+     core no tuviera. Las cifras, en `excepciones-motor-disparadores.md` del
+     paquete.
    - **`CatalogosCore.registrarProductosDeDominio`**: la pausa
      (`PAUSA_HABITO`, de `ProductosHabitosInitializer` en el backend), con
-     nombre, descripción y uso. Como se gasta desde el detalle de un hábito,
-     Colección enseña el uso en vez del botón «Usar».
+     nombre, descripción y uso. El uso ya no lo enseña nadie: Colección se
+     retiró del core (T-262).
 3. **`nordayNavigatorKey`** — `MaterialApp` usa el del paquete en vez de uno
    propio, porque `CelebracionService` lo necesita.
 4. **`MascotaScreen.ayudaAnimo` y `ayudaXp`** — `HomeShell` le pasa dos
