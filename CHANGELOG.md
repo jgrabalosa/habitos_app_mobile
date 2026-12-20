@@ -1,6 +1,8 @@
 # Norday Habits — Historial de cambios
 
-## Sin publicar
+## 2.1.0 (14) — sin publicar
+
+Estado: lista para Play; falta publicarla (y antes, el backend de producción a la V51). Con el core 0.73.0.
 
 ### Cambios
 
@@ -10,6 +12,7 @@
 - Los sonidos de logro y de completar suenan a la mitad y el modo silencio los calla (core 0.70).
 - El Menú es el mismo que el de Norday Focus, y «Cerrar sesión» está ahora en tu Perfil (T-266).
 - En el detalle de un hábito, cada registro enseña lo que ganaste: las monedas, la XP de Nori y los logros (D-126).
+- Al final de tu Perfil, el enlace a la política de privacidad, que Google Play pide dentro de la app (core 0.73).
 
 ### Arreglos
 

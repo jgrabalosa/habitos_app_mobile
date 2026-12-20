@@ -2,8 +2,9 @@
 
 ## El core de hoy
 
-**`v0.72.0`** (20-dic-2026: `LineaGanado`, lo ganado en el detalle, D-126),
-`resolved-ref` `a5da994ce3a8729c4ba3b5512a789e3c75ccdc19`. Con qué core salió
+**`v0.73.0`** (20-dic-2026: la política de privacidad en el Perfil; la
+0.72.0 trajo `LineaGanado`, D-126), `resolved-ref`
+`601436e85faeaf401781323848240962d5ae06a9`. Con qué core salió
 cada versión publicada: el `CHANGELOG.md`. Los tags de antes y sus commits:
 la historia de git de este fichero.
 

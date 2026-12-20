@@ -122,7 +122,7 @@ el resto, en `docs/funcionamiento/textos.md`.
 
 ## Tocar el paquete y compilar
 
-- **Core fijado por tag: `v0.72.0`** (20-dic-2026; la 2.0 salió con
+- **Core fijado por tag: `v0.73.0`** (20-dic-2026; la 2.0 salió con
   `v0.65.0`). El `pubspec.lock` se versiona, y de él solo cambian las líneas
   del core. `pubspec_overrides.yaml` no se commitea. Cambiar el tag o probar
   un core sin tag: `docs/procedimientos/tocar-el-paquete.md`.
