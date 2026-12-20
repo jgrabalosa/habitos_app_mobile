@@ -8,8 +8,8 @@ retomarla.
 
 - App Android de hábitos (`com.norday.habitos`), en Producción en Google Play
   desde el 22-oct-2026. Qué hace: `README.md`.
-- **Última versión: 2.1.0 (14)**, con el core `v0.73.0` (`601436e`). Si está
-  publicada: el `CHANGELOG.md`. La anterior, 2.0.0 (13), el 15-dic-2026 con
+- **Última versión: 2.1.0 (14)**, publicada el 20-dic-2026, con el core
+  `v0.73.0` (`601436e`) y el backend `6447763` (V51). La anterior, 2.0.0 (13), el 15-dic-2026 con
   `v0.65.0`. Versión mínima en el backend: 13 (`version_app`).
 - **Backend** (`habitos-app`): la 2.1 necesita `bf1f9d6` o posterior (V50 y
   V51): lo ganado en el detalle y `POST /api/como-nos-conociste`. Contra la
@@ -48,7 +48,7 @@ variantes):
 
 ## Pendiente, con su condición
 
-1. **La versión sin el gorro de Papá Noel, hacia el 7-ene-2027**: la rama
+1. **La versión sin el gorro de Papá Noel, cuando lo diga Quim**: la rama
    `wip-habits-sin-gorro` (sobre la 2.1) devuelve el icono a Nori sin gorro
    (los PNG de antes del gorro).
    Le falta su `version:` (2.1.1+15) y rehacer su línea del `CHANGELOG` sobre
