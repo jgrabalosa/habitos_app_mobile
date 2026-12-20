@@ -515,13 +515,16 @@ void main() {
     });
   });
 
-  testWidgets('sin Norday Focus en Producción no sale "Empezar sesión"', (
+  testWidgets('con Norday Focus en Producción sale "Empezar sesión" de serie', (
     tester,
   ) async {
-    // Sin tocar la marca: se comprueba el valor por defecto de producción.
+    // Sin tocar la marca: se comprueba el valor por defecto de producción
+    // (encendido desde la salida B).
+    expect(PanelMinutos.enfoqueDisponible, isTrue);
     final resultado = <ResultadoMinutos?>[];
     await abrir(tester, resultado);
-    expect(find.text(l.minEmpezarSesion), findsNothing);
+    await tester.ensureVisible(find.text(l.minEmpezarSesion));
+    expect(find.text(l.minEmpezarSesion), findsOneWidget);
   });
 
   group('cierre y claves con envíos sin respuesta clara', () {
