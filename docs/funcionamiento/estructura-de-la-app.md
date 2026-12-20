@@ -7,7 +7,8 @@ párrafo de este fichero.
 
 - **El arranque (T-170, D-99):** sin sesión, el splash abre la
   `BienvenidaScreen` del core (con un invitado guardado entra solo; con la
-  sesión caducada, el login); cerrar sesión también va a ella. Ver
+  sesión caducada, el login); cerrar sesión (desde el Perfil) también va a
+  ella. Ver
   `cuenta-invitado-habits.md`.
 - `screens/` — `HomeShell` (las pestañas Hoy, Mascota y Hábitos, y el menú),
   `DashboardScreen` (Hoy) y `dashboard_logica.dart` (sus decisiones sin
@@ -53,7 +54,7 @@ párrafo de este fichero.
   elegible de las rejillas de emojis e iconos es `formaCeldaElegible`
   (`identidad_ui.dart`).
 - **«Cómo funciona»** (T-053, `screens/como_funciona_screen.dart`): entrada del
-  Menú entre «Mi cuenta» y «Cerrar sesión» (icono `circleQuestionMark`). Nori
+  Menú, la última, tras «Mi cuenta» (icono `circleQuestionMark`). Nori
   pequeño arriba y seis apartados (`ApartadoComoFunciona`) que se despliegan de
   uno en uno; `abierto` arranca con uno desplegado. «Ver otra vez la pista»
   sale siempre que `mostrarMenuShell` reciba `alVerPista` (`HomeShell` lo
@@ -339,10 +340,15 @@ párrafo de este fichero.
   Con una hoja abierta, el atrás lo atiende la hoja (su `PopScope`, en el
   core) y el shell no hace nada más (H29, T-188): el core avisa del cierre al
   acabar el fotograma, así que `_hojaNoriAbierta` aún es `true` al llegar el atrás.
-  El panel del Menú (T-188): entradas de 48, iconos neutros salvo «Guarda a
-  Nori», `SuperficieIdentidad` sin sombra, el hueco con el alto real de la barra
-  (`altoBarra`, sin `SafeArea` en el diálogo) y «Cerrar sesión» con confirmación
-  (`confirmarCerrarSesion`).
+  El panel del Menú es `PanelMenuNorday` del core (T-266; el mismo que Norday
+  Focus, hecho copiando el de Habits de T-188): `mostrarMenuShell` solo dice
+  los grupos y las entradas (`EntradaMenuNorday`) y el hueco con el alto real
+  de la barra (`altoBarra`). «Cerrar sesión» ya no está en el Menú: está en el
+  Perfil (`PerfilScreen.alCerrarSesion`, que `mostrarMenuShell` recibe de
+  `HomeShell._logout`), con la confirmación del core (`confirmarCerrarSesion`,
+  sin el texto de debajo que tenía el de Habits); al invitado no le sale.
+  `_logout` va a la bienvenida con `pushAndRemoveUntil`, porque lo llama el
+  Perfil, que está encima del `HomeShell`.
   El mismo interruptor decide la tienda del Menú de la barra: encendido, abre
   el escaparate (`TiendaScreen` con `escaparate: true`) y «Probar» vuelve a la
   pestaña de Nori (`alIrANori`: vuelve a la raíz y cambia a esa pestaña);
@@ -353,8 +359,7 @@ párrafo de este fichero.
   tienda de hoy (T-147).
   El Menú enseña siempre «Apariencia» (la pantalla del core para cambiar de
   identidad; T-070b), con el interruptor encendido o apagado, y abre
-  `AparienciaScreen`. Colección se retiró con T-260; la pantalla del core la
-  quita T-262.
+  `AparienciaScreen`. Colección se retiró con T-260 y ya no existe en el core.
 - `models/` — `iconos_habito.dart` (el catálogo de 27 iconos de hábito, código
   → `LucideIcons`; `iconoDeHabito(codigo)` da `sparkles` si el código es nulo
   o desconocido, y `nombreIconoHabito` el nombre traducido para el lector de
@@ -368,7 +373,8 @@ párrafo de este fichero.
   cambio de objetivo que aún no vale), `plantilla_habito.dart` (ver «Hábitos
   de minutos») y `ritmo_reciente.dart` (si un hábito o la lista acaban de
   empezar: menos de siete días desde el alta).
-- `l10n/` — `AppLocalizations` y `Catalogos` (categorías y logros de hábito).
+- `l10n/` — `AppLocalizations` y `Catalogos` (los logros de hábito; las
+  categorías, `CatalogosCore.categoria`).
 - `widgets/` — ver abajo.
 - **El widget de Android** (`android/…/widget/NoriWidget.kt`, T-196): casilla
   redonda de 20 (T-249) con el check dibujado en la tinta de lo hecho (clave

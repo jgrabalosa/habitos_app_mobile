@@ -18,7 +18,8 @@ import 'package:habitos_app_mobile/widgets/regalo_gorro.dart';
 import 'package:norday_flutter_core/norday_flutter_core.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
-/// Cerrar sesión desde el Menú lleva a la bienvenida, no al login (T-170).
+/// Cerrar sesión (desde el Perfil, T-266; antes en el Menú) lleva a la
+/// bienvenida, no al login (T-170), y sin nada debajo.
 void main() {
   TestWidgetsFlutterBinding.ensureInitialized();
   GoogleFonts.config.allowRuntimeFetching = false;
@@ -58,7 +59,7 @@ void main() {
     await tester.pump(const Duration(milliseconds: 500));
   }
 
-  testWidgets('«Cerrar sesión» del Menú abre la bienvenida, no el login', (
+  testWidgets('«Cerrar sesión» del Perfil abre la bienvenida, sin nada debajo', (
     tester,
   ) async {
     tester.view.physicalSize = const Size(800, 2000);
@@ -83,20 +84,24 @@ void main() {
     await tester.tap(find.text(l.navMenu));
     // Hoy tiene animaciones sin fin: pumpAndSettle no acabaría.
     await asentar(tester);
-    await tester.tap(find.text(l.shellCerrarSesion));
+    // T-266: «Cerrar sesión» está en el Perfil, no en el Menú.
+    expect(find.text('Cerrar sesión'), findsNothing);
+    await tester.tap(find.text(l.perfilTitulo));
     await asentar(tester);
-    // T-188: antes se confirma en el diálogo.
-    await tester.tap(
-      find.descendant(
-        of: find.byType(AlertDialog),
-        matching: find.text(l.shellCerrarSesion),
-      ),
-    );
+    await asentar(tester);
+    await tester.tap(find.byKey(const Key('perfil_cerrar_sesion')));
+    await asentar(tester);
+    // Se confirma en el diálogo del core.
+    await tester.tap(find.byKey(const Key('cerrar_sesion_confirmar')));
     await asentar(tester);
     await asentar(tester);
 
     expect(find.byType(BienvenidaScreen), findsOneWidget);
     expect(find.byType(LoginScreen), findsNothing);
+    // Sin nada debajo: ni el Perfil ni la ruta del HomeShell, tampoco fuera de
+    // escena (con `pushReplacement` solo se iba el Perfil).
+    expect(find.byType(PerfilScreen, skipOffstage: false), findsNothing);
+    expect(find.byType(HomeShell, skipOffstage: false), findsNothing);
 
     // La burbuja del core deja un temporizador: se desmonta y se avanza.
     await tester.pumpWidget(const SizedBox());

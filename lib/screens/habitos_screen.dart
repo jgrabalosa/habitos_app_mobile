@@ -4,7 +4,6 @@ import '../l10n/app_localizations.dart';
 import '../services/api_service_habitos.dart';
 import '../services/habitos_refresh.dart';
 import '../services/app_refresh.dart';
-import '../l10n/catalogos.dart';
 import 'package:lucide_icons_flutter/lucide_icons.dart';
 import '../models/habito.dart';
 import '../widgets/hoja_categoria.dart';
@@ -315,7 +314,7 @@ class _HabitosScreenState extends State<HabitosScreen> {
           for (final e in ordenarCategorias(
             _categorias,
             _resumen,
-            (c) => Catalogos.categoria(context, c['codigo'], c['nombre']),
+            (c) => CatalogosCore.categoria(context, c['codigo'], c['nombre']),
           ))
             Padding(
               padding: const EdgeInsets.only(left: 8),
@@ -337,7 +336,7 @@ class _HabitosScreenState extends State<HabitosScreen> {
     int n,
   ) {
     final etiqueta =
-        '${c['icono'] ?? ''} ${Catalogos.categoria(context, c['codigo'], c['nombre'])}'
+        '${c['icono'] ?? ''} ${CatalogosCore.categoria(context, c['codigo'], c['nombre'])}'
             .trim();
     final chip = _chip(
       n > 0 ? '$etiqueta · $n' : etiqueta,
@@ -443,7 +442,7 @@ class _HabitosScreenState extends State<HabitosScreen> {
 
   Future<void> _borrarCategoria(dynamic c) async {
     final l = AppLocalizations.of(context)!;
-    final nombre = Catalogos.categoria(context, c['codigo'], c['nombre']);
+    final nombre = CatalogosCore.categoria(context, c['codigo'], c['nombre']);
     final confirmar = await showDialog<bool>(
       context: context,
       builder: (ctx) => AlertDialog(
@@ -616,7 +615,7 @@ class _HabitosScreenState extends State<HabitosScreen> {
                       l.habitosSubtitulo(
                         habito.categoriaNombre == null
                             ? l.habSinCategoria
-                            : Catalogos.categoria(
+                            : CatalogosCore.categoria(
                                 context,
                                 habito.categoriaCodigo,
                                 habito.categoriaNombre!,

@@ -402,7 +402,7 @@ void main() {
       await tester.tap(find.text(l.navMenu));
       await asentar(tester);
 
-      final panel = tester.getRect(find.byKey(const ValueKey('menu_panel')));
+      final panel = tester.getRect(find.byKey(const Key('panel_menu_norday')));
       final barra = tester.getRect(find.byType(NavigationBar));
       expect(barra.top - panel.bottom, closeTo(AppSpacing.sm, 1));
       await desmontar(tester);

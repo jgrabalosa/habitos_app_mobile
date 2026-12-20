@@ -22,8 +22,7 @@ puntos:
      retirado).
    - **`CatalogosCore.registrarProductosDeDominio`**: la pausa
      (`PAUSA_HABITO`, de `ProductosHabitosInitializer` en el backend), con
-     nombre, descripción y uso. Como se gasta desde el detalle de un hábito,
-     Colección enseña el uso en vez del botón «Usar».
+     nombre, descripción y uso.
 3. **`nordayNavigatorKey`** — `MaterialApp` usa el del paquete en vez de uno
    propio, porque `CelebracionService` lo necesita.
 4. **`MascotaScreen.ayudaAnimo` y `ayudaXp`** — `HomeShell` le pasa dos

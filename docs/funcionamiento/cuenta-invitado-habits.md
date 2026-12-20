@@ -32,8 +32,10 @@ login con el aviso.
 
 ## Cerrar sesión
 
-`HomeShell._logout` lleva a la **bienvenida** (con el mismo
-`destinoTrasInvitado`), no al login.
+«Cerrar sesión» está en el **Perfil** (T-266; ya no en el Menú), con la
+confirmación del core. `HomeShell._logout` lleva a la **bienvenida** (con el
+mismo `destinoTrasInvitado`), no al login, y quita todo lo de debajo
+(`pushAndRemoveUntil`).
 
 ## Lo que ya no existe
 
@@ -55,9 +57,11 @@ login con el aviso.
 - Arriba del todo, «Guarda a Nori» (`LucideIcons.cloudUpload`), que abre
   `GuardaANori.mostrar(origen: 'menu', destinoTrasLogin: destinoTrasLogin)`. Con
   `guardada`, `HomeShell` vuelve a mirar `esInvitado` (ya no lo es).
-- **No hay «Cerrar sesión»**: para un invitado salir es perder la cuenta, y eso
-  lo hace «Borrar mis datos» del Perfil, con su aviso.
-- Una cuenta normal ve el Menú de siempre.
+- **No hay «Cerrar sesión»** (ni en el Perfil: el core no lo pinta al
+  invitado): para un invitado salir es perder la cuenta, y eso lo hace «Borrar
+  mis datos» del Perfil, con su aviso.
+- Una cuenta normal ve el mismo Menú sin «Guarda a Nori»; su «Cerrar sesión»
+  está en el Perfil.
 
 ## Pendiente
 

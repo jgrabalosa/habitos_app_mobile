@@ -24,8 +24,10 @@ con `Antetitulo` (`identidad_ui.dart`).
 Los `app_localizations*.dart` los genera `flutter gen-l10n` y **no** se
 versionan. (En el paquete sí se versionan los suyos — ver su CLAUDE.md.)
 
-Los catálogos llegan del backend con `codigo`. Categorías de hábito con
-`Catalogos.categoria`; productos, niveles y logros con `CatalogosCore`.
+Los catálogos llegan del backend con `codigo`. Las categorías, con
+`CatalogosCore.categoria` (las 10 de serie las traduce el core desde la 0.69.0:
+aquí no hay claves `cat*` para ellas); productos, niveles y logros también con
+`CatalogosCore`.
 **Caída obligatoria**: si el código no está traducido o viene a `null` —caso
 de las categorías que crea el usuario (T-031b: se crean desde el formulario
 del hábito y desde «Mis hábitos»)— se muestra el nombre que manda el backend

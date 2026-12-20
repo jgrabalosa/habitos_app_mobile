@@ -69,9 +69,9 @@ Antes de escribir algo genérico aquí, para: probablemente va en el paquete.
 Sesión, usuario, preferencias, gamificación, tienda, mascota y
 notificaciones (`ApiServiceCore`), los servicios genéricos (celebración,
 sonido, idioma, zona), el tema y las identidades, los
-widgets genéricos, los fondos de cada identidad, el cierre del día, las 9
+widgets genéricos, los fondos de cada identidad, el cierre del día, las 8
 pantallas genéricas (login, recuperación, elección de identidad, tienda,
-mascota, logros, colección, perfil y actualización obligatoria),
+mascota, logros, perfil y actualización obligatoria),
 `NordayCoreLocalizations`,
 `CatalogosCore`, y los assets de animations, sounds y mascota. La lista
 completa, en el `CLAUDE.md` del paquete.

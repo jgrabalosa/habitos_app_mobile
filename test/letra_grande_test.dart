@@ -295,7 +295,9 @@ void main() {
         await tester.pumpAndSettle();
         expect(tester.takeException(), isNull);
 
-        final panel = tester.getRect(find.byKey(const ValueKey('menu_panel')));
+        final panel = tester.getRect(
+          find.byKey(const Key('panel_menu_norday')),
+        );
         expect(panel.left, greaterThanOrEqualTo(0));
         expect(panel.right, lessThanOrEqualTo(360));
       });

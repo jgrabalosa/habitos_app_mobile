@@ -1,16 +1,6 @@
 {
   "@@locale": "es",
   "cancelar": "Cancelar",
-  "catSalud": "Salud",
-  "catDeporte": "Deporte",
-  "catAlimentacion": "Alimentación",
-  "catMente": "Mente",
-  "catTrabajo": "Trabajo",
-  "catEstudio": "Estudio",
-  "catFinanzas": "Finanzas",
-  "catSocial": "Social",
-  "catCreatividad": "Creatividad",
-  "catSueno": "Sueño",
   "logroPrimerHabito": "Tu primer hábito propio",
   "logroPrimeraCategoria": "Organizado desde el día 1",
   "logroRacha3": "A la tercera",
@@ -250,15 +240,6 @@
   "navMascota": "Nori",
   "navMenu": "Menú",
   "shellPulsaAtras": "Pulsa atrás otra vez para salir",
-  "shellCerrarSesion": "Cerrar sesión",
-  "shellCerrarSesionTitulo": "¿Cerrar sesión?",
-  "@shellCerrarSesionTitulo": {
-    "description": "Título del aviso que pide confirmar antes de cerrar sesión desde el Menú"
-  },
-  "shellCerrarSesionCuerpo": "Tus hábitos y Nori se quedan guardados en tu cuenta. Puedes volver a entrar cuando quieras.",
-  "@shellCerrarSesionCuerpo": {
-    "description": "Cuerpo del aviso de cerrar sesión: tranquiliza, no se pierde nada"
-  },
   "menuGuardaANori": "Guarda a Nori",
   "@menuGuardaANori": {
     "description": "Entrada del menú de un invitado: abre la hoja para guardar su cuenta"

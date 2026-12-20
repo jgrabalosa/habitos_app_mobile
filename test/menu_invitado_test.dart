@@ -8,7 +8,8 @@ import 'package:norday_flutter_core/norday_flutter_core.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
 /// El Menú de un invitado ofrece «Guarda a Nori» arriba del todo y no lleva
-/// «Cerrar sesión»; el de una cuenta normal queda como siempre.
+/// «Cerrar sesión» (que desde T-266 tampoco lleva el de una cuenta normal: está
+/// en el Perfil).
 void main() {
   TestWidgetsFlutterBinding.ensureInitialized();
   GoogleFonts.config.allowRuntimeFetching = false;
@@ -69,11 +70,12 @@ void main() {
     expect(tester.getTopLeft(guarda).dy, lessThan(yLogros));
   });
 
-  testWidgets('cuenta normal: sin «Guarda a Nori» y con «Cerrar sesión»', (
+  testWidgets('cuenta normal: sin «Guarda a Nori» y sin «Cerrar sesión»', (
     tester,
   ) async {
     await abrirMenu(tester, invitado: false);
     expect(find.text('Guarda a Nori'), findsNothing);
-    expect(find.text('Cerrar sesión'), findsOneWidget);
+    // T-266: «Cerrar sesión» está en el Perfil, no en el Menú.
+    expect(find.text('Cerrar sesión'), findsNothing);
   });
 }
