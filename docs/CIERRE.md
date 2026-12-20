@@ -45,6 +45,15 @@ variantes):
 - **El invitado** no tiene «Cerrar sesión»; se guarda con «Guarda a Nori»
   (`cuenta-invitado-habits.md`).
 - **Idioma y zona**: dos preferencias independientes (`idioma-y-zona.md`).
+- **Dejar algo es un hábito más**, que se marca; no hay «no hábito» ni
+  objetivos de «menos de N».
+- **Nada se pierde por fallar un día**: sin rachas que se rompen; lo de
+  temporada vuelve el año siguiente; nunca «ahora o nunca».
+- **Las versiones grandes obligan** (sube la versión mínima en `version_app`);
+  las pequeñas, solo con el aviso flexible de Play y la versión recomendada.
+- **En el cuarto, Nori está quieta**, y todo lo del cuarto usa `PaletaCuarto`
+  (`cuarto-nori.md` del core).
+- **Nada se cobra con dinero** y las monedas nunca se venden.
 
 ## Pendiente, con su condición
 
