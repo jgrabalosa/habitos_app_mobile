@@ -65,6 +65,13 @@ variantes):
    solo si hay que obligar) cuando Play la ofrezca a todos
    (`04-modelo-entidad-relacion.md` del backend, «Versión mínima»).
 
+## Ideas y diseños para después
+
+Lo pensado y sin decidir, en `docs/ideas/` (no hace falta leerlo para trabajar
+con la app): `futuro.md` (la lista y lo aparcado), `nori-despues-adulto.md`,
+`nori-animada.md`, `temporadas-y-prendas.md`, `rebalanceo.md` y
+`sin-conexion.md`.
+
 ## Cómo retomarla
 
 1. **Entorno** (Windows, `C:\Dev\Norday\habitos_app_mobile`): Flutter 3.44.4 y
