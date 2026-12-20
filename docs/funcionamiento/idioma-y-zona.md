@@ -3,7 +3,7 @@
 Son **dos preferencias independientes**, no una derivada de la otra: un
 brasileño y un portugués hablan lo mismo y están a cuatro horas. Misma
 pantalla, dos selectores (`SelectorPreferencias`). Los dos servicios viven
-ya en el paquete.
+en el paquete.
 
 - Idioma: `IdiomaService`. Se detecta del dispositivo en el primer arranque
   con caída a `es`, se persiste en `shared_preferences` y se sincroniza con
