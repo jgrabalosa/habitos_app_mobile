@@ -57,20 +57,14 @@ variantes):
 
 ## Pendiente, con su condición
 
-1. **La versión sin el gorro de Papá Noel, cuando lo diga Quim**: la rama
-   `wip-habits-sin-gorro` (sobre la 2.1) devuelve el icono a Nori sin gorro
-   (los PNG de antes del gorro).
-   Le falta su `version:` (2.1.1+15) y rehacer su línea del `CHANGELOG` sobre
-   el de `main`. La tarjeta del gorro deja de salir sola al acabar la oferta.
-2. **«Empezar sesión», cuando Norday Focus esté en Producción**: la rama
-   `wip-habits-empezar-sesion` (sobre la sin gorro) lo enciende con sus docs y
-   tests. Le falta su `version:` y rehacer su `CHANGELOG`
-   (`habitos-de-minutos.md`).
-3. **El widget 4×2**, apagado: se enciende como dice `widget-nori.md` y se
-   prueba en la APK release.
-4. **Subir los paquetes que avisan de «Kotlin Gradle Plugin»** al compilar (la
+1. **«Empezar sesión», cuando Norday Focus esté en Producción**: la rama
+   `wip-habits-empezar-sesion` (sobre la 2.1) lo enciende con sus docs y
+   tests. **Lleva también el icono de Nori sin el gorro** (`63830cd`): no hay
+   una versión aparte para quitar el gorro (Quim, 21-dic-2026). Le falta su
+   `version:` y rehacer su `CHANGELOG` (`habitos-de-minutos.md`).
+2. **Subir los paquetes que avisan de «Kotlin Gradle Plugin»** al compilar (la
    lista sale en `flutter build apk`). Antes, «Paquetes» en `docs/lecciones.md`.
-5. **Tras publicar**: subir `version_recomendada` de `habitos` (y la mínima,
+3. **Tras publicar**: subir `version_recomendada` de `habitos` (y la mínima,
    solo si hay que obligar) cuando Play la ofrezca a todos
    (`04-modelo-entidad-relacion.md` del backend, «Versión mínima»).
 
