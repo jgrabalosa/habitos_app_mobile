@@ -1,6 +1,6 @@
 # Futuro de Norday Habits: lo pensado, sin fecha
 
-_Lo que estaba en «Futuro» y en lo aparcado del roadmap del proyecto al poner Habits en pausa (20-dic-2026). Nada de esto está decidido para hacerse; se retoma cuando Quim lo diga. Lo pendiente con condición (sin gorro, «Empezar sesión», el widget 4×2, los paquetes con aviso de Kotlin), en `docs/CIERRE.md`._
+_Lo que estaba en «Futuro» y en lo aparcado del roadmap del proyecto al poner Habits en pausa (20-dic-2026). Nada de esto está decidido para hacerse; se retoma cuando Quim lo diga. Lo pendiente con condición («Empezar sesión», que lleva el icono sin gorro, y los paquetes con aviso de Kotlin), en `docs/CIERRE.md`. El widget 4×2 se queda apagado (`widget-nori.md` dice cómo encenderlo)._
 
 ## Ideas
 1. **Logros en el cuarto:** la copa y, como meta, la vitrina animada. Logros se queda como está mientras. Antes, el dibujo de marketing (la copa ~330 × 330 PNG, su variante sobre una baldita y un fotograma de brillo).
