@@ -34,7 +34,8 @@ el detalle, en `docs/procedimientos/variantes-y-entornos.md`.
 La de prueba, junto a la de Play:
 
 ```powershell
-flutter pub get
+flutter pub get --enforce-lockfile
+flutter gen-l10n
 flutter run --flavor prueba --dart-define=NORDAY_API_URL=https://staging-api.norday.app/api
 ```
 
@@ -73,7 +74,7 @@ Después:
 
 ```powershell
 flutter clean
-flutter pub get
+flutter pub get --enforce-lockfile
 flutter build appbundle --release --flavor produccion
 Get-Item build\app\outputs\bundle\produccionRelease\app-produccion-release.aab | Select-Object Name, Length, LastWriteTime
 keytool -printcert -jarfile build\app\outputs\bundle\produccionRelease\app-produccion-release.aab | Select-String "SHA1"
@@ -92,6 +93,6 @@ publicación. Mientras hay una revisión en curso no se toca nada.
 
 - [`CLAUDE.md`](CLAUDE.md) — reglas obligatorias y qué leer antes de tocar qué.
 - [`docs/`](docs/) — `CIERRE.md` (estado y pendientes), `funcionamiento/`,
-  `procedimientos/` y `lecciones.md`.
+  `procedimientos/`, `lecciones.md` e `ideas/`.
 - [`CHANGELOG.md`](CHANGELOG.md) — lo que trae cada versión.
 - `store/` — los gráficos y la ficha de Play (`store/ficha-play/`).
