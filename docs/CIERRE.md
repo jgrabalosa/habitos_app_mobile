@@ -15,7 +15,8 @@ retomarla.
   V51): lo ganado en el detalle y `POST /api/como-nos-conociste`. Contra la
   V49, el detalle no enseña lo ganado y la respuesta se reintenta en cada
   apertura. Dónde está cada entorno: `despliegue.md` del backend.
-- **Tests**: 97 ficheros `*_test.dart` (894 tests, 11 saltados, el 20-dic);
+- **Tests**: 97 ficheros `*_test.dart` (894 tests, 11 saltados, el 20-dic); en
+  `wip-habits-arreglos`, 99 (900 y 11 saltados, el 25-dic);
   `flutter analyze` y `flutter test` en verde.
 
 ## Decisiones que siguen en vigor
@@ -65,13 +66,16 @@ variantes):
    `version:` y rehacer su `CHANGELOG` (`habitos-de-minutos.md`).
 2. **Subir los paquetes que avisan de «Kotlin Gradle Plugin»** al compilar (la
    lista sale en `flutter build apk`). Antes, «Paquetes» en `docs/lecciones.md`.
-3. **Al subir de core** (hoy `v0.73.0`; el último, `v0.75.0`):
+3. **Al subir de core** (hoy `v0.73.0`; el último, `v0.76.0`):
    - Poner **`CelebracionService.alVerLogro`** en `HomeShell`, con
      `LogrosScreen(irA: codigo)`: «Ver mis logros» lleva al logro que se
      celebra. Hoy pone `alVerLogros`, que abre Logros arriba.
    - Cambia sin tocar nada: los logros de una serie salen con su medalla, la
      hora y la batería se leen en Dulce y los logros comunes llevan también la
      etiqueta «Conocimiento», una app sin publicar. Va al `CHANGELOG.md`.
+   - **Con la 0.76.0**, cambiar la contraseña ya no echa a quien la cambia y cambiar
+     el correo pide la contraseña. Con la 2.1.0, desde que producción tenga la V55,
+     quien cambie la contraseña tiene que volver a entrar.
 4. **Tras publicar**: subir `version_recomendada` de `habitos` (y la mínima,
    solo si hay que obligar) cuando Play la ofrezca a todos
    (`04-modelo-entidad-relacion.md` del backend, «Versión mínima»).
