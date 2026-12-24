@@ -81,6 +81,8 @@
   "frecSemanal": "Weekly",
   "habTituloNuevo": "New habit",
   "habTituloEditar": "Edit habit",
+  "habMetaMenos": "One less",
+  "habMetaMas": "One more",
   "habNombreObligatorio": "Name is required",
   "habHoraObligatoria": "Pick a time for the reminder, or turn it off",
   "habErrorCrear": "Couldn't create the habit",
@@ -246,7 +248,6 @@
   "logroDescCategorias3": "Use 3 different categories across your habits",
   "logroDescCategorias5": "Use 5 different categories",
   "logroDescPrimeraNota": "Add a note to an entry",
-  "habitosErrorEstado": "The habit's status couldn't be changed.",
   "a11yCompletarHabito": "Complete {nombre}",
   "@a11yCompletarHabito": {
     "placeholders": {

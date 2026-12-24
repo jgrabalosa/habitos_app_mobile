@@ -659,6 +659,15 @@ class _HabitoDetalleScreenState extends State<HabitoDetalleScreen> {
     );
   }
 
+  /// «24 dic 2026», en el idioma de la app; tal cual si no es una fecha.
+  String _fechaLegible(String fecha) {
+    final dia = DateTime.tryParse(fecha);
+    if (dia == null) return fecha;
+    return DateFormat.yMMMd(
+      Localizations.localeOf(context).toLanguageTag(),
+    ).format(dia);
+  }
+
   Widget _buildHeatmap() {
     final l = AppLocalizations.of(context)!;
     final List<dynamic> heatmap = _detalle!['heatmap'];
@@ -714,6 +723,9 @@ class _HabitoDetalleScreenState extends State<HabitoDetalleScreen> {
               children: [
                 IconButton(
                   icon: const Icon(LucideIcons.chevronLeft),
+                  tooltip: MaterialLocalizations.of(
+                    context,
+                  ).previousMonthTooltip,
                   onPressed: () => _cambiarMes(-1),
                 ),
                 Expanded(
@@ -729,6 +741,7 @@ class _HabitoDetalleScreenState extends State<HabitoDetalleScreen> {
                 ),
                 IconButton(
                   icon: const Icon(LucideIcons.chevronRight),
+                  tooltip: MaterialLocalizations.of(context).nextMonthTooltip,
                   onPressed: _esMesActual ? null : () => _cambiarMes(1),
                 ),
               ],
@@ -774,26 +787,32 @@ class _HabitoDetalleScreenState extends State<HabitoDetalleScreen> {
                     dia['fecha'] ==
                     DateTime.now().toIso8601String().split('T')[0];
                 final seleccionado = _diaSeleccionado?['fecha'] == dia['fecha'];
-                return GestureDetector(
-                  onTap: () => setState(() {
-                    _diaSeleccionado = seleccionado ? null : dia;
-                  }),
-                  // La celda es exactamente la misma que la de los diez días de
-                  // Hoy: LED con halo en Neotokyo+, puntito hueco en Alba,
-                  // circulito pastel en Dulce y celda con brillo verde en
-                  // Profundidad. Lo único distinto aquí es el layout —un mes
-                  // entero en rejilla de siete— y que un día se puede tocar.
-                  child: Container(
-                    decoration: celdaHeatmap(
-                      id,
-                      t,
-                      color: diaMinutos != null
-                          ? colorDiaMinutos(diaMinutos)
-                          : colorDia(veces),
-                      llena: lleno,
-                      esHoy: esHoy,
-                      seleccionada: seleccionado,
-                      vacia: !lleno,
+                // Lo mismo que se lee al tocarlo, para TalkBack.
+                return Semantics(
+                  button: true,
+                  selected: seleccionado,
+                  label: _infoDia(dia, meta, conNivelesVeces),
+                  child: GestureDetector(
+                    onTap: () => setState(() {
+                      _diaSeleccionado = seleccionado ? null : dia;
+                    }),
+                    // La celda es exactamente la misma que la de los diez días de
+                    // Hoy: LED con halo en Neotokyo+, puntito hueco en Alba,
+                    // circulito pastel en Dulce y celda con brillo verde en
+                    // Profundidad. Lo único distinto aquí es el layout —un mes
+                    // entero en rejilla de siete— y que un día se puede tocar.
+                    child: Container(
+                      decoration: celdaHeatmap(
+                        id,
+                        t,
+                        color: diaMinutos != null
+                            ? colorDiaMinutos(diaMinutos)
+                            : colorDia(veces),
+                        llena: lleno,
+                        esHoy: esHoy,
+                        seleccionada: seleccionado,
+                        vacia: !lleno,
+                      ),
                     ),
                   ),
                 );
@@ -936,7 +955,7 @@ class _HabitoDetalleScreenState extends State<HabitoDetalleScreen> {
                           crossAxisAlignment: CrossAxisAlignment.start,
                           children: [
                             Text(
-                              r['fecha'],
+                              _fechaLegible(r['fecha'] as String),
                               style: Theme.of(
                                 context,
                               ).textTheme.titleMedium?.copyWith(color: t.text),
@@ -983,6 +1002,7 @@ class _HabitoDetalleScreenState extends State<HabitoDetalleScreen> {
                           size: 18,
                           color: t.textMuted,
                         ),
+                        tooltip: NordayCoreLocalizations.of(context)!.valEditar,
                         onPressed: () => _editarValoracion(
                           r['registroId'],
                           r['valoracion'] as int?,

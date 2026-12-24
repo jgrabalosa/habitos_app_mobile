@@ -79,6 +79,8 @@ Ver también `conexion-con-el-core.md`, `habitos-de-minutos.md` y
 - **Estados vacíos** con `EstadoVacio` del core: Hoy sin hábitos («Crear mi
   primer hábito») y Hábitos sin ninguno. Con hábitos y ninguno en el filtro,
   `habitosSinFiltro`.
+- **Hábitos** que no ha llegado a cargar nunca enseña `EstadoError`, no el vacío;
+  con la lista ya cargada, la deja y avisa.
 - **El Detalle** carga con esqueleto y, si falla sin datos, `EstadoError` con
   «Reintentar» (el `SnackBar` solo si ya había datos). Cada registro de
   «Últimos registros» enseña lo ganado (`monedas`, `xp`, `logros`, que el

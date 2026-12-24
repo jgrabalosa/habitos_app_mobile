@@ -81,6 +81,8 @@
   "frecSemanal": "Semanal",
   "habTituloNuevo": "Novo hábito",
   "habTituloEditar": "Editar hábito",
+  "habMetaMenos": "Menos um",
+  "habMetaMas": "Mais um",
   "habNombreObligatorio": "O nome é obrigatório",
   "habHoraObligatoria": "Escolhe uma hora para o lembrete ou desativa-o",
   "habErrorCrear": "Não foi possível criar o hábito",
@@ -246,7 +248,6 @@
   "logroDescCategorias3": "Usa 3 categorias diferentes nos teus hábitos",
   "logroDescCategorias5": "Usa 5 categorias diferentes",
   "logroDescPrimeraNota": "Adiciona uma nota a um registo",
-  "habitosErrorEstado": "Não foi possível alterar o estado do hábito.",
   "a11yCompletarHabito": "Concluir {nombre}",
   "@a11yCompletarHabito": {
     "placeholders": {

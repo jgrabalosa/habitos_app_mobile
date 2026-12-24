@@ -81,6 +81,10 @@
   "frecSemanal": "Semanal",
   "habTituloNuevo": "Nuevo hábito",
   "habTituloEditar": "Editar hábito",
+  "habMetaMenos": "Uno menos",
+  "@habMetaMenos": {"description": "TalkBack: el − de la meta en el formulario"},
+  "habMetaMas": "Uno más",
+  "@habMetaMas": {"description": "TalkBack: el + de la meta en el formulario"},
   "habNombreObligatorio": "El nombre es obligatorio",
   "habHoraObligatoria": "Elige una hora para el recordatorio o desactívalo",
   "habErrorCrear": "Error al crear el hábito",
@@ -356,7 +360,6 @@
   "logroDescCategorias3": "Usa 3 categorías distintas en tus hábitos",
   "logroDescCategorias5": "Usa 5 categorías distintas",
   "logroDescPrimeraNota": "Añade una nota a un registro",
-  "habitosErrorEstado": "No se pudo cambiar el estado del hábito.",
   "a11yCompletarHabito": "Completar {nombre}",
   "@a11yCompletarHabito": {
     "placeholders": {

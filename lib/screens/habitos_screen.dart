@@ -99,6 +99,12 @@ class HabitosScreen extends StatefulWidget {
 
 class _HabitosScreenState extends State<HabitosScreen> {
   bool _loading = true;
+
+  /// Nunca ha llegado a cargar: sin esto, un fallo de red se leía igual que no
+  /// tener ningún hábito. Con algo ya cargado, un fallo lo deja y avisa.
+  bool _errorCarga = false;
+  bool _cargado = false;
+
   List<Map<String, dynamic>> _resumen =
       []; // {habito: Habito, totalCompletados: int}
   List<dynamic> _categorias = [];
@@ -139,11 +145,16 @@ class _HabitosScreenState extends State<HabitosScreen> {
         _resumen = resultados[0] as List<Map<String, dynamic>>;
         _categorias = resultados[1];
         _loading = false;
+        _errorCarga = false;
+        _cargado = true;
       });
     } catch (e) {
       if (!mounted) return;
-      setState(() => _loading = false);
-      _avisarError(e);
+      setState(() {
+        _loading = false;
+        _errorCarga = !_cargado;
+      });
+      if (_cargado) _avisarErrorCarga(e);
     }
   }
 
@@ -175,15 +186,14 @@ class _HabitosScreenState extends State<HabitosScreen> {
     }
   }
 
-  void _avisarError(Object e) {
-    if (!mounted) return;
+  void _avisarErrorCarga(Object e) {
     ScaffoldMessenger.of(context).showSnackBar(
       SnackBar(
         content: Text(
           MensajesError.de(
             context,
             e,
-            generico: AppLocalizations.of(context)!.habitosErrorEstado,
+            generico: AppLocalizations.of(context)!.dashErrorTitulo,
           ),
         ),
       ),
@@ -225,6 +235,12 @@ class _HabitosScreenState extends State<HabitosScreen> {
     if (_loading) {
       return const SkeletonLista();
     }
+    if (_errorCarga) {
+      return EstadoError(
+        texto: '${l.dashErrorTitulo}.\n${l.dashErrorCuerpo}',
+        alReintentar: _cargarDatos,
+      );
+    }
 
     final lista = _filtradosYOrdenados;
 
@@ -237,6 +253,7 @@ class _HabitosScreenState extends State<HabitosScreen> {
         shape: formaBotonFlotante(identidad(context), t),
         elevation: elevacionBotonFlotante(identidad(context)),
         onPressed: _crearHabito,
+        tooltip: l.habTituloNuevo,
         child: const Icon(LucideIcons.plus),
       ),
       body: RefreshIndicator(

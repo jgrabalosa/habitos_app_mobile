@@ -76,6 +76,10 @@ variantes):
    solo si hay que obligar) cuando Play la ofrezca a todos
    (`04-modelo-entidad-relacion.md` del backend, «Versión mínima»).
 
+5. **La rama `wip-habits-arreglos`** (24-dic-2026): tres arreglos pequeños de la
+   auditoría (Hábitos sin red, la fecha del detalle y los nombres para TalkBack).
+   Unirla con la próxima versión.
+
 ## Ideas y diseños para después
 
 Lo pensado y sin decidir, en `docs/ideas/` (no hace falta leerlo para trabajar
