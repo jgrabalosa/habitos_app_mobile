@@ -15,7 +15,7 @@ retomarla.
   V51): lo ganado en el detalle y `POST /api/como-nos-conociste`. Contra la
   V49, el detalle no enseña lo ganado y la respuesta se reintenta en cada
   apertura. Dónde está cada entorno: `despliegue.md` del backend.
-- **Tests**: 98 ficheros en `test/` (894 tests, 11 saltados, el 20-dic);
+- **Tests**: 97 ficheros `*_test.dart` (894 tests, 11 saltados, el 20-dic);
   `flutter analyze` y `flutter test` en verde.
 
 ## Decisiones que siguen en vigor
@@ -58,13 +58,21 @@ variantes):
 ## Pendiente, con su condición
 
 1. **«Empezar sesión», cuando Norday Focus esté en Producción**: la rama
-   `wip-habits-empezar-sesion` (sobre la 2.1) lo enciende con sus docs y
-   tests. **Lleva también el icono de Nori sin el gorro** (`63830cd`): no hay
+   `wip-habits-empezar-sesion` lo enciende con sus docs y tests. Sale de antes
+   de la 2.1 (`73ff443`, core `v0.72.0`, `version: 2.0.0+13`): antes de nada,
+   unirle `main`. **Lleva también el icono de Nori sin el gorro** (`63830cd`): no hay
    una versión aparte para quitar el gorro (Quim, 21-dic-2026). Le falta su
    `version:` y rehacer su `CHANGELOG` (`habitos-de-minutos.md`).
 2. **Subir los paquetes que avisan de «Kotlin Gradle Plugin»** al compilar (la
    lista sale en `flutter build apk`). Antes, «Paquetes» en `docs/lecciones.md`.
-3. **Tras publicar**: subir `version_recomendada` de `habitos` (y la mínima,
+3. **Al subir de core** (hoy `v0.73.0`; el último, `v0.75.0`):
+   - Poner **`CelebracionService.alVerLogro`** en `HomeShell`, con
+     `LogrosScreen(irA: codigo)`: «Ver mis logros» lleva al logro que se
+     celebra. Hoy pone `alVerLogros`, que abre Logros arriba.
+   - Cambia sin tocar nada: los logros de una serie salen con su medalla, la
+     hora y la batería se leen en Dulce y los logros comunes llevan también la
+     etiqueta «Conocimiento», una app sin publicar. Va al `CHANGELOG.md`.
+4. **Tras publicar**: subir `version_recomendada` de `habitos` (y la mínima,
    solo si hay que obligar) cuando Play la ofrezca a todos
    (`04-modelo-entidad-relacion.md` del backend, «Versión mínima»).
 

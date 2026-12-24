@@ -5,12 +5,13 @@ el paquete [norday_flutter_core](https://github.com/jgrabalosa/norday_flutter_co
 que se consume por tag. Qué hace la app: `README.md`.
 
 **En pausa desde la 2.1.** Antes de retomarla, lee `docs/CIERRE.md`: estado,
-decisiones en vigor, lo pendiente y cómo retomarla.
+decisiones, pendiente e ideas (`docs/ideas/`).
 
 ## Antes de tocar…, lee…
 
 - `screens/`, `services/`, `models/`, `widgets/`, `store/`, «Cómo funciona» o
-  lo que sale tras un check: `docs/funcionamiento/estructura-de-la-app.md`.
+  lo que sale tras un check: `docs/funcionamiento/estructura-de-la-app.md`; la
+  ficha de Play, `store/ficha-play/LEEME.md`.
 - El widget de Android (Kotlin, `widget_habits.dart`, dónde se ofrece):
   `docs/funcionamiento/widget-nori.md`.
 - `main.dart`, `home_shell.dart`, lo que se registra en el core, el progreso o
