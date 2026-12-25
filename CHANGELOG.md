@@ -10,6 +10,15 @@ En la rama `wip-habits-arreglos`.
 - En el detalle de un hábito, la fecha de cada registro se lee «24 dic 2026».
 - TalkBack dice qué hace cada botón de icono y lee los días del calendario del detalle.
 
+En la rama `wip-habits-comun`, encima de la anterior. Necesita el core siguiente al 0.76.0 (rama `wip-core-comun`).
+
+### Cambios
+
+- Abre al momento, aunque la red vaya mal: entra con lo que ya sabe tu móvil y se pone al día por detrás (D-157).
+- Una llegada más limpia: al elegir el aspecto entras sin la ventana de premio, y «¿Cómo nos conociste?» espera a otro día, con «Saltar» siempre a la vista (D-157).
+- Los logros sueltos llevan a Nori en vez de un trofeo, y los de una serie, su medalla. «Ver mis logros» lleva al logro que se celebra.
+- Una contraseña nueva pide 8 caracteres o más. Cambiarla ya no te saca de la app, y cambiar el correo pide la contraseña.
+
 ## 2.1.0 (14) — 20-dic-2026
 
 Estado: publicada en Producción el 20-dic-2026 a las 22:30, al 100 % (aprobada por Google el mismo día, con publicación gestionada), con el backend `6447763` (V50 y V51) desplegado a las 20:39. Con el core 0.73.0. La versión mínima sigue en 13: no obliga a actualizar.

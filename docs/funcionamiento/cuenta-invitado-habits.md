@@ -9,7 +9,10 @@ paquete).
 
 ## Cómo arranca (`SplashScreen._checkSession`, `main.dart`)
 
-Primero, versión mínima y sesión caducada. Con token, entra. Sin token:
+Primero, versión mínima y sesión caducada. Con token, entra, **sin esperar a
+la red** (D-157): la versión mínima y la identidad salen de lo guardado en el
+móvil (`hayQueActualizarAlArrancar`, `Equipamiento.cargarAlArrancar`) y se
+comprueban por detrás. Sin token:
 
 1. **Sesión caducada** → `LoginScreen(sesionCaducada: true)`, con el aviso.
 2. **Hay un invitado guardado** (`ApiServiceCore.hayInvitadoGuardado()`) →

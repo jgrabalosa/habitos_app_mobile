@@ -26,8 +26,7 @@ Ver también `conexion-con-el-core.md`, `habitos-de-minutos.md` y
 
 - **Alta nueva** (en `HomeShell`): `PresentacionNori` (una `TarjetaNovedad` del
   core, bloqueante, con tu Nori en el huevo y el interruptor del sonido),
-  «¿Cómo nos conociste?», el formulario real del primer hábito y, si se
-  guarda, la pista de tres pasos sin cambiar de pestaña: el círculo del hábito,
+  el formulario real del primer hábito y, si se guarda, la pista de tres pasos sin cambiar de pestaña: el círculo del hábito,
   la pestaña de Nori y el botón Menú (anclas `checkHabito`, `pestanaNori`,
   `menu`; sin hábitos, `pestanaHabitos`). Nada de esto sale a quien no es alta.
 - **Al abrir, quien ya usaba la app** (`_alEntrar`, nunca con el recorrido
@@ -38,7 +37,7 @@ Ver también `conexion-con-el-core.md`, `habitos-de-minutos.md` y
   la `TarjetaNovedad` del core. Antes, `FaseNori.asegurar(usuarioId)` deja en
   `faseMascotaNotifier` la fase real de Nori; nunca lanza.
 - **«¿Cómo nos conociste?»**: pantalla del core, una vez por móvil (la marca es
-  del core). La respuesta, también «Saltar» (`SALTADO`), va al backend sin la
+  del core) y nunca el primer día (D-157, `preguntarDesdeElSegundoDia`). La respuesta, también «Saltar» (`SALTADO`), va al backend sin la
   cuenta (`POST /api/como-nos-conociste`); si no llega, se reintenta en cada
   apertura. Seam `HomeShell.preguntarComoNosConociste`, apagado en todos los
   tests por `test/flutter_test_config.dart`.

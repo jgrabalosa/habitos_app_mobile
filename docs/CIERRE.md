@@ -33,7 +33,8 @@ variantes):
 - **Tocar un hábito abre siempre el Detalle**; «Pausar» vive solo ahí.
 - **«Así fue tu semana» nunca nombra lo que faltó.**
 - **La valoración de Play, una sola vez por móvil**, sin preguntas antes ni
-  nada encima. **«¿Cómo nos conociste?», una vez por móvil.**
+  nada encima. **«¿Cómo nos conociste?», una vez por móvil y nunca
+  el primer día.**
 - **La postal del cierre nunca lleva nombres de hábitos.**
 - **La invitación es una postal 4:5** con un dato que se puede quitar y el
   enlace en el texto, no dibujado (`invitar.md`).
@@ -66,10 +67,8 @@ variantes):
    `version:` y rehacer su `CHANGELOG` (`habitos-de-minutos.md`).
 2. **Subir los paquetes que avisan de «Kotlin Gradle Plugin»** al compilar (la
    lista sale en `flutter build apk`). Antes, «Paquetes» en `docs/lecciones.md`.
-3. **Al subir de core** (hoy `v0.73.0`; el último, `v0.76.0`):
-   - Poner **`CelebracionService.alVerLogro`** en `HomeShell`, con
-     `LogrosScreen(irA: codigo)`: «Ver mis logros» lleva al logro que se
-     celebra. Hoy pone `alVerLogros`, que abre Logros arriba.
+3. **Al subir de core** (hoy `v0.73.0`; el último, `v0.76.0`; la rama
+   `wip-habits-comun` necesita el siguiente, hoy en `wip-core-comun`):
    - Cambia sin tocar nada: los logros de una serie salen con su medalla, la
      hora y la batería se leen en Dulce y los logros comunes llevan también la
      etiqueta «Conocimiento», una app sin publicar. Va al `CHANGELOG.md`.

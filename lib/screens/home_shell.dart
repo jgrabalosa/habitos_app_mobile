@@ -93,24 +93,12 @@ class HomeShell extends StatefulWidget {
   static bool pantallaNoriZona = true;
 
   /// «¿Cómo nos conociste?» (D-132): la pregunta del core, una vez por
-  /// móvil. Devuelve si la ha enseñado ahora. Sustituible en tests:
-  /// `test/flutter_test_config.dart` la apaga para todos (taparía la app en
-  /// cada test).
+  /// móvil y nunca el primer día (D-157). Devuelve si la ha enseñado ahora.
+  /// Sustituible en tests: `test/flutter_test_config.dart` la apaga para todos
+  /// (taparía la app en cada test).
   @visibleForTesting
   static Future<bool> Function(BuildContext context) preguntarComoNosConociste =
-      preguntarDelCore;
-
-  /// La pregunta del core si aún no se hizo en este móvil; si ya se hizo,
-  /// reintenta lo que no llegó al backend, sin esperar.
-  static Future<bool> preguntarDelCore(BuildContext context) async {
-    if (await ComoNosConociste.yaPreguntado()) {
-      unawaited(ComoNosConociste.enviarPendiente());
-      return false;
-    }
-    if (!context.mounted) return false;
-    await ComoNosConociste.preguntarSiToca(context);
-    return true;
-  }
+      ComoNosConociste.preguntarDesdeElSegundoDia;
 
   @override
   State<HomeShell> createState() => _HomeShellState();
@@ -273,17 +261,20 @@ class _HomeShellState extends State<HomeShell> with WidgetsBindingObserver {
     }
   }
 
-  /// «Ver mis logros» de la celebración: abre Logros encima de lo que haya.
-  void _abrirLogros() {
+  /// «Ver mis logros» de la celebración: abre Logros encima de lo que haya, en
+  /// el logro que se celebraba.
+  void _abrirLogro(String codigo) {
     nordayNavigatorKey.currentState?.push(
-      MaterialPageRoute(builder: (_) => LogrosScreen(usuarioId: _usuarioId)),
+      MaterialPageRoute(
+        builder: (_) => LogrosScreen(usuarioId: _usuarioId, irA: codigo),
+      ),
     );
   }
 
   @override
   void dispose() {
-    if (CelebracionService.alVerLogros == _abrirLogros) {
-      CelebracionService.alVerLogros = null;
+    if (CelebracionService.alVerLogro == _abrirLogro) {
+      CelebracionService.alVerLogro = null;
     }
     WidgetsBinding.instance.removeObserver(this);
     _recorrido.removeListener(_alCambiarPaso);
@@ -303,7 +294,7 @@ class _HomeShellState extends State<HomeShell> with WidgetsBindingObserver {
     });
     if (_usuarioId > 0) {
       unawaited(CrashlyticsService.identificarUsuario(_usuarioId));
-      CelebracionService.alVerLogros = _abrirLogros;
+      CelebracionService.alVerLogro = _abrirLogro;
     }
 
     // El cuarto de Nori se calienta mientras el usuario está en Hoy (H39). El
@@ -371,10 +362,10 @@ class _HomeShellState extends State<HomeShell> with WidgetsBindingObserver {
     unawaited(HomeShell.comprobarActualizacion(context));
   }
 
-  /// El alta nueva: la bienvenida, «¿Cómo nos conociste?» (D-132, una vez por
-  /// móvil), el formulario real del primer hábito y, si se guarda, una pista
-  /// sobre su círculo en Hoy. Si se vuelve sin guardar, Hoy queda vacío y sin
-  /// pista.
+  /// El alta nueva: la bienvenida, el formulario real del primer hábito y, si
+  /// se guarda, una pista sobre su círculo en Hoy. Si se vuelve sin guardar,
+  /// Hoy queda vacío y sin pista. «¿Cómo nos conociste?» no sale el primer día
+  /// (D-157): aquí solo apunta cuál es.
   Future<void> _empezarAltaNueva() async {
     if (!mounted) return;
     await PresentacionNori.mostrar(context, usuarioId: _usuarioId);
