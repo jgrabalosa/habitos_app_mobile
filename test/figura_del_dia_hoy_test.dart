@@ -54,7 +54,9 @@ void main() {
     ) async {
       aplicarIdentidadEquipada('TEMA_NEOTOKYO_PLUS');
       publicarProgresoDia(hechos: 1, total: 3, fecha: DateTime(2026, 11, 20));
-      await tester.pumpWidget(montar(const FiguraDelDiaHoy(total: 3)));
+      await tester.pumpWidget(
+        montar(const FiguraDelDiaHoy(total: 3, hechos: 1)),
+      );
       await tester.pump();
       expect(find.byType(LetreroDelDia), findsOneWidget);
       expect(find.byType(RamoDelDia), findsNothing);
@@ -80,7 +82,9 @@ void main() {
       addTearDown(tester.view.reset);
       aplicarIdentidadEquipada('TEMA_NEOTOKYO_PLUS');
       publicarProgresoDia(hechos: 1, total: 3, fecha: DateTime(2026, 11, 20));
-      await tester.pumpWidget(montar(const FiguraDelDiaHoy(total: 3)));
+      await tester.pumpWidget(
+        montar(const FiguraDelDiaHoy(total: 3, hechos: 1)),
+      );
       await tester.pump();
       expect(tester.getSize(find.byType(LetreroDelDia)).height, 112);
     });
@@ -93,7 +97,9 @@ void main() {
       addTearDown(tester.view.reset);
       aplicarIdentidadEquipada('TEMA_NEOTOKYO_PLUS');
       publicarProgresoDia(hechos: 1, total: 3, fecha: DateTime(2026, 11, 20));
-      await tester.pumpWidget(montar(const FiguraDelDiaHoy(total: 3)));
+      await tester.pumpWidget(
+        montar(const FiguraDelDiaHoy(total: 3, hechos: 1)),
+      );
       await tester.pump();
       expect(tester.getSize(find.byType(LetreroDelDia)).height, 144);
     });
@@ -115,8 +121,11 @@ void main() {
             total: total,
             fecha: DateTime(2026, 11, 20),
           );
-          await tester.pumpWidget(montar(FiguraDelDiaHoy(total: total)));
+          await tester.pumpWidget(
+            montar(FiguraDelDiaHoy(total: total, hechos: hechos)),
+          );
           await tester.pump();
+          await tester.pump(const Duration(milliseconds: 400));
           expect(tester.takeException(), isNull, reason: '$tema $hechos');
         }
       }
@@ -125,7 +134,9 @@ void main() {
     testWidgets('en Dulce, el ramo en su sitio', (tester) async {
       aplicarIdentidadEquipada('TEMA_DULCE');
       publicarProgresoDia(hechos: 1, total: 3, fecha: DateTime(2026, 11, 20));
-      await tester.pumpWidget(montar(const FiguraDelDiaHoy(total: 3)));
+      await tester.pumpWidget(
+        montar(const FiguraDelDiaHoy(total: 3, hechos: 1)),
+      );
       await tester.pump();
       expect(find.byType(RamoDelDia), findsOneWidget);
       expect(find.byType(LetreroDelDia), findsNothing);
@@ -135,7 +146,9 @@ void main() {
       tester,
     ) async {
       aplicarIdentidadEquipada('TEMA_PROFUNDIDAD');
-      await tester.pumpWidget(montar(const FiguraDelDiaHoy(total: 3)));
+      await tester.pumpWidget(
+        montar(const FiguraDelDiaHoy(total: 3, hechos: 1)),
+      );
       await tester.pump();
       expect(find.byType(LetreroDelDia), findsNothing);
       expect(find.byType(RamoDelDia), findsNothing);
@@ -153,7 +166,9 @@ void main() {
       (tester) async {
         aplicarIdentidadEquipada('TEMA_DULCE');
         publicarProgresoDia(hechos: 3, total: 3, fecha: DateTime(2026, 11, 20));
-        await tester.pumpWidget(montar(const FiguraDelDiaHoy(total: 3)));
+        await tester.pumpWidget(
+          montar(const FiguraDelDiaHoy(total: 3, hechos: 1)),
+        );
         await tester.pump();
         expect(conEtiqueta(l.dashTodoHecho), findsNothing);
 
@@ -166,11 +181,70 @@ void main() {
         expect(etiqueta, contains(nombreRamo(lc, 3)));
 
         aplicarIdentidadEquipada('TEMA_NEOTOKYO_PLUS');
-        await tester.pumpWidget(montar(const FiguraDelDiaHoy(total: 12)));
+        await tester.pumpWidget(
+          montar(const FiguraDelDiaHoy(total: 12, hechos: 12)),
+        );
         await tester.pump();
         expect(conEtiqueta(nombreLetrero(lc, 12)), findsOneWidget);
       },
     );
+  });
+
+  group('sin nada hecho no deja hueco (D-158)', () {
+    double alto(WidgetTester tester) =>
+        tester.getSize(find.byType(FiguraDelDiaHoy)).height;
+
+    testWidgets('se abre con el primer hábito y se cierra al deshacerlo', (
+      tester,
+    ) async {
+      for (final codigo in ['TEMA_NEOTOKYO_PLUS', 'TEMA_DULCE']) {
+        aplicarIdentidadEquipada(codigo);
+        publicarProgresoDia(hechos: 0, total: 3, fecha: DateTime(2026, 11, 20));
+        await tester.pumpWidget(
+          montar(const FiguraDelDiaHoy(total: 3, hechos: 0)),
+        );
+        await tester.pump(const Duration(seconds: 1));
+        expect(alto(tester), 0, reason: codigo);
+
+        publicarProgresoDia(hechos: 1, total: 3, fecha: DateTime(2026, 11, 20));
+        await tester.pumpWidget(
+          montar(const FiguraDelDiaHoy(total: 3, hechos: 1)),
+        );
+        await tester.pump(const Duration(milliseconds: 60));
+        final pantalla =
+            tester.view.physicalSize.height / tester.view.devicePixelRatio;
+        final entero = FiguraDelDiaHoy.altoPara(pantalla) + AppSpacing.sm;
+        expect(alto(tester), inExclusiveRange(0, entero), reason: codigo);
+        await tester.pump(const Duration(seconds: 1));
+        expect(alto(tester), entero, reason: codigo);
+
+        await tester.pumpWidget(
+          montar(const FiguraDelDiaHoy(total: 3, hechos: 0)),
+        );
+        await tester.pump();
+        await tester.pump(const Duration(seconds: 1));
+        expect(alto(tester), 0, reason: codigo);
+        await tester.pumpWidget(const SizedBox());
+      }
+    });
+
+    testWidgets('con «reducir movimiento», de golpe', (tester) async {
+      aplicarIdentidadEquipada('TEMA_DULCE');
+      Widget quieta(int hechos) => montar(
+        MediaQuery(
+          data: const MediaQueryData(
+            size: Size(400, 800),
+            disableAnimations: true,
+          ),
+          child: FiguraDelDiaHoy(total: 3, hechos: hechos),
+        ),
+      );
+      await tester.pumpWidget(quieta(0));
+      expect(alto(tester), 0);
+      await tester.pumpWidget(quieta(1));
+      await tester.pump();
+      expect(alto(tester), greaterThan(112));
+    });
   });
 
   group('FinalDelDiaHoy (el sitio de «¡Todo hecho!»)', () {

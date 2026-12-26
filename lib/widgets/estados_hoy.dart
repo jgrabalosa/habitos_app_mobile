@@ -25,14 +25,7 @@ class SkeletonHoy extends StatelessWidget {
   const SkeletonHoy({
     super.key,
     this.cantidad = 3,
-    // Abajo, la franja de Nori (136), igual que la lista de Hoy (T-193b).
-    this.padding = const EdgeInsets.fromLTRB(
-      16,
-      16,
-      16,
-      // ignore: invalid_use_of_visible_for_testing_member
-      MiniMascota.tamanoNominal + 2 * AppSpacing.ms,
-    ),
+    this.padding = const EdgeInsets.fromLTRB(16, 16, 16, AppSpacing.lg),
   });
 
   @override
@@ -74,10 +67,13 @@ class SkeletonHoy extends StatelessWidget {
               // La tarjeta del ritmo.
               SkeletonBox(height: 48, radius: id.radioSecundario),
               const SizedBox(height: AppSpacing.md),
-              // El antetítulo de la sección.
-              const Align(
-                alignment: Alignment.centerLeft,
-                child: SkeletonBox(width: 72, height: 12),
+              // El título de la sección, con el alto que le da Nori.
+              const SizedBox(
+                height: MiniMascota.tamanoNominal,
+                child: Align(
+                  alignment: Alignment.centerLeft,
+                  child: SkeletonBox(width: 72, height: 12),
+                ),
               ),
               const SizedBox(height: AppSpacing.sm),
               ...List.generate(cantidad, (_) => const _FilaSkeleton()),
@@ -316,9 +312,13 @@ class TarjetaTodoHecho extends StatelessWidget {
 
 /// La figura del día en su sitio de la lista de Hoy (D-41): el letrero de
 /// Neotokyo+ o el ramo de Dulce, arriba de la sección «Hoy» (bajo su título y
-/// encima del primer hábito), siempre, haya pendientes o no. Crece ahí con cada hábito hecho (lo pinta el core:
-/// `LetreroDelDia` y `RamoDelDia`). Profundidad no tiene: su constelación va
-/// en la capa, por delante de la pantalla.
+/// encima del primer hábito), haya pendientes o no. Crece ahí con cada hábito
+/// hecho (lo pinta el core: `LetreroDelDia` y `RamoDelDia`). Profundidad no
+/// tiene: su constelación va en la capa, por delante de la pantalla.
+///
+/// Sin nada hecho no ocupa sitio: se abre con el primer hábito y se cierra si
+/// se deshace (D-158). El dibujo sigue montado, para que la primera flor o el
+/// primer tubo crezcan mientras se abre.
 ///
 /// Con el día cerrado se lee como la tarjeta «¡Todo hecho!», con el nombre de
 /// la figura en medio; abierto, la figura no se lee (las filas ya dicen lo
@@ -327,7 +327,10 @@ class FiguraDelDiaHoy extends StatelessWidget {
   /// Cuántos hábitos tiene hoy la sección del día.
   final int total;
 
-  const FiguraDelDiaHoy({super.key, required this.total});
+  /// Cuántos están hechos.
+  final int hechos;
+
+  const FiguraDelDiaHoy({super.key, required this.total, required this.hechos});
 
   /// Alto máximo del sitio en la lista (móvil alto).
   static const double altoMaximo = 144;
@@ -353,6 +356,35 @@ class FiguraDelDiaHoy extends StatelessWidget {
     final lc = NordayCoreLocalizations.of(context)!;
     final enNeotokyo = fondo == FondoIdentidadTipo.ciudad;
     final alto = altoPara(MediaQuery.sizeOf(context).height);
+    return TweenAnimationBuilder<double>(
+      tween: Tween<double>(end: hechos > 0 ? 1 : 0),
+      duration: MediaQuery.disableAnimationsOf(context)
+          ? Duration.zero
+          : AppMovimiento.medio,
+      curve: AppMovimiento.curva,
+      builder: (context, abierto, figura) => ClipRect(
+        clipBehavior: abierto == 1 ? Clip.none : Clip.hardEdge,
+        child: Align(
+          alignment: Alignment.topCenter,
+          heightFactor: abierto,
+          child: figura,
+        ),
+      ),
+      child: Padding(
+        // Lo que la separa del primer hábito: va dentro, para que tampoco
+        // quede cuando no hay figura.
+        padding: const EdgeInsets.only(bottom: AppSpacing.sm),
+        child: _figura(l, lc, enNeotokyo: enNeotokyo, alto: alto),
+      ),
+    );
+  }
+
+  Widget _figura(
+    AppLocalizations l,
+    NordayCoreLocalizations lc, {
+    required bool enNeotokyo,
+    required double alto,
+  }) {
     return ValueListenableBuilder<bool>(
       valueListenable: diaCerradoNotifier,
       builder: (context, cerrado, figura) => Semantics(

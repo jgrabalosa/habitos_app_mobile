@@ -165,7 +165,7 @@ Solo si la sesión es de invitado; siempre con «Más tarde», sin insistir.
 ## Las piezas de `widgets/`
 
 `identidad_ui.dart` (tarjeta de hábito, chip de frecuencia, celda del heatmap,
-barra inferior, `formaCeldaElegible`, `Antetitulo`, `IconoHabito`),
+`formaCeldaElegible`, `Antetitulo`, `IconoHabito`),
 `estados_hoy.dart` (carga, vacío, error, `FiguraDelDiaHoy`, `FinalDelDiaHoy`),
 `tira_semana.dart`, `cabecera_otro_dia.dart`, `chevron_detalle.dart`,
 `transito_fila.dart` y el resto (paneles, hojas, tarjetas). Son de dominio en
@@ -178,8 +178,10 @@ hecho a rayas). El acento como texto va en `pointsText`/`successText`, nunca en
 
 **Medidas de Hoy:** tarjeta de ~84 dp, separación de 8 solo en Hoy (12 en el
 resto), check de 44 con área de 56. `FiguraDelDiaHoy` mide el 16 % del alto,
-entre 112 y 144. La mini Nori vive en una franja de 136 dp abajo
-(`altoFranjaNori`) y la lista deja ese hueco.
+entre 112 y 144, y solo ocupa sitio desde el primer hábito hecho (D-158). La
+mini Nori (`MiniMascota`, 56) va en la fila del título de la primera sección
+(`TituloSeccion.acompanante`): «Hoy» o, si hoy no toca nada, «Esta semana». La
+barra de abajo es la del core (`barraNavegacionIdentidad`).
 
 ## «Cómo funciona»
 

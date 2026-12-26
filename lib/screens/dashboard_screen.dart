@@ -72,16 +72,6 @@ String? isoDeSemanaDesplazada(String? hoyIso, int offsetSemanas) {
 String _iso(DateTime fecha) => fecha.toIso8601String().split('T')[0];
 
 class DashboardScreen extends StatefulWidget {
-  /// Nori vive en esta franja de abajo (la caja de Nori más el margen de 12 de
-  /// la burbuja arriba y abajo) para no tapar filas (T-193b, deja atrás T-071).
-  /// El `padding` de abajo de la lista es igual, para que la última fila suba
-  /// por encima de ella.
-  // `tamanoNominal` es `@visibleForTesting` en el core; la tarjeta pide
-  // usarlo para que la franja siga a la caja de Nori.
-  static const double altoFranjaNori =
-      // ignore: invalid_use_of_visible_for_testing_member
-      MiniMascota.tamanoNominal + 2 * AppSpacing.ms;
-
   /// True cuando Hoy es la pestaña visible. El `PageView` la mantiene viva,
   /// así que su `initState` no se repite al volver: este es el único aviso.
   /// Mismo mecanismo que `activa` en `MascotaScreen`.
@@ -1221,52 +1211,20 @@ class _DashboardScreenState extends State<DashboardScreen>
     final l = AppLocalizations.of(context)!;
     final hoy = _hoy;
 
-    return LayoutBuilder(
-      builder: (context, constraints) {
-        final areaSize = constraints.biggest;
-        return Stack(
-          children: [
-            _loading
-                ? const SkeletonHoy()
-                : RefreshIndicator(
-                    onRefresh: _cargarHoy,
-                    child: ListView(
-                      padding: EdgeInsets.fromLTRB(
-                        16,
-                        16,
-                        16,
-                        DashboardScreen.altoFranjaNori +
-                            MediaQuery.of(context).padding.bottom,
-                      ),
-                      children: hoy == null
-                          ? [
-                              if (_errorCarga)
-                                EstadoErrorHoy(onReintentar: _cargarHoy),
-                            ]
-                          : _contenido(l, t, hoy),
-                    ),
-                  ),
-            if (!_loading && _usuarioId != 0)
-              Positioned(
-                left: 0,
-                right: 0,
-                bottom: 0,
-                height: DashboardScreen.altoFranjaNori,
-                child: Stack(
-                  children: [
-                    MiniMascota(
-                      usuarioId: _usuarioId,
-                      areaSize: Size(
-                        areaSize.width,
-                        DashboardScreen.altoFranjaNori,
-                      ),
-                    ),
-                  ],
-                ),
-              ),
-          ],
-        );
-      },
+    if (_loading) return const SkeletonHoy();
+    return RefreshIndicator(
+      onRefresh: _cargarHoy,
+      child: ListView(
+        padding: EdgeInsets.fromLTRB(
+          16,
+          16,
+          16,
+          AppSpacing.lg + MediaQuery.paddingOf(context).bottom,
+        ),
+        children: hoy == null
+            ? [if (_errorCarga) EstadoErrorHoy(onReintentar: _cargarHoy)]
+            : _contenido(l, t, hoy),
+      ),
     );
   }
 
@@ -1357,17 +1315,16 @@ class _DashboardScreenState extends State<DashboardScreen>
           total: filasDia.length,
           plegada: _hoyPlegada,
           alPlegar: () => setState(() => _hoyPlegada = !_hoyPlegada),
+          acompanante: _nori(),
         ),
         const SizedBox(height: 8),
         if (!_hoyPlegada) ...[
           // El letrero de Neotokyo+ o el ramo de Dulce, siempre arriba de la
           // sección, bajo su título y encima del primer hábito, creciendo con
           // cada hábito hecho (D-41; arriba desde el 20-nov, Quim).
-          if (viendoHoy &&
-              FiguraDelDiaHoy.tieneSitio(identidad(context).fondo)) ...[
-            FiguraDelDiaHoy(total: filasDia.length),
-            const SizedBox(height: 8),
-          ],
+          // Sin nada hecho no deja hueco (D-158).
+          if (viendoHoy)
+            FiguraDelDiaHoy(total: filasDia.length, hechos: hechosDia),
           if (pendientes.isEmpty && viendoHoy)
             FinalDelDiaHoy(total: filasDia.length)
           else
@@ -1410,6 +1367,8 @@ class _DashboardScreenState extends State<DashboardScreen>
                 abrirComoFunciona(context, ApartadoComoFunciona.diarios),
           ),
           acento: t.semanalText,
+          // Hoy no toca nada: Nori se viene con lo de la semana.
+          acompanante: filasDia.isEmpty ? _nori() : null,
         ),
         _notaDePista(l, PistasNori.estaSemana),
         const SizedBox(height: 8),
@@ -1427,6 +1386,15 @@ class _DashboardScreenState extends State<DashboardScreen>
     ];
   }
 
+  /// Nori, en la primera sección de la lista (D-158): sube con ella y no tapa
+  /// nada. Al tocarla se va a su pestaña.
+  Widget? _nori() => _usuarioId == 0
+      ? null
+      : Padding(
+          padding: const EdgeInsets.only(right: AppSpacing.sm),
+          child: MiniMascota(usuarioId: _usuarioId, alTocar: widget.alIrANori),
+        );
+
   /// El título de una sección: nombre, «1 de 4» y el botón de plegar.
   Widget _tituloSeccion(
     AppLocalizations l,
@@ -1438,6 +1406,7 @@ class _DashboardScreenState extends State<DashboardScreen>
     required VoidCallback alPlegar,
     Widget? ayuda,
     Color? acento,
+    Widget? acompanante,
   }) {
     return TituloSeccion(
       titulo: titulo,
@@ -1449,6 +1418,7 @@ class _DashboardScreenState extends State<DashboardScreen>
       alPlegar: alPlegar,
       ayuda: ayuda,
       acento: acento,
+      acompanante: acompanante,
     );
   }
 
