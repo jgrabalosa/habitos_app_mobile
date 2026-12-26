@@ -5,7 +5,6 @@ import 'package:norday_flutter_core/norday_flutter_core.dart';
 import '../l10n/app_localizations.dart';
 import 'package:flutter/services.dart';
 import 'package:lucide_icons_flutter/lucide_icons.dart';
-import '../widgets/identidad_ui.dart';
 import '../services/anclas_recorrido.dart';
 import '../services/crashlytics_service.dart';
 import '../services/medir_widget_nori.dart';
@@ -547,7 +546,7 @@ class _HomeShellState extends State<HomeShell> with WidgetsBindingObserver {
               children: [
                 const Positioned.fill(
                   key: ValueKey('fondo'),
-                  child: FondoIdentidad(),
+                  child: FondoIdentidad.conTexto(),
                 ),
                 if (_tabIndex != 1 && !diaCerrado) constelacion,
                 // En Mascota no hay tarjetas que tapar, y detrás es donde se
@@ -631,6 +630,9 @@ class _HomeShellState extends State<HomeShell> with WidgetsBindingObserver {
                     identidad(context),
                     t,
                     Theme.of(context).textTheme.labelMedium,
+                    pesoElegida: Theme.of(
+                      context,
+                    ).textTheme.titleMedium?.fontWeight,
                   ),
                   // Se repinta sola cuando cambia el nombre de Nori.
                   child: ValueListenableBuilder<String?>(
@@ -652,11 +654,6 @@ class _HomeShellState extends State<HomeShell> with WidgetsBindingObserver {
                         destinations: [
                           NavigationDestination(
                             icon: const Icon(LucideIcons.house),
-                            selectedIcon: iconoPestanaActiva(
-                              identidad(context),
-                              t,
-                              LucideIcons.house,
-                            ),
                             label: etiquetas[0],
                           ),
                           KeyedSubtree(
@@ -665,11 +662,6 @@ class _HomeShellState extends State<HomeShell> with WidgetsBindingObserver {
                                 : null,
                             child: NavigationDestination(
                               icon: const Icon(LucideIcons.pawPrint),
-                              selectedIcon: iconoPestanaActiva(
-                                identidad(context),
-                                t,
-                                LucideIcons.pawPrint,
-                              ),
                               label: etiquetas[1],
                             ),
                           ),
@@ -679,11 +671,6 @@ class _HomeShellState extends State<HomeShell> with WidgetsBindingObserver {
                                 : null,
                             child: NavigationDestination(
                               icon: const Icon(LucideIcons.listChecks),
-                              selectedIcon: iconoPestanaActiva(
-                                identidad(context),
-                                t,
-                                LucideIcons.listChecks,
-                              ),
                               label: etiquetas[2],
                             ),
                           ),
