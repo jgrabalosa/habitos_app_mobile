@@ -20,6 +20,7 @@ En la rama `wip-habits-comun`, encima de la anterior. Necesita el core siguiente
 - Los logros sueltos llevan a Nori en vez de un trofeo, y los de una serie, su medalla. «Ver mis logros» lleva al logro que se celebra.
 - Nori tiene su sitio en Hoy, junto al título: ya no flota encima de tus hábitos, sube con la lista y, si la tocas, vas a su pestaña (D-158).
 - En Neotokyo+ y en Dulce, Hoy empieza sin hueco: el letrero o el ramo aparece al hacer el primer hábito (D-158).
+- En Profundidad, las estrellas del día tienen su sitio en Hoy, encima de tus hábitos, y ya no se dibujan por detrás de la lista. Al acabar el día entran una a una y forman la constelación (D-166).
 - Dulce se lee mejor: los párrafos y los datos van en letra redonda, y a mano quedan los nombres y los botones (D-158).
 - La pestaña elegida de la barra de abajo se marca con una pastilla, como en Norday Focus (D-158).
 - En Profundidad, el cielo ya no lleva estrellas grandes debajo del texto (D-158).

@@ -147,7 +147,6 @@ void main() {
 
       final mascota = tester.widget<MascotaScreen>(find.byType(MascotaScreen));
       expect(mascota.disenoZona, isFalse);
-      expect(find.byType(CapaProgresoIdentidad), findsOneWidget);
       await desmontar(tester);
     });
 
@@ -173,16 +172,13 @@ void main() {
   group('interruptor encendido', () {
     setUp(() => HomeShell.pantallaNoriZona = true);
 
-    testWidgets('en la pestaña de Nori, la pantalla nueva y sin constelación', (
-      tester,
-    ) async {
+    testWidgets('en la pestaña de Nori, la pantalla nueva', (tester) async {
       final l = await textos();
       await montar(tester);
       await irANori(tester, l);
 
       final mascota = tester.widget<MascotaScreen>(find.byType(MascotaScreen));
       expect(mascota.disenoZona, isTrue);
-      expect(find.byType(CapaProgresoIdentidad), findsNothing);
       await desmontar(tester);
     });
 
@@ -212,25 +208,18 @@ void main() {
       await desmontar(tester);
     });
 
-    testWidgets('en Hoy, la constelación sigue', (tester) async {
-      await montar(tester);
-      expect(find.byType(CapaProgresoIdentidad), findsOneWidget);
-      await desmontar(tester);
-    });
-
-    testWidgets('T-193b: la constelación va detrás de las páginas con el día '
-        'abierto y delante con el día cerrado, sin remontarse', (tester) async {
+    testWidgets('la constelación ya no va en una capa: con el día abierto y '
+        'cerrado, el cuerpo tiene las mismas piezas (D-166)', (tester) async {
       final identidadInicial = identidadEquipadaNotifier.value;
       addTearDown(() {
         marcarDiaCerrado(false);
         aplicarIdentidadEquipada(identidadInicial.codigo);
       });
       aplicarIdentidadEquipada('TEMA_PROFUNDIDAD');
-      marcarDiaCerrado(false);
       await montar(tester);
-
-      // Posición de cada capa entre los hijos del Stack del body.
-      List<Key?> claves() {
+      for (final cerrado in [false, true]) {
+        marcarDiaCerrado(cerrado);
+        await tester.pump();
         final stack = tester.widget<Stack>(
           find
               .ancestor(
@@ -239,34 +228,12 @@ void main() {
               )
               .first,
         );
-        return [for (final h in stack.children) h.key];
+        expect(
+          [for (final h in stack.children) h.key],
+          const [ValueKey('fondo'), ValueKey('paginas'), ValueKey('cierre')],
+          reason: 'cerrado: $cerrado',
+        );
       }
-
-      int pos(List<Key?> ks, String k) => ks.indexOf(ValueKey(k));
-
-      var ks = claves();
-      expect(pos(ks, 'constelacion'), greaterThanOrEqualTo(0));
-      expect(pos(ks, 'constelacion'), lessThan(pos(ks, 'paginas')));
-      // `CapaProgresoIdentidad` es un widget sin estado propio: el `State` es
-      // el del primer widget con estado que lleva dentro.
-      final dentro = find
-          .descendant(
-            of: find.byType(CapaProgresoIdentidad),
-            matching: find.byWidgetPredicate((w) => w is StatefulWidget),
-          )
-          .first;
-      final estado = tester.state(dentro);
-
-      marcarDiaCerrado(true);
-      await tester.pump();
-      ks = claves();
-      expect(pos(ks, 'constelacion'), greaterThan(pos(ks, 'cierre')));
-      expect(pos(ks, 'cierre'), greaterThan(pos(ks, 'paginas')));
-      expect(
-        identical(tester.state(dentro), estado),
-        isTrue,
-        reason: 'la constelación no debe remontarse al cambiar de sitio',
-      );
       await desmontar(tester);
     });
 

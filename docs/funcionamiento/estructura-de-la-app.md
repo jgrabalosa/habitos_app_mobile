@@ -166,7 +166,7 @@ Solo si la sesión es de invitado; siempre con «Más tarde», sin insistir.
 
 `identidad_ui.dart` (tarjeta de hábito, chip de frecuencia, celda del heatmap,
 `formaCeldaElegible`, `Antetitulo`, `IconoHabito`),
-`estados_hoy.dart` (carga, vacío, error, `FiguraDelDiaHoy`, `FinalDelDiaHoy`),
+`estados_hoy.dart` (carga, vacío, error y `FiguraDelDiaHoy`),
 `tira_semana.dart`, `cabecera_otro_dia.dart`, `chevron_detalle.dart`,
 `transito_fila.dart` y el resto (paneles, hojas, tarjetas). Son de dominio en
 lo que dicen, así que se quedan aquí. Despachan por `FormaIdentidad` con un
