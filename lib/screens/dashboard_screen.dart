@@ -1319,25 +1319,22 @@ class _DashboardScreenState extends State<DashboardScreen>
         ),
         const SizedBox(height: 8),
         if (!_hoyPlegada) ...[
-          // El letrero de Neotokyo+ o el ramo de Dulce, siempre arriba de la
-          // sección, bajo su título y encima del primer hábito, creciendo con
-          // cada hábito hecho (D-41; arriba desde el 20-nov, Quim).
+          // La figura del día de la identidad (la constelación, el letrero o el
+          // ramo; D-41 y D-166), siempre arriba de la sección, bajo su título y encima del primer hábito, creciendo con
+          // cada hábito hecho.
           // Sin nada hecho no deja hueco (D-158).
           if (viendoHoy)
             FiguraDelDiaHoy(total: filasDia.length, hechos: hechosDia),
-          if (pendientes.isEmpty && viendoHoy)
-            FinalDelDiaHoy(total: filasDia.length)
-          else
-            ...pendientes.asMap().entries.map(
-              (e) => _filaEnLista(
-                l,
-                e.value,
-                false,
-                t,
-                habilitado: habilitado,
-                primera: viendoHoy && e.key == 0,
-              ),
+          ...pendientes.asMap().entries.map(
+            (e) => _filaEnLista(
+              l,
+              e.value,
+              false,
+              t,
+              habilitado: habilitado,
+              primera: viendoHoy && e.key == 0,
             ),
+          ),
           if (completados.isNotEmpty) ...[
             const SizedBox(height: 8),
             Antetitulo(l.dashCompletados),

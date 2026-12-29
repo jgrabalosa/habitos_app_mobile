@@ -17,15 +17,12 @@ conecta por estos puntos:
 5. **`EleccionIdentidadScreen.alElegir`**: tras la identidad gratis, a
    `HomeShell`.
 6. **El progreso del día**: `DashboardScreen` lo publica con
-   `publicarProgresoDia`; `HomeShell` monta `FondoIdentidad` y
-   `CapaProgresoIdentidad` (la constelación de Profundidad) y llama a
-   `limpiarProgresoDia` al salir. El letrero de Neotokyo+ y el ramo de Dulce
-   van en la lista: `FiguraDelDiaHoy` (`estados_hoy.dart`) arriba de la
+   `publicarProgresoDia`; `HomeShell` monta `FondoIdentidad` y llama a
+   `limpiarProgresoDia` al salir. La constelación de Profundidad (D-166), el
+   letrero de Neotokyo+ y el ramo de Dulce van en la lista:
+   `FiguraDelDiaHoy` (`estados_hoy.dart`) arriba de la
    sección «Hoy», siempre que se mira hoy y la sección no está plegada; con el
-   día cerrado, «¡Todo hecho!» con el nombre de la figura. `FinalDelDiaHoy`
-   solo ocupa sitio en Profundidad. **La constelación va detrás del contenido
-   con el día abierto y delante con el día cerrado** (`diaCerradoNotifier`);
-   una `GlobalKey` (`_claveConstelacion`) la mueve sin remontarla.
+   día cerrado, «¡Todo hecho!» con el nombre de la figura.
 7. **El cierre del día**: `HomeShell` monta `CapaCierreDelDia` y
    `DashboardScreen` llama a `mostrarCierreDelDia` al completar lo último. Una
    vez al día por usuario (`cierre_dia_fecha_<usuarioId>`), nunca con la pista

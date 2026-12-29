@@ -4,14 +4,14 @@ import 'package:norday_flutter_core/norday_flutter_core.dart';
 
 import '../l10n/app_localizations.dart';
 import 'identidad_ui.dart';
+import 'tarjeta_cierre_dia.dart' show nombreFiguraDelDia;
 
-/// Los cuatro momentos en que la pantalla Hoy no es una lista de hábitos:
-/// cargando, sin ninguno creado, sin poder cargarlos, y con todos hechos.
+/// Los tres momentos en que la pantalla Hoy no es una lista de hábitos
+/// (cargando, sin ninguno creado y sin poder cargarlos) y la figura del día.
 ///
-/// Los tres primeros informan; el cuarto celebra, y por eso es el único con
-/// vida propia. Todos hablan la lengua de la identidad equipada, igual que las
-/// tarjetas: si el estado vacío fuera genérico, sería lo primero que ve un
-/// usuario nuevo y lo único de la app sin identidad.
+/// Todos hablan la lengua de la identidad equipada, igual que las tarjetas: si
+/// el estado vacío fuera genérico, sería lo primero que ve un usuario nuevo y
+/// lo único de la app sin identidad.
 
 /// Silueta de carga con la forma real de Hoy (T-193a): la tira de la semana,
 /// la tarjeta del ritmo, el antetítulo de la sección y las filas de hábito,
@@ -241,80 +241,11 @@ class _PanelEstado extends StatelessWidget {
   }
 }
 
-/// Todos los hábitos del día, hechos.
-///
-/// Es el único de los cuatro que celebra, así que es el único con movimiento:
-/// detrás del icono va el [HaloIdentidad] del paquete —el mismo de la
-/// mascota, más pequeño y más flojo—, que late al ritmo de la identidad y ya
-/// respeta "reducir movimiento" por su cuenta. No hace falta nada más: la
-/// celebración gorda es la de subir de nivel, ésta se ve todos los días y
-/// tiene que poder verse todos los días sin cansar.
-class TarjetaTodoHecho extends StatelessWidget {
-  const TarjetaTodoHecho({super.key});
-
-  @override
-  Widget build(BuildContext context) {
-    final l = AppLocalizations.of(context)!;
-    final id = identidad(context);
-    final t = tokens(context);
-
-    // El icono del remate cambia con la identidad, no sólo su color.
-    final icono = switch (id.forma) {
-      FormaIdentidad.glass => LucideIcons.circleCheckBig,
-      FormaIdentidad.chamfer => LucideIcons.zap,
-      FormaIdentidad.pill => LucideIcons.heart,
-    };
-
-    return TarjetaIdentidad(
-      margen: EdgeInsets.zero,
-      child: Padding(
-        padding: const EdgeInsets.symmetric(
-          horizontal: 20,
-          vertical: AppSpacing.md,
-        ),
-        child: Column(
-          children: [
-            SizedBox(
-              width: 72,
-              height: 72,
-              child: Stack(
-                alignment: Alignment.center,
-                // El halo pinta algo más ancho que su caja a propósito.
-                clipBehavior: Clip.none,
-                children: [
-                  const HaloIdentidad(tamano: 72, intensidad: 0.85),
-                  Icon(icono, size: 36, color: t.success),
-                ],
-              ),
-            ),
-            const SizedBox(height: AppSpacing.ms),
-            Text(
-              l.dashTodoHecho,
-              textAlign: TextAlign.center,
-              style: Theme.of(
-                context,
-              ).textTheme.headlineSmall?.copyWith(color: t.text),
-            ),
-            const SizedBox(height: 4),
-            Text(
-              l.dashDisfruta,
-              textAlign: TextAlign.center,
-              style: Theme.of(
-                context,
-              ).textTheme.bodyMedium?.copyWith(color: t.textMuted),
-            ),
-          ],
-        ),
-      ),
-    );
-  }
-}
-
-/// La figura del día en su sitio de la lista de Hoy (D-41): el letrero de
-/// Neotokyo+ o el ramo de Dulce, arriba de la sección «Hoy» (bajo su título y
-/// encima del primer hábito), haya pendientes o no. Crece ahí con cada hábito
-/// hecho (lo pinta el core: `LetreroDelDia` y `RamoDelDia`). Profundidad no
-/// tiene: su constelación va en la capa, por delante de la pantalla.
+/// La figura del día en su sitio de la lista de Hoy (D-41 y D-166): la
+/// constelación de Profundidad, el letrero de Neotokyo+ o el ramo de Dulce,
+/// arriba de la sección «Hoy» (bajo su título y encima del primer hábito),
+/// haya pendientes o no. Crece ahí con cada hábito hecho (lo pinta el core:
+/// `ConstelacionDelDia`, `LetreroDelDia` y `RamoDelDia`).
 ///
 /// Sin nada hecho no ocupa sitio: se abre con el primer hábito y se cierra si
 /// se deshace (D-158). El dibujo sigue montado, para que la primera flor o el
@@ -343,18 +274,11 @@ class FiguraDelDiaHoy extends StatelessWidget {
   static double altoPara(double altoPantalla) =>
       (altoPantalla * 0.16).clamp(altoMinimo, altoMaximo);
 
-  /// Si la identidad con este fondo tiene su figura en la lista.
-  static bool tieneSitio(FondoIdentidadTipo fondo) =>
-      fondo == FondoIdentidadTipo.ciudad ||
-      fondo == FondoIdentidadTipo.acumulacion;
-
   @override
   Widget build(BuildContext context) {
-    final fondo = identidad(context).fondo;
-    if (!tieneSitio(fondo)) return const SizedBox.shrink();
     final l = AppLocalizations.of(context)!;
     final lc = NordayCoreLocalizations.of(context)!;
-    final enNeotokyo = fondo == FondoIdentidadTipo.ciudad;
+    final fondo = identidad(context).fondo;
     final alto = altoPara(MediaQuery.sizeOf(context).height);
     return TweenAnimationBuilder<double>(
       tween: Tween<double>(end: hechos > 0 ? 1 : 0),
@@ -374,7 +298,7 @@ class FiguraDelDiaHoy extends StatelessWidget {
         // Lo que la separa del primer hábito: va dentro, para que tampoco
         // quede cuando no hay figura.
         padding: const EdgeInsets.only(bottom: AppSpacing.sm),
-        child: _figura(l, lc, enNeotokyo: enNeotokyo, alto: alto),
+        child: _figura(l, lc, fondo: fondo, alto: alto),
       ),
     );
   }
@@ -382,7 +306,7 @@ class FiguraDelDiaHoy extends StatelessWidget {
   Widget _figura(
     AppLocalizations l,
     NordayCoreLocalizations lc, {
-    required bool enNeotokyo,
+    required FondoIdentidadTipo fondo,
     required double alto,
   }) {
     return ValueListenableBuilder<bool>(
@@ -391,39 +315,16 @@ class FiguraDelDiaHoy extends StatelessWidget {
         container: cerrado,
         label: cerrado
             ? '${l.dashTodoHecho}\n'
-                  '${enNeotokyo ? nombreLetrero(lc, total) : nombreRamo(lc, total)}'
+                  '${nombreFiguraDelDia(lc, fondo, total)}'
                   '\n${l.dashDisfruta}'
             : null,
         child: figura,
       ),
-      child: enNeotokyo ? LetreroDelDia(alto: alto) : RamoDelDia(alto: alto),
-    );
-  }
-}
-
-/// El final del día en la lista de Hoy: lo que ocupa el sitio de «¡Todo
-/// hecho!» cuando no queda nada pendiente.
-///
-/// - Profundidad: la tarjeta siempre invisible, con su hueco y su semántica.
-///   Así el sitio de la constelación, que pinta su capa en esa banda, no se
-///   mueve.
-/// - Neotokyo+ y Dulce: nada. Su figura está arriba de la sección
-///   ([FiguraDelDiaHoy], D-41) y es la que dice «¡Todo hecho!».
-class FinalDelDiaHoy extends StatelessWidget {
-  /// Cuántos hábitos tiene hoy la sección del día.
-  final int total;
-
-  const FinalDelDiaHoy({super.key, required this.total});
-
-  @override
-  Widget build(BuildContext context) {
-    if (FiguraDelDiaHoy.tieneSitio(identidad(context).fondo)) {
-      return const SizedBox.shrink();
-    }
-    return const Opacity(
-      opacity: 0,
-      alwaysIncludeSemantics: true,
-      child: TarjetaTodoHecho(),
+      child: switch (fondo) {
+        FondoIdentidadTipo.cielo => ConstelacionDelDia(alto: alto),
+        FondoIdentidadTipo.ciudad => LetreroDelDia(alto: alto),
+        FondoIdentidadTipo.acumulacion => RamoDelDia(alto: alto),
+      },
     );
   }
 }
