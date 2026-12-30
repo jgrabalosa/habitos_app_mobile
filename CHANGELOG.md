@@ -5,6 +5,8 @@
 ### Cambios
 
 - En un hábito de minutos, «Empezar sesión» abre Norday Focus con ese hábito (o su ficha de Google Play si no la tienes). Sale cuando Norday Focus esté en Google Play.
+- Las ayudas del ánimo y de la experiencia de Nori cuentan también con Norday Focus.
+- «Cómo funciona» dice bien cuándo hay premio por días: al llegar a 3, 7, 30, 100 y 365 con un mismo hábito, seguidos o no.
 
 ## 2.1.1 (15) — sin publicar
 
