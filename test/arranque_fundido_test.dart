@@ -1,3 +1,6 @@
+import 'dart:async';
+import 'dart:convert';
+
 import 'package:flutter/material.dart';
 // Dependencia del core, no de la app: sólo se usa para simular el almacén.
 // ignore: depend_on_referenced_packages
@@ -6,6 +9,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:google_fonts/google_fonts.dart';
 import 'package:habitos_app_mobile/l10n/app_localizations.dart';
 import 'package:habitos_app_mobile/main.dart';
+import 'package:habitos_app_mobile/screens/home_shell.dart';
 import 'package:norday_flutter_core/norday_flutter_core.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
@@ -92,5 +96,32 @@ void main() {
     expect(r.transitionDuration, Duration.zero);
     expect(r.reverseTransitionDuration, Duration.zero);
     expect(find.byType(BienvenidaScreen), findsOneWidget);
+  });
+
+  testWidgets('con sesión y la red parada, entra con lo guardado en cuanto '
+      'acaba la animación (P8, D-157)', (tester) async {
+    final exp =
+        DateTime.now().add(const Duration(hours: 1)).millisecondsSinceEpoch ~/
+        1000;
+    final carga = base64Url.encode(utf8.encode(jsonEncode({'exp': exp})));
+    FlutterSecureStorage.setMockInitialValues({'token': 'x.$carga.x'});
+    SharedPreferences.setMockInitialValues({
+      'usuarioId': 7,
+      'identidad_equipada_7': 'TEMA_DULCE',
+    });
+    // Ni la versión ni el inventario contestan nunca.
+    VersionMinimaService.pedirVersionMinima = (_) => Completer<int>().future;
+    Equipamiento.obtenerInventario = (_) => Completer<List<dynamic>>().future;
+    addTearDown(() {
+      Equipamiento.reiniciarParaTest();
+      aplicarIdentidadEquipada(null);
+    });
+
+    final obs = await arrancar(tester, reducir: true);
+    expect(obs.nueva, isNotNull);
+    expect(identidadEquipadaNotifier.value.codigo, 'TEMA_DULCE');
+    expect(find.byType(HomeShell), findsOneWidget);
+    await tester.pumpWidget(const SizedBox());
+    await tester.pump(const Duration(seconds: 30));
   });
 }

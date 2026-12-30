@@ -35,9 +35,14 @@ void main() {
     enviadas = [];
     // `flutter_test_config.dart` la apaga en el resto de tests: aquí, la de
     // verdad.
-    HomeShell.preguntarComoNosConociste = HomeShell.preguntarDelCore;
+    HomeShell.preguntarComoNosConociste =
+        ComoNosConociste.preguntarDesdeElSegundoDia;
     ComoNosConociste.enviarAlBackend = (opcion) async => enviadas.add(opcion);
-    SharedPreferences.setMockInitialValues({'usuarioId': 7});
+    // Ya es otro día que el de la llegada.
+    SharedPreferences.setMockInitialValues({
+      'usuarioId': 7,
+      ComoNosConociste.clavePrimerDia: '2026-01-01',
+    });
     FlutterSecureStorage.setMockInitialValues({'token': 'token-de-prueba'});
     HomeShell.comprobarActualizacion = (_) async {
       comprobaciones++;
@@ -124,25 +129,31 @@ void main() {
 
   final pregunta = find.byType(ComoNosConocisteScreen);
 
-  testWidgets('alta nueva: tras la presentación de Nori, la pregunta; al '
-      'contestar, el primer hábito', (tester) async {
+  testWidgets('alta nueva: tras la presentación de Nori, el primer hábito, '
+      'sin preguntar nada (P9, D-157)', (tester) async {
+    SharedPreferences.setMockInitialValues({'usuarioId': 7});
     final l = await textos();
-    final c = await NordayCoreLocalizations.delegate.load(const Locale('es'));
     await montar(tester, onboarding: true);
     expect(find.text(l.presentacionTitulo), findsOneWidget);
-    expect(pregunta, findsNothing);
 
     await tester.tap(find.widgetWithText(FilledButton, l.bienvenidaCrear));
     await asentar(tester);
-    expect(pregunta, findsOneWidget);
-    expect(find.text(l.ideasDesdeCero), findsNothing);
-
-    await tester.tap(find.text(c.comoNosConocisteTiktok));
-    await asentar(tester);
     await asentar(tester);
     expect(pregunta, findsNothing);
-    expect(enviadas, ['TIKTOK']);
+    expect(enviadas, isEmpty);
     expect(find.text(l.ideasDesdeCero), findsOneWidget);
+    final prefs = await SharedPreferences.getInstance();
+    expect(prefs.getString(ComoNosConociste.clavePrimerDia), isNotNull);
+    await desmontar(tester);
+  });
+
+  testWidgets('el primer día, al volver a abrir tampoco: la tarjeta de '
+      'siempre', (tester) async {
+    SharedPreferences.setMockInitialValues({'usuarioId': 7});
+    final l = await textos();
+    await montar(tester, onboarding: false);
+    expect(pregunta, findsNothing);
+    expect(find.text(l.permisoAvisosTitulo), findsOneWidget);
     await desmontar(tester);
   });
 
@@ -151,6 +162,8 @@ void main() {
     final l = await textos();
     final c = await NordayCoreLocalizations.delegate.load(const Locale('es'));
     await montar(tester, onboarding: false);
+    // Que acabe de entrar la pantalla antes de tocarla.
+    await asentar(tester);
     expect(pregunta, findsOneWidget);
     expect(find.text(l.permisoAvisosTitulo), findsNothing);
 

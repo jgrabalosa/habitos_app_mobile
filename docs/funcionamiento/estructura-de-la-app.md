@@ -26,8 +26,7 @@ Ver también `conexion-con-el-core.md`, `habitos-de-minutos.md` y
 
 - **Alta nueva** (en `HomeShell`): `PresentacionNori` (una `TarjetaNovedad` del
   core, bloqueante, con tu Nori en el huevo y el interruptor del sonido),
-  «¿Cómo nos conociste?», el formulario real del primer hábito y, si se
-  guarda, la pista de tres pasos sin cambiar de pestaña: el círculo del hábito,
+  el formulario real del primer hábito y, si se guarda, la pista de tres pasos sin cambiar de pestaña: el círculo del hábito,
   la pestaña de Nori y el botón Menú (anclas `checkHabito`, `pestanaNori`,
   `menu`; sin hábitos, `pestanaHabitos`). Nada de esto sale a quien no es alta.
 - **Al abrir, quien ya usaba la app** (`_alEntrar`, nunca con el recorrido
@@ -38,7 +37,7 @@ Ver también `conexion-con-el-core.md`, `habitos-de-minutos.md` y
   la `TarjetaNovedad` del core. Antes, `FaseNori.asegurar(usuarioId)` deja en
   `faseMascotaNotifier` la fase real de Nori; nunca lanza.
 - **«¿Cómo nos conociste?»**: pantalla del core, una vez por móvil (la marca es
-  del core). La respuesta, también «Saltar» (`SALTADO`), va al backend sin la
+  del core) y nunca el primer día (D-157, `preguntarDesdeElSegundoDia`). La respuesta, también «Saltar» (`SALTADO`), va al backend sin la
   cuenta (`POST /api/como-nos-conociste`); si no llega, se reintenta en cada
   apertura. Seam `HomeShell.preguntarComoNosConociste`, apagado en todos los
   tests por `test/flutter_test_config.dart`.
@@ -79,6 +78,8 @@ Ver también `conexion-con-el-core.md`, `habitos-de-minutos.md` y
 - **Estados vacíos** con `EstadoVacio` del core: Hoy sin hábitos («Crear mi
   primer hábito») y Hábitos sin ninguno. Con hábitos y ninguno en el filtro,
   `habitosSinFiltro`.
+- **Hábitos** que no ha llegado a cargar nunca enseña `EstadoError`, no el vacío;
+  con la lista ya cargada, la deja y avisa.
 - **El Detalle** carga con esqueleto y, si falla sin datos, `EstadoError` con
   «Reintentar» (el `SnackBar` solo si ya había datos). Cada registro de
   «Últimos registros» enseña lo ganado (`monedas`, `xp`, `logros`, que el
@@ -164,8 +165,8 @@ Solo si la sesión es de invitado; siempre con «Más tarde», sin insistir.
 ## Las piezas de `widgets/`
 
 `identidad_ui.dart` (tarjeta de hábito, chip de frecuencia, celda del heatmap,
-barra inferior, `formaCeldaElegible`, `Antetitulo`, `IconoHabito`),
-`estados_hoy.dart` (carga, vacío, error, `FiguraDelDiaHoy`, `FinalDelDiaHoy`),
+`formaCeldaElegible`, `Antetitulo`, `IconoHabito`),
+`estados_hoy.dart` (carga, vacío, error y `FiguraDelDiaHoy`),
 `tira_semana.dart`, `cabecera_otro_dia.dart`, `chevron_detalle.dart`,
 `transito_fila.dart` y el resto (paneles, hojas, tarjetas). Son de dominio en
 lo que dicen, así que se quedan aquí. Despachan por `FormaIdentidad` con un
@@ -177,8 +178,10 @@ hecho a rayas). El acento como texto va en `pointsText`/`successText`, nunca en
 
 **Medidas de Hoy:** tarjeta de ~84 dp, separación de 8 solo en Hoy (12 en el
 resto), check de 44 con área de 56. `FiguraDelDiaHoy` mide el 16 % del alto,
-entre 112 y 144. La mini Nori vive en una franja de 136 dp abajo
-(`altoFranjaNori`) y la lista deja ese hueco.
+entre 112 y 144, y solo ocupa sitio desde el primer hábito hecho (D-158). La
+mini Nori (`MiniMascota`, 56) va en la fila del título de la primera sección
+(`TituloSeccion.acompanante`): «Hoy» o, si hoy no toca nada, «Esta semana». La
+barra de abajo es la del core (`barraNavegacionIdentidad`).
 
 ## «Cómo funciona»
 

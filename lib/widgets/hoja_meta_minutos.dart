@@ -2,6 +2,7 @@ import 'dart:math' as math;
 
 import 'package:flutter/cupertino.dart';
 import 'package:flutter/material.dart';
+import 'package:google_fonts/google_fonts.dart';
 import 'package:norday_flutter_core/norday_flutter_core.dart';
 
 import '../l10n/app_localizations.dart';
@@ -131,14 +132,16 @@ class _HojaMetaMinutosState extends State<_HojaMetaMinutos> {
     final t = tokens(context);
     final id = identidad(context);
     final tema = Theme.of(context).textTheme;
-    // La letra de cuerpo de la identidad y su color de texto.
-    final estiloRueda = tema.titleLarge?.copyWith(
-      fontFamily: id.fontBody,
-      color: t.text,
+    // La letra de cuerpo de la identidad y su color de texto. Con `getFont`:
+    // `google_fonts` registra cada letra con su peso en el nombre, y con el
+    // nombre a secas saldría la del sistema.
+    final estiloRueda = GoogleFonts.getFont(
+      id.fontBody,
+      textStyle: tema.titleLarge?.copyWith(color: t.text),
     );
-    final estiloUnidad = tema.titleMedium?.copyWith(
-      fontFamily: id.fontBody,
-      color: t.textMuted,
+    final estiloUnidad = GoogleFonts.getFont(
+      id.fontBody,
+      textStyle: tema.titleMedium?.copyWith(color: t.textMuted),
     );
 
     // La franja de lo elegido, con la figura y el borde de la identidad.

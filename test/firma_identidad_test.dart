@@ -4,8 +4,8 @@ import 'package:habitos_app_mobile/widgets/identidad_ui.dart';
 import 'package:lucide_icons_flutter/lucide_icons.dart';
 import 'package:norday_flutter_core/norday_flutter_core.dart';
 
-/// H38: la firma de cada identidad en los títulos de sección y en la pestaña
-/// activa de la barra de abajo.
+/// H38: la firma de cada identidad en los títulos de sección. (La pestaña
+/// elegida de la barra de abajo está en el core desde la D-158.)
 void main() {
   final identidadInicial = identidadEquipadaNotifier.value;
   tearDown(() => aplicarIdentidadEquipada(identidadInicial.codigo));
@@ -19,30 +19,6 @@ void main() {
     ),
     home: Scaffold(body: hijo),
   );
-
-  Widget barra(IdentidadPaleta id, {int seleccionada = 0}) {
-    final t = id.tokens;
-    return app(
-      NavigationBarTheme(
-        data: barraNavegacionIdentidad(id, t, null),
-        child: NavigationBar(
-          selectedIndex: seleccionada,
-          destinations: [
-            NavigationDestination(
-              icon: const Icon(Icons.home),
-              selectedIcon: iconoPestanaActiva(id, t, Icons.home),
-              label: 'Hoy',
-            ),
-            NavigationDestination(
-              icon: const Icon(Icons.pets),
-              selectedIcon: iconoPestanaActiva(id, t, Icons.pets),
-              label: 'Nori',
-            ),
-          ],
-        ),
-      ),
-    );
-  }
 
   testWidgets('Antetitulo va dentro de TituloConFirma', (tester) async {
     for (final codigo in catalogoIdentidades.keys) {
@@ -101,124 +77,61 @@ void main() {
     }
   });
 
-  test('sin píldora en Profundidad y Neotokyo+; en Dulce, como antes', () {
+  testWidgets('Nori, a la derecha del título y antes del botón', (
+    tester,
+  ) async {
     for (final codigo in catalogoIdentidades.keys) {
-      final id = catalogoIdentidades[codigo]!;
-      final b = barraNavegacionIdentidad(id, id.tokens, null);
-      if (id.forma == FormaIdentidad.pill) {
-        expect(b.indicatorShape, isA<BordeLapiz>(), reason: codigo);
-      } else {
-        expect(b.indicatorColor, Colors.transparent, reason: codigo);
-        expect(
-          (b.indicatorShape as OutlinedBorder).side,
-          BorderSide.none,
-          reason: codigo,
-        );
-      }
+      aplicarIdentidadEquipada(codigo);
+      await tester.pumpWidget(
+        app(
+          TituloSeccion(
+            titulo: 'Hoy',
+            contador: '0 de 5',
+            tooltip: 'Plegar',
+            plegada: false,
+            alPlegar: () {},
+            acompanante: const SizedBox(key: ValueKey('nori'), width: 56),
+          ),
+        ),
+      );
+      final nori = tester.getRect(find.byKey(const ValueKey('nori')));
+      expect(
+        nori.left,
+        greaterThan(tester.getRect(find.text('0 de 5')).right),
+        reason: codigo,
+      );
+      expect(
+        nori.right,
+        lessThanOrEqualTo(tester.getRect(find.byType(IconButton)).left),
+        reason: codigo,
+      );
     }
   });
 
-  testWidgets('Profundidad: icono en points y punto con resplandor', (
+  testWidgets('a letra 2,0 el título no desborda, tampoco a 320 y con Nori', (
     tester,
   ) async {
-    aplicarIdentidadEquipada('TEMA_PROFUNDIDAD');
-    final id = identidadEquipadaNotifier.value;
-    await tester.pumpWidget(barra(id));
-    final marca = tester.widget<Container>(
-      find.byKey(const ValueKey('pestanaMarca')),
-    );
-    final deco = marca.decoration! as BoxDecoration;
-    expect(deco.color, id.tokens.points);
-    expect(deco.boxShadow, isNotEmpty);
-    expect(deco.boxShadow!.first.blurRadius, pestanaPuntoDifuminado);
-    expect(tester.getSize(find.byKey(const ValueKey('pestanaMarca'))).width, 5);
-    final icono = tester.widget<Icon>(find.byIcon(Icons.home));
-    expect(icono.color, id.tokens.points);
-  });
-
-  testWidgets(
-    'Neotokyo+: icono en el cian de lo hecho, con sombra y sin punto',
-    (tester) async {
-      aplicarIdentidadEquipada('TEMA_NEOTOKYO_PLUS');
-      final id = identidadEquipadaNotifier.value;
-      await tester.pumpWidget(barra(id));
-      final icono = tester.widget<Icon>(find.byIcon(Icons.home));
-      expect(icono.color, const Color(0xFF00E5FF));
-      expect(icono.color, id.tokens.successText);
-      expect(icono.shadows!.first.color.toARGB32() & 0xFFFFFF, 0x00E5FF);
-      expect(icono.shadows, isNotEmpty);
-      expect(find.byKey(const ValueKey('pestanaMarca')), findsNothing);
-    },
-  );
-
-  testWidgets('Dulce: icono en primaryTrazo, trazo corto y la píldora sigue', (
-    tester,
-  ) async {
-    aplicarIdentidadEquipada('TEMA_DULCE');
-    final id = identidadEquipadaNotifier.value;
-    await tester.pumpWidget(barra(id));
-    final icono = tester.widget<Icon>(find.byIcon(Icons.home));
-    expect(icono.color, id.tokens.primaryTrazo);
-    final trazo = tester.getSize(find.byKey(const ValueKey('pestanaMarca')));
-    expect(trazo.width, pestanaTrazoAncho);
-    expect(trazo.height, pestanaTrazoAlto);
-    expect(find.byType(NavigationIndicator), findsWidgets);
-    expect(
-      barraNavegacionIdentidad(id, id.tokens, null).indicatorShape,
-      isA<BordeLapiz>(),
-    );
-  });
-
-  testWidgets('la marca solo sale en la pestaña activa', (tester) async {
-    aplicarIdentidadEquipada('TEMA_PROFUNDIDAD');
-    await tester.pumpWidget(barra(identidadEquipadaNotifier.value));
-    expect(find.byKey(const ValueKey('pestanaMarca')), findsOneWidget);
-  });
-
-  testWidgets('a letra 2,0 la barra y el título no desbordan', (tester) async {
     for (final codigo in catalogoIdentidades.keys) {
       aplicarIdentidadEquipada(codigo);
-      final id = identidadEquipadaNotifier.value;
-      await tester.pumpWidget(
-        Column(textDirection: TextDirection.ltr, children: const []),
-      );
-      await tester.pumpWidget(
-        MaterialApp(
-          builder: (context, child) => MediaQuery(
-            data: MediaQuery.of(
-              context,
-            ).copyWith(textScaler: const TextScaler.linear(2)),
-            child: child!,
-          ),
-          home: Scaffold(
-            body: TituloSeccion(
+      for (final ancho in [320.0, 800.0]) {
+        tester.view.physicalSize = Size(ancho, 640);
+        tester.view.devicePixelRatio = 1;
+        addTearDown(tester.view.reset);
+        await tester.pumpWidget(
+          app(
+            TituloSeccion(
               titulo: 'Completados esta semana',
               contador: '12 de 14',
               tooltip: 'Plegar',
               plegada: false,
               alPlegar: () {},
+              acompanante: const SizedBox.square(dimension: 56),
             ),
-            bottomNavigationBar: NavigationBarTheme(
-              data: barraNavegacionIdentidad(id, id.tokens, null),
-              child: NavigationBar(
-                selectedIndex: 0,
-                destinations: [
-                  NavigationDestination(
-                    icon: const Icon(Icons.home),
-                    selectedIcon: iconoPestanaActiva(id, id.tokens, Icons.home),
-                    label: 'Hoy',
-                  ),
-                  const NavigationDestination(
-                    icon: Icon(Icons.pets),
-                    label: 'Nori',
-                  ),
-                ],
-              ),
-            ),
+            letra: 2,
           ),
-        ),
-      );
-      expect(tester.takeException(), isNull, reason: codigo);
+        );
+        expect(tester.takeException(), isNull, reason: '$codigo $ancho');
+      }
     }
   });
 }

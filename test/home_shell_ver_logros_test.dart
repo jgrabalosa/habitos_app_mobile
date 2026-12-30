@@ -12,7 +12,7 @@ import 'package:norday_flutter_core/norday_flutter_core.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
 /// «Ver mis logros» de la celebración (T-123e): `HomeShell` pone
-/// `CelebracionService.alVerLogros` al conocer al usuario y lo quita al irse.
+/// `CelebracionService.alVerLogro` al conocer al usuario y lo quita al irse.
 void main() {
   TestWidgetsFlutterBinding.ensureInitialized();
   GoogleFonts.config.allowRuntimeFetching = false;
@@ -26,11 +26,11 @@ void main() {
     PermisoAvisos.concedido = () async => true;
     RegaloGorro.obtenerCatalogo = () async => [];
     RegaloGorro.obtenerInventario = (_) async => [];
-    CelebracionService.alVerLogros = null;
+    CelebracionService.alVerLogro = null;
   });
 
   tearDown(() {
-    CelebracionService.alVerLogros = null;
+    CelebracionService.alVerLogro = null;
     HomeShell.comprobarActualizacion = llamadaOriginal;
     PermisoAvisos.reiniciarParaTest();
     RegaloGorro.reiniciarParaTest();
@@ -42,13 +42,13 @@ void main() {
     await tester.pump(const Duration(milliseconds: 500));
   }
 
-  testWidgets('con usuario, alVerLogros queda puesto y al desmontar se quita', (
+  testWidgets('con usuario, alVerLogro queda puesto y al desmontar se quita', (
     tester,
   ) async {
     tester.view.physicalSize = const Size(800, 2000);
     tester.view.devicePixelRatio = 1;
     addTearDown(tester.view.reset);
-    expect(CelebracionService.alVerLogros, isNull);
+    expect(CelebracionService.alVerLogro, isNull);
 
     await tester.pumpWidget(
       MaterialApp(
@@ -65,11 +65,11 @@ void main() {
     await asentar(tester);
     await asentar(tester);
 
-    expect(CelebracionService.alVerLogros, isNotNull);
+    expect(CelebracionService.alVerLogro, isNotNull);
 
     await tester.pumpWidget(const SizedBox());
     await tester.pump(const Duration(seconds: 30));
 
-    expect(CelebracionService.alVerLogros, isNull);
+    expect(CelebracionService.alVerLogro, isNull);
   });
 }

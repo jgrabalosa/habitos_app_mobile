@@ -9,10 +9,10 @@ import 'package:intl/date_symbol_data_local.dart';
 import 'package:norday_flutter_core/norday_flutter_core.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
-/// La figura del día en su sitio de la lista de Hoy (D-41): el letrero de
-/// Neotokyo+ y el ramo de Dulce, siempre arriba de la sección «Hoy», bajo su
-/// título y encima del primer hábito, que crecen ahí con cada hábito hecho. Profundidad sigue con su constelación
-/// en la capa y con la tarjeta invisible en el sitio de «¡Todo hecho!».
+/// La figura del día en su sitio de la lista de Hoy (D-41 y D-166): la
+/// constelación de Profundidad, el letrero de Neotokyo+ y el ramo de Dulce,
+/// siempre arriba de la sección «Hoy», bajo su título y encima del primer
+/// hábito, que crecen ahí con cada hábito hecho.
 void main() {
   TestWidgetsFlutterBinding.ensureInitialized();
   GoogleFonts.config.allowRuntimeFetching = false;
@@ -54,7 +54,9 @@ void main() {
     ) async {
       aplicarIdentidadEquipada('TEMA_NEOTOKYO_PLUS');
       publicarProgresoDia(hechos: 1, total: 3, fecha: DateTime(2026, 11, 20));
-      await tester.pumpWidget(montar(const FiguraDelDiaHoy(total: 3)));
+      await tester.pumpWidget(
+        montar(const FiguraDelDiaHoy(total: 3, hechos: 1)),
+      );
       await tester.pump();
       expect(find.byType(LetreroDelDia), findsOneWidget);
       expect(find.byType(RamoDelDia), findsNothing);
@@ -80,7 +82,9 @@ void main() {
       addTearDown(tester.view.reset);
       aplicarIdentidadEquipada('TEMA_NEOTOKYO_PLUS');
       publicarProgresoDia(hechos: 1, total: 3, fecha: DateTime(2026, 11, 20));
-      await tester.pumpWidget(montar(const FiguraDelDiaHoy(total: 3)));
+      await tester.pumpWidget(
+        montar(const FiguraDelDiaHoy(total: 3, hechos: 1)),
+      );
       await tester.pump();
       expect(tester.getSize(find.byType(LetreroDelDia)).height, 112);
     });
@@ -93,16 +97,20 @@ void main() {
       addTearDown(tester.view.reset);
       aplicarIdentidadEquipada('TEMA_NEOTOKYO_PLUS');
       publicarProgresoDia(hechos: 1, total: 3, fecha: DateTime(2026, 11, 20));
-      await tester.pumpWidget(montar(const FiguraDelDiaHoy(total: 3)));
+      await tester.pumpWidget(
+        montar(const FiguraDelDiaHoy(total: 3, hechos: 1)),
+      );
       await tester.pump();
       expect(tester.getSize(find.byType(LetreroDelDia)).height, 144);
     });
 
-    testWidgets('a 112, el letrero y el ramo no lanzan', (tester) async {
+    testWidgets('a 112, ninguna de las tres figuras lanza', (tester) async {
       tester.view.physicalSize = const Size(360, 640);
       tester.view.devicePixelRatio = 1;
       addTearDown(tester.view.reset);
       for (final (tema, total) in [
+        ('TEMA_PROFUNDIDAD', 1),
+        ('TEMA_PROFUNDIDAD', 8),
         ('TEMA_NEOTOKYO_PLUS', 1),
         ('TEMA_NEOTOKYO_PLUS', 8),
         ('TEMA_DULCE', 1),
@@ -115,8 +123,11 @@ void main() {
             total: total,
             fecha: DateTime(2026, 11, 20),
           );
-          await tester.pumpWidget(montar(FiguraDelDiaHoy(total: total)));
+          await tester.pumpWidget(
+            montar(FiguraDelDiaHoy(total: total, hechos: hechos)),
+          );
           await tester.pump();
+          await tester.pump(const Duration(milliseconds: 400));
           expect(tester.takeException(), isNull, reason: '$tema $hechos');
         }
       }
@@ -125,25 +136,31 @@ void main() {
     testWidgets('en Dulce, el ramo en su sitio', (tester) async {
       aplicarIdentidadEquipada('TEMA_DULCE');
       publicarProgresoDia(hechos: 1, total: 3, fecha: DateTime(2026, 11, 20));
-      await tester.pumpWidget(montar(const FiguraDelDiaHoy(total: 3)));
+      await tester.pumpWidget(
+        montar(const FiguraDelDiaHoy(total: 3, hechos: 1)),
+      );
       await tester.pump();
       expect(find.byType(RamoDelDia), findsOneWidget);
       expect(find.byType(LetreroDelDia), findsNothing);
     });
 
-    testWidgets('en Profundidad no hay nada: la constelación va en su capa', (
+    testWidgets('en Profundidad, la constelación en su sitio (D-166)', (
       tester,
     ) async {
       aplicarIdentidadEquipada('TEMA_PROFUNDIDAD');
-      await tester.pumpWidget(montar(const FiguraDelDiaHoy(total: 3)));
+      publicarProgresoDia(hechos: 1, total: 3, fecha: DateTime(2026, 11, 20));
+      await tester.pumpWidget(
+        montar(const FiguraDelDiaHoy(total: 3, hechos: 1)),
+      );
       await tester.pump();
+      expect(find.byType(ConstelacionDelDia), findsOneWidget);
       expect(find.byType(LetreroDelDia), findsNothing);
       expect(find.byType(RamoDelDia), findsNothing);
-      expect(FiguraDelDiaHoy.tieneSitio(FondoIdentidadTipo.cielo), isFalse);
-      expect(FiguraDelDiaHoy.tieneSitio(FondoIdentidadTipo.ciudad), isTrue);
+      final pantalla =
+          tester.view.physicalSize.height / tester.view.devicePixelRatio;
       expect(
-        FiguraDelDiaHoy.tieneSitio(FondoIdentidadTipo.acumulacion),
-        isTrue,
+        tester.getSize(find.byType(ConstelacionDelDia)).height,
+        FiguraDelDiaHoy.altoPara(pantalla),
       );
     });
 
@@ -153,7 +170,9 @@ void main() {
       (tester) async {
         aplicarIdentidadEquipada('TEMA_DULCE');
         publicarProgresoDia(hechos: 3, total: 3, fecha: DateTime(2026, 11, 20));
-        await tester.pumpWidget(montar(const FiguraDelDiaHoy(total: 3)));
+        await tester.pumpWidget(
+          montar(const FiguraDelDiaHoy(total: 3, hechos: 1)),
+        );
         await tester.pump();
         expect(conEtiqueta(l.dashTodoHecho), findsNothing);
 
@@ -166,57 +185,80 @@ void main() {
         expect(etiqueta, contains(nombreRamo(lc, 3)));
 
         aplicarIdentidadEquipada('TEMA_NEOTOKYO_PLUS');
-        await tester.pumpWidget(montar(const FiguraDelDiaHoy(total: 12)));
+        await tester.pumpWidget(
+          montar(const FiguraDelDiaHoy(total: 12, hechos: 12)),
+        );
         await tester.pump();
         expect(conEtiqueta(nombreLetrero(lc, 12)), findsOneWidget);
+
+        aplicarIdentidadEquipada('TEMA_PROFUNDIDAD');
+        await tester.pumpWidget(
+          montar(const FiguraDelDiaHoy(total: 7, hechos: 7)),
+        );
+        await tester.pump();
+        expect(conEtiqueta('Osa Mayor'), findsOneWidget);
       },
     );
   });
 
-  group('FinalDelDiaHoy (el sitio de «¡Todo hecho!»)', () {
-    Future<void> montarFinal(WidgetTester tester, String codigo) async {
-      aplicarIdentidadEquipada(codigo);
-      await tester.pumpWidget(montar(const FinalDelDiaHoy(total: 3)));
-      await tester.pump();
-      await tester.pump(const Duration(milliseconds: 500));
-    }
+  group('sin nada hecho no deja hueco (D-158)', () {
+    double alto(WidgetTester tester) =>
+        tester.getSize(find.byType(FiguraDelDiaHoy)).height;
 
-    testWidgets(
-      'en Neotokyo+ y en Dulce, ya no ocupa nada: la figura está arriba',
-      (tester) async {
-        for (final codigo in ['TEMA_NEOTOKYO_PLUS', 'TEMA_DULCE']) {
-          for (final cerrado in [false, true]) {
-            marcarDiaCerrado(cerrado);
-            await montarFinal(tester, codigo);
-            expect(
-              find.byType(TarjetaTodoHecho),
-              findsNothing,
-              reason: '$codigo $cerrado',
-            );
-            expect(
-              tester.getSize(find.byType(FinalDelDiaHoy)).height,
-              0,
-              reason: '$codigo $cerrado',
-            );
-          }
-        }
-      },
-    );
-
-    testWidgets('en Profundidad, la tarjeta invisible con su hueco', (
+    testWidgets('se abre con el primer hábito y se cierra al deshacerlo', (
       tester,
     ) async {
-      await montarFinal(tester, 'TEMA_PROFUNDIDAD');
-      expect(find.byType(TarjetaTodoHecho), findsOneWidget);
-      expect(
-        find.ancestor(
-          of: find.byType(TarjetaTodoHecho),
-          matching: find.byWidgetPredicate(
-            (w) => w is Opacity && w.opacity == 0,
+      for (final codigo in [
+        'TEMA_PROFUNDIDAD',
+        'TEMA_NEOTOKYO_PLUS',
+        'TEMA_DULCE',
+      ]) {
+        aplicarIdentidadEquipada(codigo);
+        publicarProgresoDia(hechos: 0, total: 3, fecha: DateTime(2026, 11, 20));
+        await tester.pumpWidget(
+          montar(const FiguraDelDiaHoy(total: 3, hechos: 0)),
+        );
+        await tester.pump(const Duration(seconds: 1));
+        expect(alto(tester), 0, reason: codigo);
+
+        publicarProgresoDia(hechos: 1, total: 3, fecha: DateTime(2026, 11, 20));
+        await tester.pumpWidget(
+          montar(const FiguraDelDiaHoy(total: 3, hechos: 1)),
+        );
+        await tester.pump(const Duration(milliseconds: 60));
+        final pantalla =
+            tester.view.physicalSize.height / tester.view.devicePixelRatio;
+        final entero = FiguraDelDiaHoy.altoPara(pantalla) + AppSpacing.sm;
+        expect(alto(tester), inExclusiveRange(0, entero), reason: codigo);
+        await tester.pump(const Duration(seconds: 1));
+        expect(alto(tester), entero, reason: codigo);
+
+        await tester.pumpWidget(
+          montar(const FiguraDelDiaHoy(total: 3, hechos: 0)),
+        );
+        await tester.pump();
+        await tester.pump(const Duration(seconds: 1));
+        expect(alto(tester), 0, reason: codigo);
+        await tester.pumpWidget(const SizedBox());
+      }
+    });
+
+    testWidgets('con «reducir movimiento», de golpe', (tester) async {
+      aplicarIdentidadEquipada('TEMA_DULCE');
+      Widget quieta(int hechos) => montar(
+        MediaQuery(
+          data: const MediaQueryData(
+            size: Size(400, 800),
+            disableAnimations: true,
           ),
+          child: FiguraDelDiaHoy(total: 3, hechos: hechos),
         ),
-        findsOneWidget,
       );
+      await tester.pumpWidget(quieta(0));
+      expect(alto(tester), 0);
+      await tester.pumpWidget(quieta(1));
+      await tester.pump();
+      expect(alto(tester), greaterThan(112));
     });
   });
 
@@ -323,6 +365,22 @@ void main() {
         );
       },
     );
+
+    testWidgets('en Profundidad, la constelación, también arriba (D-166)', (
+      tester,
+    ) async {
+      await montarHoy(tester, 'TEMA_PROFUNDIDAD');
+      final constelacion = find.byType(ConstelacionDelDia);
+      expect(constelacion, findsOneWidget);
+      expect(
+        tester.getTopLeft(constelacion).dy,
+        greaterThan(tester.getBottomLeft(find.byType(TiraSemana)).dy),
+      );
+      expect(
+        tester.getBottomLeft(constelacion).dy,
+        lessThanOrEqualTo(tester.getTopLeft(find.text('Leer')).dy),
+      );
+    });
 
     testWidgets('en Dulce, el ramo, también arriba', (tester) async {
       await montarHoy(tester, 'TEMA_DULCE');

@@ -15,6 +15,8 @@ retomarla.
   V51): lo ganado en el detalle y `POST /api/como-nos-conociste`. Contra la
   V49, el detalle no enseña lo ganado y la respuesta se reintenta en cada
   apertura. Dónde está cada entorno: `despliegue.md` del backend.
+- **En preparación: 2.1.1 (15)** (Quim, 30-dic-2026), con el core `v0.78.0`. No
+  necesita nada nuevo del backend: producción ya tiene la V55.
 - **Tests**: 97 ficheros `*_test.dart` (894 tests, 11 saltados, el 20-dic);
   `flutter analyze` y `flutter test` en verde.
 
@@ -32,7 +34,8 @@ variantes):
 - **Tocar un hábito abre siempre el Detalle**; «Pausar» vive solo ahí.
 - **«Así fue tu semana» nunca nombra lo que faltó.**
 - **La valoración de Play, una sola vez por móvil**, sin preguntas antes ni
-  nada encima. **«¿Cómo nos conociste?», una vez por móvil.**
+  nada encima. **«¿Cómo nos conociste?», una vez por móvil y nunca
+  el primer día.**
 - **La postal del cierre nunca lleva nombres de hábitos.**
 - **La invitación es una postal 4:5** con un dato que se puede quitar y el
   enlace en el texto, no dibujado (`invitar.md`).
@@ -60,22 +63,14 @@ variantes):
 1. **«Empezar sesión», cuando Norday Focus esté en Producción**: la rama
    `wip-habits-empezar-sesion` lo enciende con sus docs y tests. Sale de antes
    de la 2.1 (`73ff443`, core `v0.72.0`, `version: 2.0.0+13`): antes de nada,
-   unirle `main`. **Lleva también el icono de Nori sin el gorro** (`63830cd`): no hay
-   una versión aparte para quitar el gorro (Quim, 21-dic-2026). Le falta su
-   `version:` y rehacer su `CHANGELOG` (`habitos-de-minutos.md`).
+   unirle `main`. El icono sin el gorro, que también llevaba, ya va en la 2.1.1. Le
+   falta su `version:` y rehacer su `CHANGELOG` (`habitos-de-minutos.md`).
 2. **Subir los paquetes que avisan de «Kotlin Gradle Plugin»** al compilar (la
    lista sale en `flutter build apk`). Antes, «Paquetes» en `docs/lecciones.md`.
-3. **La versión siguiente, ya empezada en ramas** (sube del core `v0.73.0` al
-   `v0.77.0`):
-   - **`wip-habits-comun`**: los arreglos de la auditoría del 24-dic, lo común de
-     las tres apps, los cambios de Hoy y **`CelebracionService.alVerLogro`** en
-     `HomeShell` («Ver mis logros» lleva al logro que se celebra). 904 tests en
-     verde el 29-dic-2026.
-   - **La constelación de Profundidad, con su sitio en Hoy** (Quim, 29-dic-2026):
-     el PR #124, que pide además el PR #216 del core, sin versión todavía.
-   - Cambia sin tocar nada: los logros de una serie salen con su medalla, la
-     hora y la batería se leen en Dulce y los logros comunes llevan también la
-     etiqueta «Conocimiento», una app sin publicar. Va al `CHANGELOG.md`.
+3. **Publicar la 2.1.1 (15)**, hacia el 7-ene-2027, cuando acabe la Navidad: el
+   icono sin el gorro. Qué lleva, en `CHANGELOG.md`. Antes: el tag `v0.78.0` del
+   core, la APK de prueba en el móvil y el icono de la ficha de Play, que se cambia
+   aparte (`store/icono_app_512x512.png`).
 4. **Tras publicar**: subir `version_recomendada` de `habitos` (y la mínima,
    solo si hay que obligar) cuando Play la ofrezca a todos
    (`04-modelo-entidad-relacion.md` del backend, «Versión mínima»).

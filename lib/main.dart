@@ -215,9 +215,10 @@ class SplashScreen extends StatelessWidget {
   entrarComoInvitado = SesionInvitado.entrarComoInvitadoEnLaApp;
 
   Future<_Sesion> _checkSession() async {
-    // Lo primero: una versión por debajo de la mínima no pasa de aquí. Si el
-    // backend no contesta, deja pasar.
-    if (await VersionMinimaService.hayQueActualizar()) {
+    // Lo primero: una versión por debajo de la mínima no pasa de aquí. Sin
+    // esperar a la red (D-157): decide lo guardado y, si el backend ha subido
+    // la mínima, la pantalla de actualizar sale en cuanto conteste.
+    if (await VersionMinimaService.hayQueActualizarAlArrancar()) {
       return const _Sesion(null, null, null, actualizar: true);
     }
     // Antes que nada: con un token caducado, cualquier petición de aquí abajo
@@ -246,13 +247,14 @@ class SplashScreen extends StatelessWidget {
         return const _Sesion(null, null, null);
       }
     }
-    // Con sesión guardada, el aspecto lo manda el backend: puede haber
-    // equipado otro tema desde otro dispositivo. No se puede hacer antes del
-    // splash porque hasta aquí no hay ni usuarioId ni token.
+    // Con sesión guardada, el aspecto sale con lo que sabe este móvil y se
+    // repinta si el backend dice otra cosa (D-157): puede haberse equipado otro
+    // tema desde otro dispositivo. No se puede hacer antes del splash porque
+    // hasta aquí no hay ni usuarioId ni token.
     final usuarioId = prefs.getInt('usuarioId');
     bool? posee;
     if (usuarioId != null) {
-      posee = await Equipamiento.cargarDeUsuarioSiSePuede(usuarioId);
+      posee = await Equipamiento.cargarAlArrancar(usuarioId);
       // El login ya registra el aviso; esto cubre al que abre la app con la
       // sesión guardada.
       unawaited(NotificacionesService.registrarSiHayPermiso(usuarioId));
