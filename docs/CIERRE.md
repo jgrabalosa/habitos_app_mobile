@@ -65,10 +65,14 @@ variantes):
    `version:` y rehacer su `CHANGELOG` (`habitos-de-minutos.md`).
 2. **Subir los paquetes que avisan de «Kotlin Gradle Plugin»** al compilar (la
    lista sale en `flutter build apk`). Antes, «Paquetes» en `docs/lecciones.md`.
-3. **Al subir de core** (hoy `v0.73.0`; el último, `v0.75.0`):
-   - Poner **`CelebracionService.alVerLogro`** en `HomeShell`, con
-     `LogrosScreen(irA: codigo)`: «Ver mis logros» lleva al logro que se
-     celebra. Hoy pone `alVerLogros`, que abre Logros arriba.
+3. **La versión siguiente, ya empezada en ramas** (sube del core `v0.73.0` al
+   `v0.77.0`):
+   - **`wip-habits-comun`**: los arreglos de la auditoría del 24-dic, lo común de
+     las tres apps, los cambios de Hoy y **`CelebracionService.alVerLogro`** en
+     `HomeShell` («Ver mis logros» lleva al logro que se celebra). 904 tests en
+     verde el 29-dic-2026.
+   - **La constelación de Profundidad, con su sitio en Hoy** (Quim, 29-dic-2026):
+     el PR #124, que pide además el PR #216 del core, sin versión todavía.
    - Cambia sin tocar nada: los logros de una serie salen con su medalla, la
      hora y la batería se leen en Dulce y los logros comunes llevan también la
      etiqueta «Conocimiento», una app sin publicar. Va al `CHANGELOG.md`.
