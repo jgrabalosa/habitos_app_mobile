@@ -17,7 +17,7 @@ retomarla.
   apertura. Dónde está cada entorno: `despliegue.md` del backend.
 - **En preparación: 2.1.1 (15)** (Quim, 30-dic-2026), con el core `v0.78.0`. No
   necesita nada nuevo del backend: producción ya tiene la V55.
-- **Tests**: 99 ficheros `*_test.dart` (879 tests y 11 saltados, el 30-dic, con el core `v0.78.0`);
+- **Tests**: 99 ficheros `*_test.dart` (880 tests y 11 saltados, el 30-dic, con el core `v0.78.0`);
   `flutter analyze` y `flutter test` en verde.
 
 ## Decisiones que siguen en vigor
@@ -69,8 +69,8 @@ variantes):
    lista sale en `flutter build apk`). Antes, «Paquetes» en `docs/lecciones.md`.
 3. **Publicar la 2.1.1 (15)**, hacia el 7-ene-2027, cuando acabe la Navidad: el
    icono sin el gorro. Qué lleva, en `CHANGELOG.md`. La APK de prueba, vista por
-   Quim el 30-dic (`7208a68`). El AAB, el 5-ene-2027, por si antes entra algo más
-   (si cambia código, otra APK). Al publicar, el icono de la ficha de Play, que se cambia
+   Quim el 30-dic (`7208a68`); después entró un texto de «Cómo funciona» en los tres
+   idiomas (`c50a2c9`): falta otra APK. El AAB, el 5-ene-2027. Al publicar, el icono de la ficha de Play, que se cambia
    aparte (`store/icono_nori_legado_512.png`; `icono_app_512x512.png` es la brújula
    de antes).
 4. **Tras publicar**: subir `version_recomendada` de `habitos` (y la mínima,
