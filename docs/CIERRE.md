@@ -68,8 +68,9 @@ variantes):
 2. **Subir los paquetes que avisan de «Kotlin Gradle Plugin»** al compilar (la
    lista sale en `flutter build apk`). Antes, «Paquetes» en `docs/lecciones.md`.
 3. **Publicar la 2.1.1 (15)**, hacia el 7-ene-2027, cuando acabe la Navidad: el
-   icono sin el gorro. Qué lleva, en `CHANGELOG.md`. Antes: el tag `v0.78.0` del
-   core, la APK de prueba en el móvil y el icono de la ficha de Play, que se cambia
+   icono sin el gorro. Qué lleva, en `CHANGELOG.md`. La APK de prueba, vista por
+   Quim el 30-dic (`7208a68`). El AAB, el 5-ene-2027, por si antes entra algo más
+   (si cambia código, otra APK). Al publicar, el icono de la ficha de Play, que se cambia
    aparte (`store/icono_nori_legado_512.png`; `icono_app_512x512.png` es la brújula
    de antes).
 4. **Tras publicar**: subir `version_recomendada` de `habitos` (y la mínima,
