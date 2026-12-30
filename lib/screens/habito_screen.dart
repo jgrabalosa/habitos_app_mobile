@@ -693,6 +693,9 @@ class _HabitoScreenState extends State<HabitoScreen> {
     ScaffoldMessenger.of(context).showSnackBar(
       SnackBar(
         content: Text(l.permisoBloqueado),
+        // Con botón, Flutter lo deja fijo si no se le dice que no (T-397).
+        persist: false,
+        duration: const Duration(seconds: 6),
         action: SnackBarAction(
           label: l.permisoAjustes,
           onPressed: NotificacionesService.abrirAjustes,

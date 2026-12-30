@@ -27,6 +27,8 @@ Estado: en preparación, para publicarla hacia el 7-ene-2027, cuando acabe la Na
 - En el detalle de un hábito, la fecha de cada registro se lee «24 dic 2026».
 - TalkBack dice qué hace cada botón de icono y lee los días del calendario del detalle.
 - La rueda de los minutos sale con la letra de tu identidad, y no con la del móvil.
+- El aviso de que las notificaciones están desactivadas se va solo: se quedaba fijo abajo en Hoy.
+- En el Perfil y en la Tienda, si algo falla (por ejemplo, la contraseña de ahora está mal), se ve en la propia hoja; antes quedaba tapado detrás.
 
 ## 2.1.0 (14) — 20-dic-2026
 
