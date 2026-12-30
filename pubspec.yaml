@@ -2,7 +2,7 @@ name: habitos_app_mobile
 description: "A new Flutter project."
 publish_to: 'none'
 
-version: 2.0.0+13
+version: 2.1.1+15
 
 environment:
   sdk: ^3.12.2
@@ -17,7 +17,7 @@ dependencies:
   norday_flutter_core:
     git:
       url: https://github.com/jgrabalosa/norday_flutter_core.git
-      ref: v0.72.0
+      ref: v0.78.0
   intl: any
   cupertino_icons: ^1.0.8
   shared_preferences: ^2.5.5
@@ -58,9 +58,9 @@ flutter_launcher_icons:
   # 1024 = 108 dp, tal cual: el lanzador enseña los 72 dp centrales y los
   # recorta con su forma (círculo, squircle o lo que use el fabricante). Para
   # pasar a la versión B basta con sustituir los tres PNG y regenerar.
-  # Del 8-dic-2026 al 7-ene-2027 llevó el gorro de Papá Noel (D-180:
-  # `icono_noel_frente.png` y `icono_noel_legado_512.png`, que se quedan en
-  # `store/` para la próxima Navidad; solo cambiaban el frente y el legado).
+  # La 2.0 y la 2.1.0 llevaron el gorro de Papá Noel (D-180:
+  # `icono_noel_frente.png` e `icono_noel_legado_512.png`, que se quedan en
+  # `store/` para otra Navidad; solo cambiaban el frente y el legado).
   adaptive_icon_background: store/icono_nori_fondo.png
   adaptive_icon_foreground: store/icono_nori_frente.png
   # La silueta para los iconos con tema (Android 13 o posterior). Sin ella,

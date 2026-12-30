@@ -9,7 +9,8 @@ import '../services/pausa.dart';
 /// logros que se ganan sin hacer nada de dominio— lo traduce
 /// [CatalogosCore], dentro del paquete, también las 10 categorías de serie
 /// (`CatalogosCore.categoria`, desde la 0.69.0). Aquí quedan los 38 logros que
-/// hablan de constancia, ritmo, registros y hábitos activos.
+/// hablan de constancia, ritmo, registros y hábitos activos, de reserva: desde
+/// T-088 el core los traduce todos y `CatalogosCore.logro` mira antes los suyos.
 ///
 /// CAÍDA OBLIGATORIA: si el código no está traducido —o viene a null, que es
 /// el caso de las categorías que crea el usuario— se muestra el nombre que
@@ -28,9 +29,9 @@ class Catalogos {
       nombres: _logros,
       descripciones: _logrosDescripcion,
     );
-    // Los productos propios de hábitos: nombre, descripción y, como la pausa
-    // se gasta desde el detalle de un hábito, cómo se usa (Colección lo
-    // enseña en vez del botón «Usar»).
+    // Los productos propios de hábitos: nombre, descripción y cómo se usa (la
+    // pausa se gasta desde el detalle de un hábito). El uso lo enseñaba
+    // Colección, retirada del core (T-262): hoy no lo lee nadie.
     CatalogosCore.registrarProductosDeDominio(
       nombres: (context) => {
         codigoPausa: AppLocalizations.of(context)!.pausaProducto,

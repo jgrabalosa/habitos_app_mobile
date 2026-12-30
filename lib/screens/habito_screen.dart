@@ -693,6 +693,9 @@ class _HabitoScreenState extends State<HabitoScreen> {
     ScaffoldMessenger.of(context).showSnackBar(
       SnackBar(
         content: Text(l.permisoBloqueado),
+        // Con botón, Flutter lo deja fijo si no se le dice que no (T-397).
+        persist: false,
+        duration: const Duration(seconds: 6),
         action: SnackBarAction(
           label: l.permisoAjustes,
           onPressed: NotificacionesService.abrirAjustes,
@@ -1144,6 +1147,7 @@ class _HabitoScreenState extends State<HabitoScreen> {
                             ),
                             IconButton(
                               icon: const Icon(LucideIcons.minus),
+                              tooltip: l.habMetaMenos,
                               onPressed: () => setState(() {
                                 if (_meta > 1) _meta--;
                               }),
@@ -1163,6 +1167,7 @@ class _HabitoScreenState extends State<HabitoScreen> {
                             ),
                             IconButton(
                               icon: const Icon(LucideIcons.plus),
+                              tooltip: l.habMetaMas,
                               // En minutos, como mucho 7 días por semana.
                               onPressed:
                                   _esMinutos && _meta >= diasMaximosSemana

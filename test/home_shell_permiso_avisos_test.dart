@@ -11,13 +11,11 @@ import 'package:habitos_app_mobile/services/anclas_recorrido.dart';
 import 'package:habitos_app_mobile/services/fase_nori.dart';
 import 'package:habitos_app_mobile/services/recorrido_onboarding.dart';
 import 'package:habitos_app_mobile/widgets/permiso_avisos.dart';
-import 'package:habitos_app_mobile/widgets/regalo_gorro.dart';
 import 'package:norday_flutter_core/norday_flutter_core.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
 /// Cuándo ofrece `HomeShell` la tarjeta del permiso de avisos (T-060): tras la
-/// pista del primer hábito en el alta nueva, una vez en una apertura normal y
-/// nunca junto a la tarjeta del gorro.
+/// pista del primer hábito en el alta nueva y una vez en una apertura normal.
 void main() {
   TestWidgetsFlutterBinding.ensureInitialized();
   GoogleFonts.config.allowRuntimeFetching = false;
@@ -45,9 +43,6 @@ void main() {
       pedidos++;
       return true;
     };
-    // Sin red ni gorro por defecto.
-    RegaloGorro.obtenerCatalogo = () async => [];
-    RegaloGorro.obtenerInventario = (_) async => [];
     HabitoScreen.cargarCategorias = (_) async => [
       {'categoriaId': 2, 'codigo': 'CAT_ESTUDIO', 'nombre': 'Estudio'},
     ];
@@ -76,7 +71,6 @@ void main() {
     HabitoScreen.cargarCategorias = categoriasOriginal;
     HabitoScreen.crearHabito = crearOriginal;
     PermisoAvisos.reiniciarParaTest();
-    RegaloGorro.reiniciarParaTest();
     FaseNori.reiniciarParaTest();
     faseMascotaNotifier.value = null;
     aplicarIdentidadEquipada(identidadInicial.codigo);
@@ -177,44 +171,6 @@ void main() {
       PermisoAvisos.bloqueadoEnAjustes = () async => true;
       await montar(tester, onboarding: false);
       expect(find.text(l.permisoAvisosTitulo), findsNothing);
-      await desmontar(tester);
-    });
-
-    testWidgets('no sale en la misma apertura que la tarjeta del gorro', (
-      tester,
-    ) async {
-      final l = await textos();
-      RegaloGorro.obtenerCatalogo = () async => [
-        {
-          'productoId': 77,
-          'codigo': 'PRENDA_GORRO_NOEL',
-          'categoria': 'Cabeza',
-          'precio': 150,
-          'ofertas': [
-            {'desde': '2026-11-20', 'hasta': '2027-01-07', 'precio': 0},
-          ],
-        },
-      ];
-      RegaloGorro.ahora = () => DateTime(2026, 11, 22);
-      RegaloGorro.comprar = (_, _) async => <String>[];
-      RegaloGorro.equipar = (_, _, _, _) async => <String>[];
-
-      await montar(tester, onboarding: false);
-      expect(find.text(l.regaloGorroTitulo), findsOneWidget);
-      expect(find.text(l.permisoAvisosTitulo), findsNothing);
-
-      await tester.tap(find.text(l.regaloGorroBoton));
-      await asentar(tester);
-      await asentar(tester);
-      // Cerrada la del gorro, la del permiso espera a la siguiente apertura.
-      expect(find.text(l.regaloGorroTitulo), findsNothing);
-      expect(find.text(l.permisoAvisosTitulo), findsNothing);
-      expect(
-        (await SharedPreferences.getInstance()).getBool(
-          PermisoAvisos.claveOfrecido,
-        ),
-        isNull,
-      );
       await desmontar(tester);
     });
   });

@@ -5,7 +5,6 @@ import 'package:norday_flutter_core/norday_flutter_core.dart';
 import '../l10n/app_localizations.dart';
 import 'package:flutter/services.dart';
 import 'package:lucide_icons_flutter/lucide_icons.dart';
-import '../widgets/identidad_ui.dart';
 import '../services/anclas_recorrido.dart';
 import '../services/crashlytics_service.dart';
 import '../services/medir_widget_nori.dart';
@@ -16,7 +15,6 @@ import '../services/postal_nori.dart';
 import '../services/recorrido_onboarding.dart';
 import '../widgets/presentacion_nori.dart';
 import '../widgets/permiso_avisos.dart';
-import '../widgets/regalo_gorro.dart';
 import '../widgets/tarjeta_semana.dart';
 import 'ideas_habito_screen.dart';
 import '../services/habitos_refresh.dart';
@@ -88,38 +86,23 @@ class HomeShell extends StatefulWidget {
   precargarElCuarto = (context, usuarioId) =>
       precargarCuarto(context, usuarioId: usuarioId);
 
-  /// La pantalla de Nori nueva (la casa, la tarjeta del momento y las hojas, T-065). Apagado hasta la versión grande: sale todo junto. Para probarlo, cambiar false por true en una rama `wip-prueba-`; los tests lo encienden en `setUp`.
+  /// La pantalla de Nori nueva (la casa, la tarjeta del momento y las hojas, T-065). Encendida desde la 2.0; los tests lo encienden en `setUp`.
   @visibleForTesting
   static bool pantallaNoriZona = true;
 
   /// «¿Cómo nos conociste?» (D-132): la pregunta del core, una vez por
-  /// móvil. Devuelve si la ha enseñado ahora. Sustituible en tests:
-  /// `test/flutter_test_config.dart` la apaga para todos (taparía la app en
-  /// cada test).
+  /// móvil y nunca el primer día (D-157). Devuelve si la ha enseñado ahora.
+  /// Sustituible en tests: `test/flutter_test_config.dart` la apaga para todos
+  /// (taparía la app en cada test).
   @visibleForTesting
   static Future<bool> Function(BuildContext context) preguntarComoNosConociste =
-      preguntarDelCore;
-
-  /// La pregunta del core si aún no se hizo en este móvil; si ya se hizo,
-  /// reintenta lo que no llegó al backend, sin esperar.
-  static Future<bool> preguntarDelCore(BuildContext context) async {
-    if (await ComoNosConociste.yaPreguntado()) {
-      unawaited(ComoNosConociste.enviarPendiente());
-      return false;
-    }
-    if (!context.mounted) return false;
-    await ComoNosConociste.preguntarSiToca(context);
-    return true;
-  }
+      ComoNosConociste.preguntarDesdeElSegundoDia;
 
   @override
   State<HomeShell> createState() => _HomeShellState();
 }
 
 class _HomeShellState extends State<HomeShell> with WidgetsBindingObserver {
-  /// Para mover la constelación de sitio (detrás/delante) sin remontarla.
-  final _claveConstelacion = GlobalKey();
-
   int _tabIndex = 0;
 
   /// Comer, Vestir o Decorar abierta en la pantalla de Nori (T-161).
@@ -273,17 +256,20 @@ class _HomeShellState extends State<HomeShell> with WidgetsBindingObserver {
     }
   }
 
-  /// «Ver mis logros» de la celebración: abre Logros encima de lo que haya.
-  void _abrirLogros() {
+  /// «Ver mis logros» de la celebración: abre Logros encima de lo que haya, en
+  /// el logro que se celebraba.
+  void _abrirLogro(String codigo) {
     nordayNavigatorKey.currentState?.push(
-      MaterialPageRoute(builder: (_) => LogrosScreen(usuarioId: _usuarioId)),
+      MaterialPageRoute(
+        builder: (_) => LogrosScreen(usuarioId: _usuarioId, irA: codigo),
+      ),
     );
   }
 
   @override
   void dispose() {
-    if (CelebracionService.alVerLogros == _abrirLogros) {
-      CelebracionService.alVerLogros = null;
+    if (CelebracionService.alVerLogro == _abrirLogro) {
+      CelebracionService.alVerLogro = null;
     }
     WidgetsBinding.instance.removeObserver(this);
     _recorrido.removeListener(_alCambiarPaso);
@@ -303,7 +289,7 @@ class _HomeShellState extends State<HomeShell> with WidgetsBindingObserver {
     });
     if (_usuarioId > 0) {
       unawaited(CrashlyticsService.identificarUsuario(_usuarioId));
-      CelebracionService.alVerLogros = _abrirLogros;
+      CelebracionService.alVerLogro = _abrirLogro;
     }
 
     // El cuarto de Nori se calienta mientras el usuario está en Hoy (H39). El
@@ -319,9 +305,8 @@ class _HomeShellState extends State<HomeShell> with WidgetsBindingObserver {
     if (widget.mostrarOnboarding) {
       WidgetsBinding.instance.addPostFrameCallback((_) => _empezarAltaNueva());
     } else {
-      // Primero el regalo del gorro (decide él si toca: oferta vigente, sin el
-      // gorro, sin recorrido activo); después, y nunca a la vez, el aviso de
-      // versión nueva. En un alta nueva, ninguno de los dos.
+      // Las tarjetas y, después, el aviso de versión nueva. En un alta nueva,
+      // nada de esto.
       WidgetsBinding.instance.addPostFrameCallback(
         (_) => unawaited(_alEntrar()),
       );
@@ -330,8 +315,8 @@ class _HomeShellState extends State<HomeShell> with WidgetsBindingObserver {
 
   /// Lo que puede salir al entrar, de uno en uno: «¿Cómo nos conociste?» a
   /// quien aún no la contestó en este móvil (D-132: a todos, también a quien
-  /// ya usaba la app), que esa apertura va sola; si no, la tarjeta del gorro;
-  /// si no ha salido, la del permiso de avisos (como mucho una tarjeta por
+  /// ya usaba la app), que esa apertura va sola; si no, la tarjeta del permiso de
+  /// avisos o, si no ha salido, la de la semana (como mucho una tarjeta por
   /// apertura); y, cuando se cierra (o si no sale ninguna), el aviso de versión
   /// nueva.
   Future<void> _alEntrar() async {
@@ -342,22 +327,17 @@ class _HomeShellState extends State<HomeShell> with WidgetsBindingObserver {
       return;
     }
     if (!mounted) return;
-    final salioGorro = await RegaloGorro.mostrarSiToca(
-      context,
-      usuarioId: _usuarioId,
-      altaNueva: widget.mostrarOnboarding,
-    );
     var salioPermiso = false;
-    if (!salioGorro && mounted && !_recorrido.activo) {
+    if (!_recorrido.activo) {
       salioPermiso = await PermisoAvisos.mostrarSiToca(
         context,
         usuarioId: _usuarioId,
         origen: OrigenPermisoAvisos.apertura,
       );
     }
-    // «Así fue tu semana» (T-056): solo si no ha salido ninguna de las dos.
+    // «Así fue tu semana» (T-056): solo si no ha salido la del permiso.
     // Si no sale por eso, no se marca y se intenta en la siguiente apertura.
-    if (!salioGorro && !salioPermiso && mounted && !_recorrido.activo) {
+    if (!salioPermiso && mounted && !_recorrido.activo) {
       await TarjetaSemana.mostrarSiToca(context, usuarioId: _usuarioId);
     }
     _avisarDeActualizacion();
@@ -371,10 +351,10 @@ class _HomeShellState extends State<HomeShell> with WidgetsBindingObserver {
     unawaited(HomeShell.comprobarActualizacion(context));
   }
 
-  /// El alta nueva: la bienvenida, «¿Cómo nos conociste?» (D-132, una vez por
-  /// móvil), el formulario real del primer hábito y, si se guarda, una pista
-  /// sobre su círculo en Hoy. Si se vuelve sin guardar, Hoy queda vacío y sin
-  /// pista.
+  /// El alta nueva: la bienvenida, el formulario real del primer hábito y, si
+  /// se guarda, una pista sobre su círculo en Hoy. Si se vuelve sin guardar,
+  /// Hoy queda vacío y sin pista. «¿Cómo nos conociste?» no sale el primer día
+  /// (D-157): aquí solo apunta cuál es.
   Future<void> _empezarAltaNueva() async {
     if (!mounted) return;
     await PresentacionNori.mostrar(context, usuarioId: _usuarioId);
@@ -530,98 +510,66 @@ class _HomeShellState extends State<HomeShell> with WidgetsBindingObserver {
         // fueron con los avatares, y para dos iconos que el menú ya lleva.
         // Quitarla sube el contenido unos 56 px, que es lo que necesitaba la
         // pantalla Hoy. El menú vive ahora en la barra inferior.
-        body: ValueListenableBuilder<bool>(
-          valueListenable: diaCerradoNotifier,
-          builder: (context, diaCerrado, _) {
-            // La constelación (T-193b): con el día ABIERTO va DETRÁS del
-            // contenido, justo sobre el fondo: delante, la estrella fugaz y la
-            // línea cruzaban el texto (en Profundidad las filas no tienen
-            // caja). Con el día CERRADO va DELANTE de todo: el cierre la
-            // necesita por encima de su velo, y su realce oscurece lo de
-            // debajo. Se pinta con luz aditiva y lleva IgnorePointer dentro.
-            // La `GlobalKey` la mueve con su estado al cambiar de sitio: sin
-            // ella se volvería a montar y las estrellas en vuelo se perderían.
-            final constelacion = Positioned.fill(
-              key: const ValueKey('constelacion'),
-              child: CapaProgresoIdentidad(
-                key: _claveConstelacion,
-                enHoy: _tabIndex == 0,
+        body: Stack(
+          // Un hijo no posicionado de Stack recibe constraints holgadas,
+          // no las ajustadas que daba body: directamente: sin esto el
+          // contenido se encogería a su tamaño mínimo.
+          fit: StackFit.expand,
+          children: [
+            const Positioned.fill(
+              key: ValueKey('fondo'),
+              child: FondoIdentidad.conTexto(),
+            ),
+            // La franja del cuarto (T-198): el SafeArea de abajo aparta la
+            // barra de estado y dejaría ver el cielo del fondo sobre el
+            // techo crema. Se pinta del techo, con iconos oscuros. Sólo en
+            // la pestaña de Nori con el cuarto; en las demás, nada.
+            if (_tabIndex == 1 && HomeShell.pantallaNoriZona)
+              Positioned(
+                key: const ValueKey('franja_cuarto'),
+                top: 0,
+                left: 0,
+                right: 0,
+                height: MediaQuery.paddingOf(context).top,
+                child: const AnnotatedRegion<SystemUiOverlayStyle>(
+                  value: SystemUiOverlayStyle.dark,
+                  child: ColoredBox(color: PaletaCuarto.techo),
+                ),
               ),
-            );
-            return Stack(
-              // Un hijo no posicionado de Stack recibe constraints holgadas,
-              // no las ajustadas que daba body: directamente: sin esto el
-              // contenido se encogería a su tamaño mínimo.
-              fit: StackFit.expand,
-              children: [
-                const Positioned.fill(
-                  key: ValueKey('fondo'),
-                  child: FondoIdentidad(),
+            // Sin AppBar, este SafeArea sólo aparta la barra de estado del
+            // sistema. Es lo único que separa el contenido del borde de
+            // arriba, así que no se puede quitar.
+            SafeArea(
+              key: const ValueKey('paginas'),
+              // Sin pestañas, la hoja de Nori llega hasta abajo y aparta ella
+              // su pie de la barra del sistema (H26).
+              bottom: !_sinPestanas,
+              child: OcultoAlLectorDuranteCierre(
+                child: PageView(
+                  controller: _pageController,
+                  // Con una hoja abierta, deslizar de lado mueve la bandeja
+                  // de la hoja, no cambia de pestaña.
+                  physics: _sinPestanas
+                      ? const NeverScrollableScrollPhysics()
+                      : null,
+                  onPageChanged: (i) {
+                    setState(() => _tabIndex = i);
+                  },
+                  // Cada pestaña se mantiene viva al salir de pantalla, como
+                  // hacía el IndexedStack: deslizar no debe recargar lo que
+                  // ya estaba cargado.
+                  children: [for (final tab in tabs) _MantenerVivo(child: tab)],
                 ),
-                if (_tabIndex != 1 && !diaCerrado) constelacion,
-                // En Mascota no hay tarjetas que tapar, y detrás es donde se
-                // ve bien detrás de Nori.
-                if (_tabIndex == 1 && !HomeShell.pantallaNoriZona)
-                  const Positioned.fill(
-                    key: ValueKey('constelacion'),
-                    child: CapaProgresoIdentidad(),
-                  ),
-                // La franja del cuarto (T-198): el SafeArea de abajo aparta la
-                // barra de estado y dejaría ver el cielo del fondo sobre el
-                // techo crema. Se pinta del techo, con iconos oscuros. Sólo en
-                // la pestaña de Nori con el cuarto; en las demás, nada.
-                if (_tabIndex == 1 && HomeShell.pantallaNoriZona)
-                  Positioned(
-                    key: const ValueKey('franja_cuarto'),
-                    top: 0,
-                    left: 0,
-                    right: 0,
-                    height: MediaQuery.paddingOf(context).top,
-                    child: const AnnotatedRegion<SystemUiOverlayStyle>(
-                      value: SystemUiOverlayStyle.dark,
-                      child: ColoredBox(color: PaletaCuarto.techo),
-                    ),
-                  ),
-                // Sin AppBar, este SafeArea sólo aparta la barra de estado del
-                // sistema. Es lo único que separa el contenido del borde de
-                // arriba, así que no se puede quitar.
-                SafeArea(
-                  key: const ValueKey('paginas'),
-                  // Sin pestañas, la hoja de Nori llega hasta abajo y aparta ella
-                  // su pie de la barra del sistema (H26).
-                  bottom: !_sinPestanas,
-                  child: OcultoAlLectorDuranteCierre(
-                    child: PageView(
-                      controller: _pageController,
-                      // Con una hoja abierta, deslizar de lado mueve la bandeja
-                      // de la hoja, no cambia de pestaña.
-                      physics: _sinPestanas
-                          ? const NeverScrollableScrollPhysics()
-                          : null,
-                      onPageChanged: (i) {
-                        setState(() => _tabIndex = i);
-                      },
-                      // Cada pestaña se mantiene viva al salir de pantalla, como
-                      // hacía el IndexedStack: deslizar no debe recargar lo que
-                      // ya estaba cargado.
-                      children: [
-                        for (final tab in tabs) _MantenerVivo(child: tab),
-                      ],
-                    ),
-                  ),
-                ),
-                // El cierre del día va ENTRE las páginas y la constelación (con
-                // el día cerrado): su velo oscurece el contenido y las estrellas
-                // brillan por encima. Sin cierre en curso no pinta nada ni roba
-                // toques.
-                const Positioned.fill(
-                  key: ValueKey('cierre'),
-                  child: CapaCierreDelDia(),
-                ),
-                if (_tabIndex != 1 && diaCerrado) constelacion,
-              ],
-            );
-          },
+              ),
+            ),
+            // El cierre del día va encima de las páginas: su velo oscurece
+            // el contenido y la figura brilla sobre él. Sin cierre en curso
+            // no pinta nada ni roba toques.
+            const Positioned.fill(
+              key: ValueKey('cierre'),
+              child: CapaCierreDelDia(),
+            ),
+          ],
         ),
         // Lo único de la app que se ve en todo momento: la forma del indicador
         // y el color de lo activo salen de la identidad equipada.
@@ -640,6 +588,9 @@ class _HomeShellState extends State<HomeShell> with WidgetsBindingObserver {
                     identidad(context),
                     t,
                     Theme.of(context).textTheme.labelMedium,
+                    pesoElegida: Theme.of(
+                      context,
+                    ).textTheme.titleMedium?.fontWeight,
                   ),
                   // Se repinta sola cuando cambia el nombre de Nori.
                   child: ValueListenableBuilder<String?>(
@@ -661,11 +612,6 @@ class _HomeShellState extends State<HomeShell> with WidgetsBindingObserver {
                         destinations: [
                           NavigationDestination(
                             icon: const Icon(LucideIcons.house),
-                            selectedIcon: iconoPestanaActiva(
-                              identidad(context),
-                              t,
-                              LucideIcons.house,
-                            ),
                             label: etiquetas[0],
                           ),
                           KeyedSubtree(
@@ -674,11 +620,6 @@ class _HomeShellState extends State<HomeShell> with WidgetsBindingObserver {
                                 : null,
                             child: NavigationDestination(
                               icon: const Icon(LucideIcons.pawPrint),
-                              selectedIcon: iconoPestanaActiva(
-                                identidad(context),
-                                t,
-                                LucideIcons.pawPrint,
-                              ),
                               label: etiquetas[1],
                             ),
                           ),
@@ -688,11 +629,6 @@ class _HomeShellState extends State<HomeShell> with WidgetsBindingObserver {
                                 : null,
                             child: NavigationDestination(
                               icon: const Icon(LucideIcons.listChecks),
-                              selectedIcon: iconoPestanaActiva(
-                                identidad(context),
-                                t,
-                                LucideIcons.listChecks,
-                              ),
                               label: etiquetas[2],
                             ),
                           ),

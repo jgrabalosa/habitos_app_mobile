@@ -81,6 +81,8 @@
   "frecSemanal": "Semanal",
   "habTituloNuevo": "Novo hábito",
   "habTituloEditar": "Editar hábito",
+  "habMetaMenos": "Menos um",
+  "habMetaMas": "Mais um",
   "habNombreObligatorio": "O nome é obrigatório",
   "habHoraObligatoria": "Escolhe uma hora para o lembrete ou desativa-o",
   "habErrorCrear": "Não foi possível criar o hábito",
@@ -246,7 +248,6 @@
   "logroDescCategorias3": "Usa 3 categorias diferentes nos teus hábitos",
   "logroDescCategorias5": "Usa 5 categorias diferentes",
   "logroDescPrimeraNota": "Adiciona uma nota a um registo",
-  "habitosErrorEstado": "Não foi possível alterar o estado do hábito.",
   "a11yCompletarHabito": "Concluir {nombre}",
   "@a11yCompletarHabito": {
     "placeholders": {
@@ -352,10 +353,6 @@
   "bienvenidaCuerpo": "O Nori cresce com cada hábito que cumpres. Aqui conta a constância, não a perfeição: um mau dia não apaga o que já fizeste.",
   "bienvenidaSonido": "Música e efeitos. Podes mudá-lo em A minha conta.",
   "bienvenidaCrear": "Criar o meu primeiro hábito",
-  "regaloGorroTitulo": "Oh, oh, oh! 🎅",
-  "regaloGorroCuerpo": "O Nori voltou do Polo Norte com um gorro de Pai Natal para ti. É grátis e teu para sempre.",
-  "regaloGorroBoton": "Quero-o já!",
-  "regaloGorroError": "Não foi possível guardar o gorro. Tenta outra vez.",
   "pistaCheckTitulo": "Aqui vais marcá-lo",
   "pistaCheckCuerpo": "Cada dia que o cumprires, vais tocar neste círculo. O Nori cresce com cada um.",
   "pistaNoriTitulo": "Aqui vive o Nori",

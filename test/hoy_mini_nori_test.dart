@@ -4,15 +4,13 @@ import 'package:google_fonts/google_fonts.dart';
 import 'package:habitos_app_mobile/l10n/app_localizations.dart';
 import 'package:habitos_app_mobile/screens/dashboard_screen.dart';
 import 'package:habitos_app_mobile/widgets/identidad_ui.dart';
+import 'package:habitos_app_mobile/widgets/tira_semana.dart';
 import 'package:intl/date_symbol_data_local.dart';
 import 'package:norday_flutter_core/norday_flutter_core.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
-/// Mini Nori en Hoy (T-071b), con la maquetación real de Hoy: la lista con
-/// relleno de 16 y los checks a la derecha de cada fila. Comprueba que Nori
-/// va por toda la altura y que, arrastrada a la derecha, queda a entre 8 y 16
-/// px del primer check sin taparlo. Si el hueco no cayera ahí con el
-/// `margenDerecho` por defecto del core, no se arregla desde Hoy.
+/// Nori en Hoy (D-158): en la fila del título de la primera sección. No tapa
+/// nada, sube con la lista y al tocarla se va a su pestaña.
 void main() {
   TestWidgetsFlutterBinding.ensureInitialized();
   GoogleFonts.config.allowRuntimeFetching = false;
@@ -37,6 +35,9 @@ void main() {
     'fechasCompletadas': <String>[],
   };
 
+  var deHoy = 4;
+  var deLaSemana = 0;
+
   Map<String, dynamic> hoy() => {
     'fecha': '2026-11-15',
     'hoy': '2026-11-15',
@@ -48,10 +49,14 @@ void main() {
     'ritmoNivel': null,
     'delDia': {
       'hechos': 0,
-      'total': 4,
-      'habitos': [for (var id = 1; id <= 4; id++) fila(id)],
+      'total': deHoy,
+      'habitos': [for (var id = 1; id <= deHoy; id++) fila(id)],
     },
-    'deLaSemana': {'hechos': 0, 'total': 0, 'habitos': <dynamic>[]},
+    'deLaSemana': {
+      'hechos': 0,
+      'total': deLaSemana,
+      'habitos': [for (var id = 21; id <= 20 + deLaSemana; id++) fila(id)],
+    },
     'logrosOtorgados': <String>[],
   };
 
@@ -60,8 +65,8 @@ void main() {
   });
 
   setUp(() {
-    // Sin posición guardada: Nori parte de la esquina de arriba a la
-    // izquierda del área.
+    deHoy = 4;
+    deLaSemana = 0;
     SharedPreferences.setMockInitialValues({
       'detalle_habito_descubierto': true,
     });
@@ -77,8 +82,13 @@ void main() {
     aplicarIdentidadEquipada(identidadInicial.codigo);
   });
 
-  Future<void> montarHoy(WidgetTester tester) async {
-    tester.view.physicalSize = const Size(1080, 2400);
+  Future<void> montarHoy(
+    WidgetTester tester, {
+    Size pantalla = const Size(360, 800),
+    double letra = 1,
+    VoidCallback? alIrANori,
+  }) async {
+    tester.view.physicalSize = pantalla * 3;
     tester.view.devicePixelRatio = 3;
     addTearDown(tester.view.reset);
     await tester.pumpWidget(
@@ -90,116 +100,121 @@ void main() {
           ...NordayCoreLocalizations.localizationsDelegates,
         ],
         supportedLocales: AppLocalizations.supportedLocales,
-        home: const Scaffold(body: DashboardScreen()),
+        builder: (context, hijo) => MediaQuery(
+          data: MediaQuery.of(
+            context,
+          ).copyWith(textScaler: TextScaler.linear(letra)),
+          child: hijo!,
+        ),
+        home: Scaffold(body: DashboardScreen(alIrANori: alIrANori)),
       ),
     );
-    for (var i = 0; i < 5; i++) {
-      await tester.pump(const Duration(milliseconds: 500));
-    }
     // La mini Nori lee la mascota por red real (fuera del reloj falso del
     // test) y falla; se le da tiempo de verdad a fallar y a que aparezca.
-    for (
-      var i = 0;
-      i < 20 && find.byType(MiniMascota).evaluate().isEmpty;
-      i++
-    ) {
-      await tester.runAsync(
-        () => Future<void>.delayed(const Duration(milliseconds: 100)),
-      );
-      await tester.pump(const Duration(milliseconds: 100));
-    }
-    for (var i = 0; i < 20; i++) {
+    for (var i = 0; i < 10; i++) {
       await tester.runAsync(
         () => Future<void>.delayed(const Duration(milliseconds: 50)),
       );
-      await tester.pump(const Duration(milliseconds: 100));
+      await tester.pump(const Duration(milliseconds: 300));
     }
   }
 
-  // El vagabundeo de Nori deja un `Future.delayed` sin cancelar y el test
-  // comprueba que no queda ninguno antes de sus tearDown: se desmonta Hoy
-  // dentro del test, después de medir y antes de los `expect`, y se deja
-  // pasar más que su espera máxima para que salte y no haga nada.
-  Future<void> desmontar(WidgetTester tester) async {
-    await tester.pumpWidget(const SizedBox());
-    await tester.pump(const Duration(seconds: 30));
-  }
-
-  // La caja de Nori: la de gestos de la burbuja, que mide lo que la burbuja
-  // tiene por tamaño.
-  Finder cajaNori() => find
-      .descendant(
-        of: find.byType(MiniMascota),
-        matching: find.byWidgetPredicate(
-          (w) => w is SizedBox && w.width != null && w.width == w.height,
-        ),
-      )
-      .first;
-
-  testWidgets(
-    'T-071b: arrastrada a la derecha, Nori queda entre 8 y 16 px del primer '
-    'check',
-    (tester) async {
+  testWidgets('va en la fila de «Hoy» y no cruza ninguna tarjeta', (
+    tester,
+  ) async {
+    for (final codigo in catalogoIdentidades.keys) {
+      aplicarIdentidadEquipada(codigo);
       await montarHoy(tester);
-      expect(find.byType(MiniMascota), findsOneWidget);
-
-      await tester.drag(cajaNori(), const Offset(3000, 0));
-      await tester.pump(const Duration(milliseconds: 500));
-
-      final nori = tester.getRect(cajaNori());
-      final check = tester.getRect(find.byType(CheckCircular).first);
-      await desmontar(tester);
-      final hueco = check.left - nori.right;
+      expect(find.byType(MiniMascota), findsOneWidget, reason: codigo);
+      final nori = tester.getRect(find.byType(MiniMascota));
+      final titulo = tester.getRect(find.byType(TituloSeccion));
+      expect(titulo.contains(nori.topLeft), isTrue, reason: codigo);
       expect(
-        hueco,
-        inInclusiveRange(8.0, 16.0),
-        reason: 'Nori $nori, primer check $check',
+        nori.bottom,
+        lessThanOrEqualTo(titulo.bottom + 0.01),
+        reason: codigo,
       );
-    },
-  );
+      final tarjetas = find.byType(TarjetaIdentidad);
+      for (var i = 0; i < tarjetas.evaluate().length; i++) {
+        expect(
+          tester.getRect(tarjetas.at(i)).overlaps(nori),
+          isFalse,
+          reason: codigo,
+        );
+      }
+      await tester.pumpWidget(const SizedBox());
+    }
+  });
 
-  testWidgets('T-193b: arrastrada del todo arriba, Nori se queda en su franja '
-      'de abajo', (tester) async {
+  testWidgets('sube con la lista', (tester) async {
+    deHoy = 9;
     await montarHoy(tester);
-    final area = tester.getRect(find.byType(DashboardScreen));
-
-    await tester.drag(cajaNori(), const Offset(0, -3000));
-    await tester.pump(const Duration(milliseconds: 500));
-
-    final nori = tester.getRect(cajaNori());
-    await desmontar(tester);
+    final antes = tester.getTopLeft(find.byType(MiniMascota)).dy;
+    await tester.drag(find.byType(ListView), const Offset(0, -120));
+    await tester.pump();
     expect(
-      nori.top,
-      greaterThanOrEqualTo(area.bottom - DashboardScreen.altoFranjaNori - 1),
-      reason: 'Nori $nori, área $area',
+      tester.getTopLeft(find.byType(MiniMascota)).dy,
+      lessThan(antes - 60),
     );
   });
 
-  testWidgets('T-193b: con 4 hábitos en 360×800, Nori no cruza ninguna tarjeta '
-      'esté donde esté', (tester) async {
-    await montarHoy(tester);
-    // montarHoy usa 360×800 lógicos (1080×2400 a 3).
-    final tarjetas = find.byType(TarjetaIdentidad);
-    expect(tarjetas, findsWidgets);
+  testWidgets('al tocarla se va a su pestaña', (tester) async {
+    var idas = 0;
+    await montarHoy(tester, alIrANori: () => idas++);
+    await tester.tap(find.byType(MiniMascota));
+    expect(idas, 1);
+  });
 
-    for (final gesto in const [
-      Offset(0, -3000),
-      Offset(0, 3000),
-      Offset(-3000, 0),
-      Offset(3000, 0),
-    ]) {
-      await tester.drag(cajaNori(), gesto);
-      await tester.pump(const Duration(milliseconds: 500));
-      final nori = tester.getRect(cajaNori());
-      for (var i = 0; i < tarjetas.evaluate().length; i++) {
-        final r = tester.getRect(tarjetas.at(i));
-        expect(
-          r.overlaps(nori),
-          isFalse,
-          reason: 'Nori $nori cruza la tarjeta $r tras arrastrar $gesto',
-        );
-      }
+  testWidgets('si hoy no toca nada, va con lo de la semana', (tester) async {
+    deHoy = 0;
+    deLaSemana = 2;
+    await montarHoy(tester);
+    expect(find.byType(MiniMascota), findsOneWidget);
+    expect(
+      find.descendant(
+        of: find.byType(TituloSeccion),
+        matching: find.byType(MiniMascota),
+      ),
+      findsOneWidget,
+    );
+  });
+
+  testWidgets('con las dos secciones, una sola Nori, en la de hoy', (
+    tester,
+  ) async {
+    deLaSemana = 2;
+    await montarHoy(tester, pantalla: const Size(360, 1600));
+    expect(find.byType(TituloSeccion), findsNWidgets(2));
+    expect(find.byType(MiniMascota), findsOneWidget);
+    expect(
+      tester
+          .getRect(find.byType(TituloSeccion).first)
+          .overlaps(tester.getRect(find.byType(MiniMascota))),
+      isTrue,
+    );
+  });
+
+  testWidgets('a 320 y letra ×2, sin desbordes', (tester) async {
+    deLaSemana = 1;
+    for (final codigo in catalogoIdentidades.keys) {
+      aplicarIdentidadEquipada(codigo);
+      await montarHoy(tester, pantalla: const Size(320, 1800), letra: 2);
+      expect(tester.takeException(), isNull, reason: codigo);
+      await tester.pumpWidget(const SizedBox());
     }
-    await desmontar(tester);
+  });
+
+  testWidgets('sin nada hecho, el primer hábito va pegado al título', (
+    tester,
+  ) async {
+    for (final codigo in catalogoIdentidades.keys) {
+      aplicarIdentidadEquipada(codigo);
+      await montarHoy(tester);
+      final titulo = tester.getRect(find.byType(TituloSeccion));
+      final fila = tester.getRect(find.byType(CheckCircular).first);
+      expect(find.byType(TiraSemana), findsOneWidget);
+      expect(fila.top - titulo.bottom, lessThan(60), reason: codigo);
+      await tester.pumpWidget(const SizedBox());
+    }
   });
 }

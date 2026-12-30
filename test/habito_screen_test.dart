@@ -119,6 +119,38 @@ void main() {
     await tester.pumpAndSettle();
   }
 
+  testWidgets('con los avisos bloqueados en Ajustes, el aviso con su botón se '
+      'va solo a los 6 segundos (T-397)', (tester) async {
+    final l = await AppLocalizations.delegate.load(const Locale('es'));
+    // El permiso, denegado para siempre (4 en `permission_handler`).
+    const canal = MethodChannel('flutter.baseflow.com/permissions/methods');
+    tester.binding.defaultBinaryMessenger.setMockMethodCallHandler(
+      canal,
+      (llamada) async => llamada.method == 'checkPermissionStatus' ? 4 : null,
+    );
+    addTearDown(
+      () => tester.binding.defaultBinaryMessenger.setMockMethodCallHandler(
+        canal,
+        null,
+      ),
+    );
+    await abrirFormulario(tester, []);
+    final hora = find.text(l.habElegirHora);
+    await tester.ensureVisible(hora);
+    await tester.tap(hora);
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('ACEPTAR'));
+    await tester.pumpAndSettle();
+    expect(find.text(l.permisoBloqueado), findsOneWidget);
+    expect(find.text(l.permisoAjustes), findsOneWidget);
+
+    await tester.pump(const Duration(seconds: 5));
+    expect(find.text(l.permisoBloqueado), findsOneWidget);
+    await tester.pump(const Duration(seconds: 2));
+    await tester.pumpAndSettle();
+    expect(find.text(l.permisoBloqueado), findsNothing);
+  });
+
   testWidgets('guardar un hábito nuevo devuelve true y cierra la pantalla', (
     tester,
   ) async {

@@ -81,6 +81,8 @@
   "frecSemanal": "Weekly",
   "habTituloNuevo": "New habit",
   "habTituloEditar": "Edit habit",
+  "habMetaMenos": "One less",
+  "habMetaMas": "One more",
   "habNombreObligatorio": "Name is required",
   "habHoraObligatoria": "Pick a time for the reminder, or turn it off",
   "habErrorCrear": "Couldn't create the habit",
@@ -246,7 +248,6 @@
   "logroDescCategorias3": "Use 3 different categories across your habits",
   "logroDescCategorias5": "Use 5 different categories",
   "logroDescPrimeraNota": "Add a note to an entry",
-  "habitosErrorEstado": "The habit's status couldn't be changed.",
   "a11yCompletarHabito": "Complete {nombre}",
   "@a11yCompletarHabito": {
     "placeholders": {
@@ -352,10 +353,6 @@
   "bienvenidaCuerpo": "Nori grows with every habit you complete. What counts here is consistency, not perfection: one bad day doesn't erase your progress.",
   "bienvenidaSonido": "Music and effects. You can change it in My account.",
   "bienvenidaCrear": "Create my first habit",
-  "regaloGorroTitulo": "Ho, ho, ho! 🎅",
-  "regaloGorroCuerpo": "Nori is back from the North Pole with a Santa hat for you. It's free and yours forever.",
-  "regaloGorroBoton": "I want it now!",
-  "regaloGorroError": "We couldn't save the hat. Please try again.",
   "pistaCheckTitulo": "You'll tick it off here",
   "pistaCheckCuerpo": "Each day you do it, you'll tap this circle. Nori grows with every one.",
   "pistaNoriTitulo": "Nori lives here",

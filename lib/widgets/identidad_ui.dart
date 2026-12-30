@@ -141,6 +141,9 @@ class TituloSeccion extends StatelessWidget {
   final Widget? ayuda;
   final Color? acento;
 
+  /// Lo que va a la derecha, antes del botón de plegar: Nori (D-158).
+  final Widget? acompanante;
+
   const TituloSeccion({
     super.key,
     required this.titulo,
@@ -150,6 +153,7 @@ class TituloSeccion extends StatelessWidget {
     required this.alPlegar,
     this.ayuda,
     this.acento,
+    this.acompanante,
   });
 
   @override
@@ -188,6 +192,7 @@ class TituloSeccion extends StatelessWidget {
             ),
           ),
         ),
+        ?acompanante,
         IconButton(
           icon: Icon(plegada ? LucideIcons.chevronDown : LucideIcons.chevronUp),
           iconSize: 20,
@@ -280,153 +285,6 @@ class ChipIdentidad extends StatelessWidget {
   }
 }
 
-/// El tema de la barra de navegación inferior en esta identidad.
-///
-/// Es lo único de la app que se ve en todo momento, así que es donde más se
-/// nota si se queda genérica. Lo que cambia es la forma del indicador de la
-/// pestaña activa y el color de lo seleccionado; la barra en sí sigue siendo
-/// una `NavigationBar` de Material, con su comportamiento y su accesibilidad.
-///
-/// El estilo base de las etiquetas lo resuelve el llamante, que es quien
-/// tiene contexto: aquí sólo se le añaden el peso y el color que dependen
-/// del estado.
-NavigationBarThemeData barraNavegacionIdentidad(
-  IdentidadPaleta id,
-  TokensContextuales t,
-  TextStyle? estiloEtiqueta,
-) {
-  final ({ShapeBorder forma, Color color}) indicador = switch (id.forma) {
-    // Profundidad (H38) — sin píldora: la marca es el punto con resplandor
-    // del icono activo (ver [iconoPestanaActiva]).
-    FormaIdentidad.glass => (
-      forma: formaIdentidad(id, radio: id.radioSecundario),
-      color: Colors.transparent,
-    ),
-    // Neotokyo+ (H38) — sin píldora ni filo: la marca es el resplandor del
-    // icono activo.
-    FormaIdentidad.chamfer => (
-      forma: BordeChaflan(chaflan: id.chaflan),
-      color: Colors.transparent,
-    ),
-    // Dulce — la pestaña elegida va a lápiz, con el sombreado a rayas dentro:
-    // sin relleno liso, como en la maqueta.
-    FormaIdentidad.pill => (
-      forma: BordeLapiz(
-        radio: 999,
-        side: BorderSide(color: t.primaryTrazo, width: 1.3),
-        rayas: t.primary,
-      ),
-      color: Colors.transparent,
-    ),
-  };
-
-  return NavigationBarThemeData(
-    backgroundColor: t.surface,
-    indicatorColor: indicador.color,
-    indicatorShape: indicador.forma,
-    iconTheme: WidgetStateProperty.resolveWith(
-      (estados) => IconThemeData(
-        size: 24,
-        color: estados.contains(WidgetState.selected)
-            ? t.primaryTrazo
-            : t.textMuted,
-      ),
-    ),
-    labelTextStyle: WidgetStateProperty.resolveWith(
-      (estados) => (estiloEtiqueta ?? const TextStyle()).copyWith(
-        // Un nombre de Nori de 12 caracteres no rompe la barra.
-        overflow: TextOverflow.ellipsis,
-        fontWeight: estados.contains(WidgetState.selected)
-            ? FontWeight.w700
-            : FontWeight.w500,
-        // El primario va aquí como TEXTO pequeño, así que en las identidades
-        // claras manda la variante que contrasta.
-        color: estados.contains(WidgetState.selected)
-            ? t.successText
-            : t.textMuted,
-      ),
-    ),
-  );
-}
-
-// Propuesta H38 para probar en el móvil: lo ajustable, aquí.
-
-/// Diámetro del punto bajo el icono activo de Profundidad.
-const double pestanaPuntoTamano = 5;
-
-/// Opacidad y difuminado del resplandor del punto de Profundidad.
-const double pestanaPuntoAlfaResplandor = 0.8;
-const double pestanaPuntoDifuminado = 8;
-
-/// Opacidad y difuminado del resplandor del icono activo de Neotokyo+.
-const double pestanaNeonAlfa = 0.7;
-const double pestanaNeonDifuminado = 10;
-
-/// Ancho y alto del trazo bajo el icono activo de Dulce.
-const double pestanaTrazoAncho = 14;
-const double pestanaTrazoAlto = 2;
-
-/// El icono de una pestaña activa con la marca de la identidad (H38):
-/// Profundidad, el icono y un punto con resplandor, en el color de las
-/// monedas; Neotokyo+, el icono con resplandor de neón; Dulce, el icono y un
-/// trazo corto a lápiz (la píldora del indicador sigue). Sin texto: la
-/// semántica de la pestaña no cambia.
-Widget iconoPestanaActiva(
-  IdentidadPaleta id,
-  TokensContextuales t,
-  IconData icono,
-) {
-  Widget marca(Color color, {List<BoxShadow>? sombra, double? ancho}) =>
-      ExcludeSemantics(
-        child: Container(
-          key: const ValueKey('pestanaMarca'),
-          width: ancho ?? pestanaPuntoTamano,
-          height: ancho == null ? pestanaPuntoTamano : pestanaTrazoAlto,
-          decoration: BoxDecoration(
-            color: color,
-            borderRadius: BorderRadius.circular(999),
-            boxShadow: sombra,
-          ),
-        ),
-      );
-  return switch (id.fondo) {
-    FondoIdentidadTipo.cielo => Column(
-      mainAxisSize: MainAxisSize.min,
-      children: [
-        Icon(icono, color: t.points),
-        const SizedBox(height: 1),
-        marca(
-          t.points,
-          sombra: [
-            BoxShadow(
-              color: t.points.withValues(alpha: pestanaPuntoAlfaResplandor),
-              blurRadius: pestanaPuntoDifuminado,
-            ),
-          ],
-        ),
-      ],
-    ),
-    // Neotokyo+ (Quim, 12-dic): la pestaña activa, en el cian de lo hecho.
-    FondoIdentidadTipo.ciudad => Icon(
-      icono,
-      color: t.successText,
-      shadows: [
-        Shadow(
-          color: t.successText.withValues(alpha: pestanaNeonAlfa),
-          blurRadius: pestanaNeonDifuminado,
-        ),
-      ],
-    ),
-    FondoIdentidadTipo.acumulacion => Column(
-      mainAxisSize: MainAxisSize.min,
-      children: [
-        Icon(icono, color: t.primaryTrazo),
-        marca(t.primaryTrazo, ancho: pestanaTrazoAncho),
-      ],
-    ),
-  };
-}
-
 /// Cómo se pinta una celda de heatmap en esta identidad.
 ///
 /// La misma celda en los dos sitios donde hay heatmap: los diez días de Hoy y
@@ -507,7 +365,7 @@ Decoration celdaHeatmap(
 /// «18» +2,7, «28» +2,2. En Nunito el desvío es de 0 a 0,5 px. En las demás
 /// letras, 0.
 double desvioCifra(IdentidadPaleta id, double tamano) =>
-    id.fontBody == 'Caveat' ? -0.12 * tamano : 0;
+    id.fontNombres == 'Caveat' ? -0.12 * tamano : 0;
 
 /// La forma del botón flotante «+». En Dulce va a lápiz, con el mismo radio y
 /// grosor que el botón elevado del tema. En las otras dos identidades, null:
