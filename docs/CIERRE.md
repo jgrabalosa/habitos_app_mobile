@@ -60,22 +60,25 @@ variantes):
 
 ## Pendiente, con su condición
 
-1. **«Empezar sesión», cuando Norday Focus esté en Producción**: la rama
-   `wip-habits-empezar-sesion` lo enciende con sus docs y tests. Sale de antes
-   de la 2.1 (`73ff443`, core `v0.72.0`, `version: 2.0.0+13`): antes de nada,
-   unirle `main`. El icono sin el gorro, que también llevaba, ya va en la 2.1.1. Le
-   falta su `version:` y rehacer su `CHANGELOG` (`habitos-de-minutos.md`).
+1. **Publicar «Empezar sesión», cuando Norday Focus esté en Producción**: en la
+   rama `wip-habits-empezar-sesion`, encendido con sus docs y tests, encima de la
+   2.1.1 (unida el 30-dic-2026). Antes de publicarla: unirle `main` otra vez, su
+   `version:` y verla en el móvil (`habitos-de-minutos.md`).
 2. **Subir los paquetes que avisan de «Kotlin Gradle Plugin»** al compilar (la
    lista sale en `flutter build apk`). Antes, «Paquetes» en `docs/lecciones.md`.
 3. **Publicar la 2.1.1 (15)**, hacia el 7-ene-2027, cuando acabe la Navidad: el
    icono sin el gorro. Qué lleva, en `CHANGELOG.md`. La APK de prueba, vista por
    Quim el 30-dic (`7208a68`); después entró un texto de «Cómo funciona» en los tres
-   idiomas (`c50a2c9`): falta otra APK. El AAB, el 5-ene-2027. Al publicar, el icono de la ficha de Play, que se cambia
-   aparte (`store/icono_nori_legado_512.png`; `icono_app_512x512.png` es la brújula
+   idiomas (`c50a2c9`). Antes del AAB, otra APK y probarlo todo (Quim, 30-dic). El AAB,
+   el 5-ene-2027. Al publicar, el icono de la ficha de Play, que se cambia aparte
+   (`store/icono_nori_legado_512.png`; `icono_app_512x512.png` es la brújula
    de antes).
 4. **Tras publicar**: subir `version_recomendada` de `habitos` (y la mínima,
    solo si hay que obligar) cuando Play la ofrezca a todos
    (`04-modelo-entidad-relacion.md` del backend, «Versión mínima»).
+5. **Desde abril de 2027, Google Play pide que la sesión vuelva sola al cambiar de
+   móvil** (Restore Credentials), a toda app con cuenta. Diseñado el 30-dic-2026, sin
+   programar: es del core y del backend, y después una versión de esta app.
 
 ## Ideas y diseños para después
 
