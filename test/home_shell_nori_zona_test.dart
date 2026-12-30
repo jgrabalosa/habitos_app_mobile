@@ -17,7 +17,6 @@ import 'package:habitos_app_mobile/screens/dashboard_screen.dart';
 import 'package:habitos_app_mobile/screens/habitos_screen.dart';
 import 'package:habitos_app_mobile/screens/home_shell.dart';
 import 'package:habitos_app_mobile/widgets/permiso_avisos.dart';
-import 'package:habitos_app_mobile/widgets/regalo_gorro.dart';
 import 'package:norday_flutter_core/norday_flutter_core.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
@@ -61,10 +60,8 @@ void main() {
     SharedPreferences.setMockInitialValues({'usuarioId': 7});
     FlutterSecureStorage.setMockInitialValues({'token': 'token-de-prueba'});
     HomeShell.comprobarActualizacion = (_) async {};
-    // Con permiso y sin gorro, ninguna tarjeta tapa la pantalla.
+    // Con permiso, ninguna tarjeta tapa la pantalla.
     PermisoAvisos.concedido = () async => true;
-    RegaloGorro.obtenerCatalogo = () async => [];
-    RegaloGorro.obtenerInventario = (_) async => [];
   });
 
   tearDown(() {
@@ -72,7 +69,6 @@ void main() {
     HomeShell.pantallaNoriZona = false;
     HomeShell.comprobarActualizacion = llamadaOriginal;
     PermisoAvisos.reiniciarParaTest();
-    RegaloGorro.reiniciarParaTest();
   });
 
   Future<void> asentar(WidgetTester tester) async {

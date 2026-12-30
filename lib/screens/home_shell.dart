@@ -15,7 +15,6 @@ import '../services/postal_nori.dart';
 import '../services/recorrido_onboarding.dart';
 import '../widgets/presentacion_nori.dart';
 import '../widgets/permiso_avisos.dart';
-import '../widgets/regalo_gorro.dart';
 import '../widgets/tarjeta_semana.dart';
 import 'ideas_habito_screen.dart';
 import '../services/habitos_refresh.dart';
@@ -306,9 +305,8 @@ class _HomeShellState extends State<HomeShell> with WidgetsBindingObserver {
     if (widget.mostrarOnboarding) {
       WidgetsBinding.instance.addPostFrameCallback((_) => _empezarAltaNueva());
     } else {
-      // Primero el regalo del gorro (decide él si toca: oferta vigente, sin el
-      // gorro, sin recorrido activo); después, y nunca a la vez, el aviso de
-      // versión nueva. En un alta nueva, ninguno de los dos.
+      // Las tarjetas y, después, el aviso de versión nueva. En un alta nueva,
+      // nada de esto.
       WidgetsBinding.instance.addPostFrameCallback(
         (_) => unawaited(_alEntrar()),
       );
@@ -317,8 +315,8 @@ class _HomeShellState extends State<HomeShell> with WidgetsBindingObserver {
 
   /// Lo que puede salir al entrar, de uno en uno: «¿Cómo nos conociste?» a
   /// quien aún no la contestó en este móvil (D-132: a todos, también a quien
-  /// ya usaba la app), que esa apertura va sola; si no, la tarjeta del gorro;
-  /// si no ha salido, la del permiso de avisos (como mucho una tarjeta por
+  /// ya usaba la app), que esa apertura va sola; si no, la tarjeta del permiso de
+  /// avisos o, si no ha salido, la de la semana (como mucho una tarjeta por
   /// apertura); y, cuando se cierra (o si no sale ninguna), el aviso de versión
   /// nueva.
   Future<void> _alEntrar() async {
@@ -329,22 +327,17 @@ class _HomeShellState extends State<HomeShell> with WidgetsBindingObserver {
       return;
     }
     if (!mounted) return;
-    final salioGorro = await RegaloGorro.mostrarSiToca(
-      context,
-      usuarioId: _usuarioId,
-      altaNueva: widget.mostrarOnboarding,
-    );
     var salioPermiso = false;
-    if (!salioGorro && mounted && !_recorrido.activo) {
+    if (!_recorrido.activo) {
       salioPermiso = await PermisoAvisos.mostrarSiToca(
         context,
         usuarioId: _usuarioId,
         origen: OrigenPermisoAvisos.apertura,
       );
     }
-    // «Así fue tu semana» (T-056): solo si no ha salido ninguna de las dos.
+    // «Así fue tu semana» (T-056): solo si no ha salido la del permiso.
     // Si no sale por eso, no se marca y se intenta en la siguiente apertura.
-    if (!salioGorro && !salioPermiso && mounted && !_recorrido.activo) {
+    if (!salioPermiso && mounted && !_recorrido.activo) {
       await TarjetaSemana.mostrarSiToca(context, usuarioId: _usuarioId);
     }
     _avisarDeActualizacion();
