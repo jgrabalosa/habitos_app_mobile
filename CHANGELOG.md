@@ -29,6 +29,7 @@ Estado: en preparación, para publicarla hacia el 7-ene-2027, cuando acabe la Na
 - La rueda de los minutos sale con la letra de tu identidad, y no con la del móvil.
 - El aviso de que las notificaciones están desactivadas se va solo: se quedaba fijo abajo en Hoy.
 - En el Perfil y en la Tienda, si algo falla (por ejemplo, la contraseña de ahora está mal), se ve en la propia hoja; antes quedaba tapado detrás.
+- «Cómo funciona» dice bien cuándo hay premio por días: al llegar a 3, 7, 30, 100 y 365 con un mismo hábito, seguidos o no.
 
 ## 2.1.0 (14) — 20-dic-2026
 

@@ -93,6 +93,20 @@ void main() {
     },
   );
 
+  test('los premios por días no piden que sean seguidos', () async {
+    // Los hitos cuentan los días hechos en total (HITO_DIAS_HECHOS).
+    const seguidos = {
+      'es': 'seguidos o no',
+      'en': 'in a row or not',
+      'pt': 'seguidos ou não',
+    };
+    for (final MapEntry(key: idioma, value: texto) in seguidos.entries) {
+      final l = await AppLocalizations.delegate.load(Locale(idioma));
+      expect(l.comoFuncionaPuntosCuerpo, contains(texto), reason: idioma);
+      expect(l.comoFuncionaPuntosCuerpo, contains('365'), reason: idioma);
+    }
+  });
+
   test('T-203: las ayudas ya no hablan de «al marcar» ni de «temas»', () async {
     const marcar = {
       'es': 'al marcar',
