@@ -17,7 +17,7 @@ retomarla.
   apertura. Dónde está cada entorno: `despliegue.md` del backend.
 - **En preparación: 2.1.1 (15)** (Quim, 30-dic-2026), con el core `v0.78.0`. No
   necesita nada nuevo del backend: producción ya tiene la V55.
-- **Tests**: 97 ficheros `*_test.dart` (894 tests, 11 saltados, el 20-dic);
+- **Tests**: 99 ficheros `*_test.dart` (902 tests y 11 saltados, el 30-dic, con el core `v0.78.0`);
   `flutter analyze` y `flutter test` en verde.
 
 ## Decisiones que siguen en vigor
@@ -70,7 +70,8 @@ variantes):
 3. **Publicar la 2.1.1 (15)**, hacia el 7-ene-2027, cuando acabe la Navidad: el
    icono sin el gorro. Qué lleva, en `CHANGELOG.md`. Antes: el tag `v0.78.0` del
    core, la APK de prueba en el móvil y el icono de la ficha de Play, que se cambia
-   aparte (`store/icono_app_512x512.png`).
+   aparte (`store/icono_nori_legado_512.png`; `icono_app_512x512.png` es la brújula
+   de antes).
 4. **Tras publicar**: subir `version_recomendada` de `habitos` (y la mínima,
    solo si hay que obligar) cuando Play la ofrezca a todos
    (`04-modelo-entidad-relacion.md` del backend, «Versión mínima»).

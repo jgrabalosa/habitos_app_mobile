@@ -18,6 +18,7 @@ Estado: en preparación, para publicarla hacia el 7-ene-2027, cuando acabe la Na
 - Dulce se lee mejor: los párrafos y los datos van en letra redonda, y a mano quedan los nombres y los botones (D-158).
 - La pestaña elegida de la barra de abajo se marca con una pastilla, como en Norday Focus (D-158).
 - En Profundidad, el cielo ya no lleva estrellas grandes debajo del texto (D-158).
+- En Dulce se leen la hora y la batería del móvil. Los logros comunes llevan también la etiqueta «Conocimiento».
 - Una contraseña nueva pide 8 caracteres o más. Cambiarla ya no te saca de la app, y cambiar el correo pide la contraseña.
 
 ### Arreglos
