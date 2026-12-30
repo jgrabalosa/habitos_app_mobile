@@ -31,9 +31,9 @@ Ver también `conexion-con-el-core.md`, `habitos-de-minutos.md` y
   `menu`; sin hábitos, `pestanaHabitos`). Nada de esto sale a quien no es alta.
 - **Al abrir, quien ya usaba la app** (`_alEntrar`, nunca con el recorrido
   activo): como mucho una tarjeta por apertura. «¿Cómo nos conociste?», si
-  toca, va sola. Si no: el gorro; si no salió, el permiso de avisos; si
-  ninguno, «Así fue tu semana». El aviso de versión nueva va después.
-- Las cuatro tarjetas de novedad (presentación, gorro, permiso y semana) son
+  toca, va sola. Si no: el permiso de avisos; si no salió, «Así fue tu
+  semana». El aviso de versión nueva va después.
+- Las tres tarjetas de novedad (presentación, permiso y semana) son
   la `TarjetaNovedad` del core. Antes, `FaseNori.asegurar(usuarioId)` deja en
   `faseMascotaNotifier` la fase real de Nori; nunca lanza.
 - **«¿Cómo nos conociste?»**: pantalla del core, una vez por móvil (la marca es
@@ -41,14 +41,6 @@ Ver también `conexion-con-el-core.md`, `habitos-de-minutos.md` y
   cuenta (`POST /api/como-nos-conociste`); si no llega, se reintenta en cada
   apertura. Seam `HomeShell.preguntarComoNosConociste`, apagado en todos los
   tests por `test/flutter_test_config.dart`.
-- **El regalo del gorro** (`widgets/regalo_gorro.dart`): sale si no es alta
-  nueva, el catálogo trae `PRENDA_GORRO_NOEL` gratis hoy (fecha del móvil), no
-  lo tiene y no tocó «Ahora no». Si fallan catálogo o inventario, no sale.
-  «Ahora no» (o atrás) no compra y deja `regalo_gorro_ahora_no_<usuarioId>`.
-  El botón compra (un 409 cuenta como hecho) y, si no lleva nada en `Cabeza`,
-  lo equipa. Si la compra falla, la tarjeta sigue abierta con el error; si
-  falla equipar, se cierra. Deja de salir sola al acabar la oferta. Eventos
-  `regalo_gorro_visto` y `regalo_gorro_cogido` (`ok`, `ya_lo_tenia`, `fallo`).
 - **El permiso de avisos**, nunca sin explicar por qué. Tres sitios: al elegir
   la hora del recordatorio en el formulario (`PermisoAvisos.desdeFormulario`;
   con plantilla, que trae hora, al guardar); tras la pista del alta; y una vez

@@ -12,7 +12,6 @@ import 'package:habitos_app_mobile/screens/home_shell.dart';
 import 'package:habitos_app_mobile/services/fase_nori.dart';
 import 'package:habitos_app_mobile/services/recorrido_onboarding.dart';
 import 'package:habitos_app_mobile/widgets/permiso_avisos.dart';
-import 'package:habitos_app_mobile/widgets/regalo_gorro.dart';
 import 'package:habitos_app_mobile/widgets/tarjeta_semana.dart';
 import 'package:norday_flutter_core/norday_flutter_core.dart';
 import 'package:norday_flutter_core/widgets/nori_vestida.dart';
@@ -96,15 +95,12 @@ void main() {
     FaseNori.leerMascota = (_) async => {'fase': 'ADULTO'};
     PermisoAvisos.concedido = () async => true;
     PermisoAvisos.bloqueadoEnAjustes = () async => false;
-    RegaloGorro.obtenerCatalogo = () async => [];
-    RegaloGorro.obtenerInventario = (_) async => [];
   });
 
   tearDown(() {
     RecorridoOnboarding.instancia.terminar();
     TarjetaSemana.reiniciarParaTest();
     PermisoAvisos.reiniciarParaTest();
-    RegaloGorro.reiniciarParaTest();
     FaseNori.reiniciarParaTest();
     faseMascotaNotifier.value = null;
     HomeShell.comprobarActualizacion = comprobarOriginal;

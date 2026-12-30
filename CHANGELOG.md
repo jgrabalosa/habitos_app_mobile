@@ -8,7 +8,7 @@ Estado: en preparación, para publicarla hacia el 7-ene-2027, cuando acabe la Na
 
 ### Cambios
 
-- El icono vuelve a ser Nori sin el gorro de Papá Noel (D-97).
+- El icono vuelve a ser Nori sin el gorro de Papá Noel (D-97), y al abrir ya no sale la tarjeta que lo regalaba. Quien lo tiene lo conserva.
 - Abre al momento, aunque la red vaya mal: entra con lo que ya sabe tu móvil y se pone al día por detrás (D-157).
 - Una llegada más limpia: al elegir el aspecto entras sin la ventana de premio, y «¿Cómo nos conociste?» espera a otro día, con «Saltar» siempre a la vista (D-157).
 - Los logros sueltos llevan a Nori en vez de un trofeo, y los de una serie, su medalla. «Ver mis logros» lleva al logro que se celebra.
@@ -27,6 +27,8 @@ Estado: en preparación, para publicarla hacia el 7-ene-2027, cuando acabe la Na
 - En el detalle de un hábito, la fecha de cada registro se lee «24 dic 2026».
 - TalkBack dice qué hace cada botón de icono y lee los días del calendario del detalle.
 - La rueda de los minutos sale con la letra de tu identidad, y no con la del móvil.
+- El aviso de que las notificaciones están desactivadas se va solo: se quedaba fijo abajo en Hoy.
+- En el Perfil y en la Tienda, si algo falla (por ejemplo, la contraseña de ahora está mal), se ve en la propia hoja; antes quedaba tapado detrás.
 
 ## 2.1.0 (14) — 20-dic-2026
 
