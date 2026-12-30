@@ -7,7 +7,6 @@ import 'package:google_fonts/google_fonts.dart';
 import 'package:habitos_app_mobile/l10n/app_localizations.dart';
 import 'package:habitos_app_mobile/screens/home_shell.dart';
 import 'package:habitos_app_mobile/widgets/permiso_avisos.dart';
-import 'package:habitos_app_mobile/widgets/regalo_gorro.dart';
 import 'package:norday_flutter_core/norday_flutter_core.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
@@ -24,8 +23,6 @@ void main() {
     FlutterSecureStorage.setMockInitialValues({'token': 'token-de-prueba'});
     HomeShell.comprobarActualizacion = (_) async {};
     PermisoAvisos.concedido = () async => true;
-    RegaloGorro.obtenerCatalogo = () async => [];
-    RegaloGorro.obtenerInventario = (_) async => [];
     CelebracionService.alVerLogro = null;
   });
 
@@ -33,7 +30,6 @@ void main() {
     CelebracionService.alVerLogro = null;
     HomeShell.comprobarActualizacion = llamadaOriginal;
     PermisoAvisos.reiniciarParaTest();
-    RegaloGorro.reiniciarParaTest();
   });
 
   Future<void> asentar(WidgetTester tester) async {

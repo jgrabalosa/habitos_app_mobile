@@ -8,7 +8,7 @@ Estado: en preparación, para publicarla hacia el 7-ene-2027, cuando acabe la Na
 
 ### Cambios
 
-- El icono vuelve a ser Nori sin el gorro de Papá Noel (D-97).
+- El icono vuelve a ser Nori sin el gorro de Papá Noel (D-97), y al abrir ya no sale la tarjeta que lo regalaba. Quien lo tiene lo conserva.
 - Abre al momento, aunque la red vaya mal: entra con lo que ya sabe tu móvil y se pone al día por detrás (D-157).
 - Una llegada más limpia: al elegir el aspecto entras sin la ventana de premio, y «¿Cómo nos conociste?» espera a otro día, con «Saltar» siempre a la vista (D-157).
 - Los logros sueltos llevan a Nori en vez de un trofeo, y los de una serie, su medalla. «Ver mis logros» lleva al logro que se celebra.
