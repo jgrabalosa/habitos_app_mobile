@@ -70,7 +70,7 @@ variantes):
    icono sin el gorro. Qué lleva, en `CHANGELOG.md`. La APK de prueba, vista por
    Quim el 30-dic (`7208a68`); después entró un texto de «Cómo funciona» en los tres
    idiomas (`c50a2c9`) y, el 1-ene, los textos que no decían lo que hace la app
-   (`9c8878c`). Antes del AAB, otra APK y probarlo todo (Quim, 30-dic). El AAB,
+   (`9c8878c`) y una errata en inglés (`bd2974b`). Antes del AAB, otra APK y probarlo todo (Quim, 30-dic). El AAB,
    el 5-ene-2027. Al publicar, el icono de la ficha de Play, que se cambia aparte
    (`store/icono_nori_legado_512.png`; `icono_app_512x512.png` es la brújula
    de antes).
@@ -80,6 +80,10 @@ variantes):
 5. **Desde abril de 2027, Google Play pide que la sesión vuelva sola al cambiar de
    móvil** (Restore Credentials), a toda app con cuenta. Diseñado el 30-dic-2026, sin
    programar: es del core y del backend, y después una versión de esta app.
+6. **Los textos de estilo** (Quim, 1-ene-2027), con la versión grande: en la rama
+   `wip-habits-estilo`, encima de la 2.1.1 (el lema de la entrada, los errores con «No se
+   ha podido…» y nueve textos sin uso, fuera). Los del core, en su `wip-core-textos`, que
+   pide versión y tag: los logros de un mismo hábito dicen días, «correo» y «Nori».
 
 ## Ideas y diseños para después
 
