@@ -19,6 +19,6 @@
     <string name="widget_nori_muestra_habito_1">Caminar</string>
     <string name="widget_nori_muestra_habito_2">Leer</string>
     <string name="widget_nori_muestra_habito_3_hecho"><strike>Beber agua</strike></string>
-    <string name="widget_nori_no_se_pudo">No se pudo marcar</string>
+    <string name="widget_nori_no_se_pudo">No se ha podido marcar</string>
     <string name="widget_nori_sin_sesion">Abre Norday y conoce a Nori</string>
 </resources>

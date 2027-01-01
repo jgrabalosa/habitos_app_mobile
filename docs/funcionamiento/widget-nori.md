@@ -80,7 +80,7 @@ isolate, sin pantalla:
    `nori_avance`. Guarda y repinta.
 3. Llama a `ApiServiceHabitos.completarHabito(id)`. Sin token, deshace.
 4. Si falla, deshace, guarda `nori_aviso_widget` y repinta: durante 2 minutos
-   la cabecera dice «No se pudo marcar».
+   la cabecera dice «No se ha podido marcar».
 
 Un segundo toque con el primero en vuelo se ignora. Sin sonido, celebración ni
 Analytics. **R8:** Glance crea `MarcarHabitoAction` por reflexión; la regla de

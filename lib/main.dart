@@ -38,7 +38,7 @@ void main() async {
   // El core es compartido por varias apps; esta app fija su dominio antes
   // de que cualquier catálogo pueda hacer una petición.
   ApiServiceCore.appId = 'habitos';
-  // El core habla en neutro («Norday»): el nombre, el lema del login y los
+  // El core habla en neutro («Norday»): el nombre y los
   // textos de actualización obligatoria y de borrado de cuenta los pone la app.
   registrarTextosHabits();
   // El widget de Nori lee lo que el core deja con home_widget: hay que

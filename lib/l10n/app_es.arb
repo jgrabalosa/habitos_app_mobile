@@ -33,7 +33,7 @@
   "logroCategorias3": "Explorador de categorías",
   "logroCategorias5": "Todoterreno",
   "logroPrimeraNota": "Historias que contar",
-  "errorGuardar": "No se pudo guardar. Inténtalo de nuevo.",
+  "errorGuardar": "No se ha podido guardar. Inténtalo de nuevo.",
   "comunContinuar": "Continuar",
   "comunEliminar": "Eliminar",
   "plantillaBeberAgua": "Beber agua",
@@ -87,9 +87,9 @@
   "@habMetaMas": {"description": "TalkBack: el + de la meta en el formulario"},
   "habNombreObligatorio": "El nombre es obligatorio",
   "habHoraObligatoria": "Elige una hora para el recordatorio o desactívalo",
-  "habErrorCrear": "Error al crear el hábito",
-  "habErrorActualizar": "Error al actualizar el hábito",
-  "habErrorEliminar": "Error al eliminar el hábito",
+  "habErrorCrear": "No se ha podido crear el hábito",
+  "habErrorActualizar": "No se ha podido actualizar el hábito",
+  "habErrorEliminar": "No se ha podido eliminar el hábito",
   "habEliminarTitulo": "Eliminar hábito",
   "habEliminarCuerpo": "¿Seguro que quieres eliminar este hábito? Se borra con todo lo que llevas, y tu ritmo general se recalculará sin él. Esta acción no se puede deshacer.",
   "ideasTitulo": "Empieza con una idea",
@@ -127,7 +127,7 @@
   "habLabelCategoria": "Categoría (opcional)",
   "habLabelIcono": "Icono",
   "habSinCategoria": "Sin categoría",
-  "habErrorCategorias": "No se pudieron cargar las categorías.",
+  "habErrorCategorias": "No se han podido cargar las categorías.",
   "habLabelFrecuencia": "Frecuencia",
   "habDiasSemana": "Días de la semana (opcional)",
   "habDiasAyudaSin": "Sin días concretos: tú eliges cuándo, el objetivo marca cuántos.",
@@ -182,9 +182,8 @@
       }
     }
   },
-  "detErrorCargar": "No se pudo cargar el hábito",
-  "detErrorCargarDetalle": "Error al cargar el hábito",
-  "detTotal": "Total",
+  "detErrorCargar": "No se ha podido cargar el hábito",
+  "detErrorCargarDetalle": "No se ha podido cargar el hábito",
   "detDiasEsteMes": "Días este mes",
   "detDiasDelMes": "Días del mes",
   "detSatisfaccion": "Satisfacción media",
@@ -261,16 +260,12 @@
     "description": "Entrada del Menú que abre la hoja del widget de Nori"
   },
   "dashSinConexion": "Sin conexión. Inténtalo de nuevo.",
-  "dashErrorTitulo": "No hemos podido cargar tus hábitos",
+  "dashErrorTitulo": "No se han podido cargar tus hábitos",
   "dashErrorCuerpo": "Puede ser la conexión. Tus datos están a salvo: no se ha perdido nada.",
   "dashReintentar": "Reintentar",
   "dashTodoHecho": "¡Todo hecho por hoy!",
   "dashDisfruta": "Disfruta el resto del día.",
   "dashCompletados": "Completados",
-  "dashProgresoPrimero": "¡Vamos a por el primero!",
-  "dashProgresoPerfecto": "¡Día perfecto! 🎉",
-  "dashProgresoCasi": "Ya casi lo tienes",
-  "dashProgresoBuenRitmo": "Buen ritmo, sigue así",
   "dashVacioTitulo": "Tu primer hábito te espera",
   "dashVacioCuerpo": "Los grandes cambios empiezan con un paso pequeño.",
   "crearPrimerHabito": "Crear mi primer hábito",
@@ -300,17 +295,6 @@
     }
   },
   "dashFlexiblesTitulo": "Esta semana",
-  "dashFlexibleProgreso": "{meta, plural, =1{1 día esta semana} other{{meta} días esta semana}} · {hechos}/{meta} hechos",
-  "@dashFlexibleProgreso": {
-    "placeholders": {
-      "hechos": {
-        "type": "int"
-      },
-      "meta": {
-        "type": "int"
-      }
-    }
-  },
   "dashDiaSinHabitos": "No hay hábitos programados este día.",
   "habitosTodas": "Todas",
   "habitosOrdenRecientes": "Más recientes",
@@ -400,7 +384,6 @@
   },
   "dashDeshacerError": "No se ha podido deshacer este completado.",
   "dashDeshacerSoloUltimo": "Solo puedes deshacer lo último que marcaste de este hábito.",
-  "recFin": "Entendido",
   "dashSeccionHoy": "Hoy",
   "dashSeccionContador": "{hechos} de {total}",
   "@dashSeccionContador": {
@@ -512,7 +495,6 @@
   "pausaProductoDesc": "Pausa un hábito sin perder su ritmo: no sale en Hoy ni te avisa hasta que lo reanudes. Se usa con «Pausar», en el detalle de un hábito.",
   "pausaProductoUso": "Se usa con «Pausar», en el detalle de un hábito.",
   "pausaTooltip": "Pausar",
-  "pausaAccion": "Pausar",
   "pausaTitulo": "Pausar «{nombre}»",
   "@pausaTitulo": {
     "placeholders": {
@@ -605,7 +587,6 @@
   "permisoAvisosTitulo": "¿Te aviso para no olvidarlo?",
   "permisoAvisosCuerpo": "Activa las notificaciones y Nori te avisará a la hora de tus recordatorios. Sin agobios: como mucho dos avisos más a la semana.",
   "permisoAvisosActivar": "Activar",
-  "permisoAvisosAhoraNo": "Ahora no",
   "semanaTitulo": "Así fue tu semana",
   "semanaFechas": "{desde} – {hasta}",
   "@semanaFechas": {
@@ -1001,10 +982,6 @@
   "@appNombre": {
     "description": "Nombre de la app: título de la tarea y wordmark del login (TextosApp.nombre del core)"
   },
-  "loginLema": "Construye hábitos, transforma tu vida",
-  "@loginLema": {
-    "description": "Lema bajo el nombre en el login (TextosApp.lemaLogin del core)"
-  },
   "actualizacionObligatoriaTexto": "Para seguir usando Norday, actualiza la app. Tus hábitos y tu progreso se quedan tal cual.",
   "@actualizacionObligatoriaTexto": {
     "description": "Pantalla de actualización obligatoria del core: explicación (TextosApp.actualizacionObligatoria)"
@@ -1057,7 +1034,7 @@
   "@comoFuncionaEscribenosAsunto": {
     "description": "Asunto del correo de «Escríbenos»"
   },
-  "comoFuncionaEscribenosSinCorreo": "No se pudo abrir el correo. Escríbenos a {direccion}.",
+  "comoFuncionaEscribenosSinCorreo": "No se ha podido abrir el correo. Escríbenos a {direccion}.",
   "@comoFuncionaEscribenosSinCorreo": {
     "description": "Aviso si no hay app de correo",
     "placeholders": {

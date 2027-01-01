@@ -6,8 +6,8 @@ import 'package:habitos_app_mobile/l10n/textos_habits.dart';
 import 'package:norday_flutter_core/norday_flutter_core.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
-/// Desde el core 0.55.0, el nombre, el lema del login y los textos de
-/// actualización obligatoria y de borrado de cuenta los pone la app. Con
+/// Desde el core 0.55.0, el nombre y los textos de actualización
+/// obligatoria y de borrado de cuenta los pone la app. Con
 /// `registrarTextosHabits()`, las pantallas del core dicen lo mismo que en la
 /// 0.54.0; sin él, el neutro del core.
 void main() {
@@ -38,7 +38,6 @@ void main() {
   const habits = {
     'es': (
       nombre: 'Norday Habits',
-      lema: 'Construye hábitos, transforma tu vida',
       actualizacion:
           'Para seguir usando Norday, actualiza la app. Tus hábitos y tu '
           'progreso se quedan tal cual.',
@@ -49,7 +48,6 @@ void main() {
     ),
     'en': (
       nombre: 'Norday Habits',
-      lema: 'Build habits, transform your life',
       actualizacion:
           'To keep using Norday, update the app. Your habits and progress '
           'stay just as they are.',
@@ -60,7 +58,6 @@ void main() {
     ),
     'pt': (
       nombre: 'Norday Habits',
-      lema: 'Cria hábitos, transforma a tua vida',
       actualizacion:
           'Para continuares a usar o Norday, atualiza a app. Os teus hábitos '
           'e o teu progresso ficam tal como estão.',
@@ -75,7 +72,6 @@ void main() {
     for (final MapEntry(key: idioma, value: v) in habits.entries) {
       final l = await AppLocalizations.delegate.load(Locale(idioma));
       expect(l.appNombre, v.nombre, reason: idioma);
-      expect(l.loginLema, v.lema, reason: idioma);
       expect(l.actualizacionObligatoriaTexto, v.actualizacion, reason: idioma);
       expect(l.eliminarCuentaCuerpo, v.eliminar, reason: idioma);
     }
@@ -85,7 +81,7 @@ void main() {
     final v = habits[idioma]!;
     final locale = Locale(idioma);
 
-    testWidgets('$idioma: el login dice «Norday Habits» y su lema', (
+    testWidgets('$idioma: el login dice «Norday Habits» y el lema de Norday', (
       tester,
     ) async {
       await tester.pumpWidget(
@@ -96,9 +92,8 @@ void main() {
         tester.widget<WordmarkIdentidad>(find.byType(WordmarkIdentidad)).texto,
         v.nombre,
       );
-      expect(find.text(v.lema), findsOneWidget);
       final core = lookupNordayCoreLocalizations(locale);
-      expect(find.text(core.loginTagline), findsNothing);
+      expect(find.text(core.loginTagline), findsOneWidget);
     });
 
     testWidgets('$idioma: la actualización obligatoria habla de hábitos', (
@@ -176,6 +171,5 @@ void main() {
       core.appTitulo,
     );
     expect(core.appTitulo, isNot(habits['es']!.nombre));
-    expect(find.text(habits['es']!.lema), findsNothing);
   });
 }

@@ -282,7 +282,7 @@ void main() {
       PermisoAvisos.concedido = () async => false;
       await abrirApp(tester);
       expect(find.text(l.permisoAvisosTitulo), findsOneWidget);
-      await tester.tap(find.text(l.permisoAvisosAhoraNo));
+      await tester.tap(find.text('Ahora no'));
       await asentar(tester);
       await asentar(tester);
       expect(find.text(l.semanaTitulo), findsNothing);

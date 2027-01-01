@@ -144,7 +144,7 @@ void main() {
       // El aviso de versión espera a que se cierre la tarjeta.
       expect(comprobaciones, 0);
 
-      await tester.tap(find.text(l.permisoAvisosAhoraNo));
+      await tester.tap(find.text('Ahora no'));
       await asentar(tester);
       expect(find.text(l.permisoAvisosTitulo), findsNothing);
       expect(comprobaciones, 1);

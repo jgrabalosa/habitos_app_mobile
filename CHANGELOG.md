@@ -2,6 +2,16 @@
 
 ## Sin publicar
 
+### Cambios
+
+- El lema de la entrada es el de Norday: «Un poco cada día, a tu manera» (D-170).
+- Los errores se dicen siempre igual: «No se ha podido…» (D-170).
+
+### Arreglos
+
+- En inglés, el error al guardar salía con el apóstrofo doble («Couldn''t»).
+- Fuera nueve textos que no usaba ninguna pantalla.
+
 ## 2.1.1 (15) — sin publicar
 
 Estado: en preparación, para publicarla hacia el 7-ene-2027, cuando acabe la Navidad. Con el core 0.78.0. No necesita nada nuevo del backend.

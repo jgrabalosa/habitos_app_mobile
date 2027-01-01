@@ -525,7 +525,7 @@ void main() {
       expect(find.byType(AlertDialog), findsNothing);
       expect(creado, isEmpty);
 
-      await tester.tap(find.text(l.permisoAvisosAhoraNo));
+      await tester.tap(find.text('Ahora no'));
       await tester.pumpAndSettle();
 
       expect(creado['recordatorioHora'], '22:30');

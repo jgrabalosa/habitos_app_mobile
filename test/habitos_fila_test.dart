@@ -99,7 +99,7 @@ void main() {
     ) async {
       await montarHabitos(tester);
 
-      expect(find.text(l.pausaAccion), findsNothing);
+      expect(find.text(l.pausaTooltip), findsNothing);
       expect(find.text(l.pausaReanudar), findsOneWidget);
     });
 

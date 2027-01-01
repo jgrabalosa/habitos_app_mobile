@@ -107,7 +107,7 @@ void main() {
       expect(find.text(l.permisoAvisosTitulo), findsOneWidget);
       expect(find.text(l.permisoAvisosCuerpo), findsOneWidget);
       expect(find.text(l.permisoAvisosActivar), findsOneWidget);
-      expect(find.text(l.permisoAvisosAhoraNo), findsOneWidget);
+      expect(find.text('Ahora no'), findsOneWidget);
       expect(await tester.runAsync(marcado), isTrue);
     });
 
@@ -130,7 +130,7 @@ void main() {
       expect(find.text(l.permisoAvisosTitulo), findsOneWidget);
       expect(salio, isNull); // sigue abierta: aún no se ha completado
 
-      await tester.tap(find.text(l.permisoAvisosAhoraNo));
+      await tester.tap(find.text('Ahora no'));
       await asentar(tester);
       expect(salio, isTrue);
 
@@ -209,7 +209,7 @@ void main() {
       final l = await textos();
       await abrir(tester);
 
-      await tester.tap(find.text(l.permisoAvisosAhoraNo));
+      await tester.tap(find.text('Ahora no'));
       await asentar(tester);
 
       expect(pedidos, isEmpty);
@@ -286,10 +286,9 @@ void main() {
     testWidgets('«Ahora no» devuelve null y no pide el permiso', (
       tester,
     ) async {
-      final l = await textos();
       await abrirDesdeFormulario(tester);
 
-      await tester.tap(find.text(l.permisoAvisosAhoraNo));
+      await tester.tap(find.text('Ahora no'));
       await asentar(tester);
 
       expect(respondido, isTrue);
