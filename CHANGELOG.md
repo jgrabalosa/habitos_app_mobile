@@ -34,6 +34,7 @@ Estado: en preparación, para publicarla hacia el 7-ene-2027, cuando acabe la Na
 - Textos que no decían lo que pasa: «Pausar» está solo en el detalle del hábito, los semanales valen hasta el domingo incluido y la app tiene efectos de sonido, no música.
 - El objetivo de un hábito se llama siempre «objetivo», y no a veces «meta». En inglés, el ritmo es siempre «pace».
 - TalkBack dice «1 día completado», en singular.
+- En inglés, el error al guardar salía con el apóstrofo doble («Couldn''t»).
 
 ## 2.1.0 (14) — 20-dic-2026
 

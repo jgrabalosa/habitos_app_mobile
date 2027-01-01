@@ -1,3 +1,5 @@
+import 'dart:io';
+
 import 'package:flutter/widgets.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:habitos_app_mobile/l10n/app_localizations.dart';
@@ -119,5 +121,12 @@ void main() {
       'en': '3 days completed ',
       'pt': '3 dias concluídos ',
     }, (l) => l.a11yResumenHeatmap(3));
+  });
+
+  test('ningún texto lleva el apóstrofo doble, que se ve tal cual', () {
+    for (final idioma in ['es', 'en', 'pt']) {
+      final arb = File('lib/l10n/app_$idioma.arb').readAsStringSync();
+      expect(arb, isNot(contains("''")), reason: idioma);
+    }
   });
 }

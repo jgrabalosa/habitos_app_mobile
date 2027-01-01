@@ -17,7 +17,7 @@ retomarla.
   apertura. Dónde está cada entorno: `despliegue.md` del backend.
 - **En preparación: 2.1.1 (15)** (Quim, 30-dic-2026), con el core `v0.78.0`. No
   necesita nada nuevo del backend: producción ya tiene la V55.
-- **Tests**: 100 ficheros `*_test.dart` (887 tests y 11 saltados, el 1-ene-2027, con el core `v0.78.0`);
+- **Tests**: 100 ficheros `*_test.dart` (888 tests y 11 saltados, el 1-ene-2027, con el core `v0.78.0`);
   `flutter analyze` y `flutter test` en verde.
 
 ## Decisiones que siguen en vigor
