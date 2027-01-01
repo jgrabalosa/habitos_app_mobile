@@ -32,8 +32,9 @@ void main() {
   );
 
   /// Los textos de Habits, tal cual estaban en el core v0.54.0 (commit
-  /// 1f8add7). Literales a propósito: si alguien los cambia en el ARB sin
-  /// querer, esto lo dice.
+  /// 1f8add7), salvo el de borrar la cuenta, que desde el 1-ene-2027 avisa de
+  /// que se va lo de todas las apps. Literales a propósito: si alguien los
+  /// cambia en el ARB sin querer, esto lo dice.
   const habits = {
     'es': (
       nombre: 'Norday Habits',
@@ -42,8 +43,9 @@ void main() {
           'Para seguir usando Norday, actualiza la app. Tus hábitos y tu '
           'progreso se quedan tal cual.',
       eliminar:
-          'Se borrarán para siempre todos tus hábitos, registros, rachas, '
-          'logros y monedas.\n\nEsta acción no se puede deshacer.',
+          'Se borrarán para siempre tu cuenta de Norday y todo lo que guarda '
+          'en cada una de sus apps: tus hábitos, tus sesiones, tus logros, tus '
+          'monedas y Nori.\n\nEsta acción no se puede deshacer.',
     ),
     'en': (
       nombre: 'Norday Habits',
@@ -52,8 +54,9 @@ void main() {
           'To keep using Norday, update the app. Your habits and progress '
           'stay just as they are.',
       eliminar:
-          'All your habits, entries, streaks, achievements and coins will '
-          "be gone for good.\n\nThis can't be undone.",
+          'Your Norday account will be gone for good, along with everything '
+          'it keeps in each of its apps: your habits, sessions, achievements, '
+          "coins and Nori.\n\nThis can't be undone.",
     ),
     'pt': (
       nombre: 'Norday Habits',
@@ -62,12 +65,13 @@ void main() {
           'Para continuares a usar o Norday, atualiza a app. Os teus hábitos '
           'e o teu progresso ficam tal como estão.',
       eliminar:
-          'Todos os teus hábitos, registos, sequências, conquistas e moedas '
-          'serão apagados para sempre.\n\nEsta ação não pode ser anulada.',
+          'A tua conta Norday será apagada para sempre, com tudo o que guarda '
+          'em cada uma das suas apps: os teus hábitos, sessões, conquistas, '
+          'moedas e o Nori.\n\nEsta ação não pode ser anulada.',
     ),
   };
 
-  test('los ARB de Habits tienen los textos de la 0.54.0', () async {
+  test('los ARB de Habits tienen sus textos propios', () async {
     for (final MapEntry(key: idioma, value: v) in habits.entries) {
       final l = await AppLocalizations.delegate.load(Locale(idioma));
       expect(l.appNombre, v.nombre, reason: idioma);

@@ -19,7 +19,7 @@ void main() {
           'Se pone al día al acabar cada día (cada semana, si es semanal). '
           'Sube deprisa cuando cumples y baja despacio si fallas.',
       flexibles:
-          'Tus semanales fuera de su día. Hazlos cuando quieras antes del '
+          'Tus semanales fuera de su día. Hazlos cuando quieras hasta el '
           'domingo: cuenta llegar al objetivo de la semana, y si llegas, '
           '+20 % de monedas. No hace falta para terminar el día.',
       xp:
@@ -39,7 +39,7 @@ void main() {
           "rises fast when you follow through and dips slowly when you don't.",
       flexibles:
           'Your weekly habits on their off days. Do them whenever you like '
-          "before Sunday: reaching the week's goal counts, and if you get "
+          "up to Sunday: reaching the week's goal counts, and if you get "
           "there, +20% coins. You don't need them to finish the day.",
       xp:
           "Nori's experience. It goes up 5 for each habit you complete and 15 "
@@ -58,7 +58,7 @@ void main() {
           'Atualiza-se no fim de cada dia (de cada semana, se for semanal). '
           'Sobe depressa quando cumpres e desce devagar se falhares.',
       flexibles:
-          'Os teus semanais fora do dia deles. Faz quando quiseres antes de '
+          'Os teus semanais fora do dia deles. Faz quando quiseres até '
           'domingo: conta chegar ao objetivo da semana e, se chegares, '
           '+20 % de moedas. Não é preciso para terminar o dia.',
       xp:

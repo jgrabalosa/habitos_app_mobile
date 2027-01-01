@@ -30,6 +30,10 @@ Estado: en preparación, para publicarla hacia el 7-ene-2027, cuando acabe la Na
 - El aviso de que las notificaciones están desactivadas se va solo: se quedaba fijo abajo en Hoy.
 - En el Perfil y en la Tienda, si algo falla (por ejemplo, la contraseña de ahora está mal), se ve en la propia hoja; antes quedaba tapado detrás.
 - «Cómo funciona» dice bien cuándo hay premio por días: al llegar a 3, 7, 30, 100 y 365 con un mismo hábito, seguidos o no.
+- Al borrar la cuenta, el aviso dice que se va todo lo de Norday, también lo de las otras apps.
+- Textos que no decían lo que pasa: «Pausar» está solo en el detalle del hábito, los semanales valen hasta el domingo incluido y la app tiene efectos de sonido, no música.
+- El objetivo de un hábito se llama siempre «objetivo», y no a veces «meta». En inglés, el ritmo es siempre «pace».
+- TalkBack dice «1 día completado», en singular.
 
 ## 2.1.0 (14) — 20-dic-2026
 

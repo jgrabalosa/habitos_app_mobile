@@ -146,7 +146,7 @@
   "detAyudaDiasMesEtiqueta": "Ayuda sobre los días del mes",
   "detAyudaDiasMes": "Los días del mes en que lo has marcado al menos una vez.",
   "dashAyudaFlexiblesEtiqueta": "Ayuda sobre esta semana",
-  "dashAyudaFlexibles": "Tus semanales fuera de su día. Hazlos cuando quieras antes del domingo: cuenta llegar al objetivo de la semana, y si llegas, +20 % de monedas. No hace falta para terminar el día.",
+  "dashAyudaFlexibles": "Tus semanales fuera de su día. Hazlos cuando quieras hasta el domingo: cuenta llegar al objetivo de la semana, y si llegas, +20 % de monedas. No hace falta para terminar el día.",
   "mascotaAyudaAnimoEtiqueta": "Ayuda sobre el ánimo de Nori",
   "mascotaAyudaAnimo": "Nori se alegra en cuanto das un paso y está radiante el día que completas todos tus hábitos. Si no has empezado, se duerme; tras tres días sin nada, se pone triste.",
   "mascotaAyudaXpEtiqueta": "Ayuda sobre la experiencia",
@@ -330,28 +330,28 @@
   "logrosTitulo": "Mis logros",
   "logroDescPrimerHabito": "Crea tu primer hábito personalizado",
   "logroDescPrimeraCategoria": "Crea tu primera categoría personalizada",
-  "logroDescRacha3": "Completa un mismo hábito 3 veces",
-  "logroDescRacha7": "Completa un mismo hábito 7 veces",
+  "logroDescRacha3": "Completa un mismo hábito 3 días",
+  "logroDescRacha7": "Completa un mismo hábito 7 días",
   "logroDescRachaRecuperada": "Vuelve a un hábito después de unos días sin hacerlo",
-  "logroDescRacha10": "Completa un mismo hábito 10 veces",
-  "logroDescRacha15": "Completa un mismo hábito 15 veces",
-  "logroDescRacha20": "Completa un mismo hábito 20 veces",
-  "logroDescRacha25": "Completa un mismo hábito 25 veces",
-  "logroDescRacha30": "Completa un mismo hábito 30 veces",
-  "logroDescRacha35": "Completa un mismo hábito 35 veces",
-  "logroDescRacha40": "Completa un mismo hábito 40 veces",
-  "logroDescRacha45": "Completa un mismo hábito 45 veces",
-  "logroDescRacha50": "Completa un mismo hábito 50 veces",
-  "logroDescRacha55": "Completa un mismo hábito 55 veces",
-  "logroDescRacha60": "Completa un mismo hábito 60 veces",
-  "logroDescRacha65": "Completa un mismo hábito 65 veces",
-  "logroDescRacha70": "Completa un mismo hábito 70 veces",
-  "logroDescRacha75": "Completa un mismo hábito 75 veces",
-  "logroDescRacha80": "Completa un mismo hábito 80 veces",
-  "logroDescRacha85": "Completa un mismo hábito 85 veces",
-  "logroDescRacha90": "Completa un mismo hábito 90 veces",
-  "logroDescRacha100": "Completa un mismo hábito 100 veces",
-  "logroDescRacha365": "Completa un mismo hábito 365 veces",
+  "logroDescRacha10": "Completa un mismo hábito 10 días",
+  "logroDescRacha15": "Completa un mismo hábito 15 días",
+  "logroDescRacha20": "Completa un mismo hábito 20 días",
+  "logroDescRacha25": "Completa un mismo hábito 25 días",
+  "logroDescRacha30": "Completa un mismo hábito 30 días",
+  "logroDescRacha35": "Completa un mismo hábito 35 días",
+  "logroDescRacha40": "Completa un mismo hábito 40 días",
+  "logroDescRacha45": "Completa un mismo hábito 45 días",
+  "logroDescRacha50": "Completa un mismo hábito 50 días",
+  "logroDescRacha55": "Completa un mismo hábito 55 días",
+  "logroDescRacha60": "Completa un mismo hábito 60 días",
+  "logroDescRacha65": "Completa un mismo hábito 65 días",
+  "logroDescRacha70": "Completa un mismo hábito 70 días",
+  "logroDescRacha75": "Completa un mismo hábito 75 días",
+  "logroDescRacha80": "Completa un mismo hábito 80 días",
+  "logroDescRacha85": "Completa un mismo hábito 85 días",
+  "logroDescRacha90": "Completa un mismo hábito 90 días",
+  "logroDescRacha100": "Completa un mismo hábito 100 días",
+  "logroDescRacha365": "Completa un mismo hábito 365 días",
   "logroDescHabitosActivos3": "Ten 3 hábitos activos a la vez",
   "logroDescHabitosActivos5": "Ten 5 hábitos activos a la vez",
   "logroDescRegistros100": "Alcanza 100 registros completados en total",
@@ -381,7 +381,7 @@
   },
   "a11yDiaSeleccionado": "seleccionado",
   "a11yDiaNoSeleccionado": "sin seleccionar",
-  "a11yResumenHeatmap": "{completados} días completados esta semana",
+  "a11yResumenHeatmap": "{completados, plural, =1{1 día completado esta semana} other{{completados} días completados esta semana}}",
   "@a11yResumenHeatmap": {
     "placeholders": {
       "completados": {
@@ -500,7 +500,7 @@
       }
     }
   },
-  "pistaEstaSemana": "Tus semanales, para cuando te venga bien antes del domingo.",
+  "pistaEstaSemana": "Tus semanales, para cuando te venga bien, hasta el domingo.",
   "pistaSemanaCerrada": "Ha acabado la semana: tu ritmo se ha puesto al día.",
   "pistaExtraSemana": "¡Semana completa! Un 20 % más de monedas.",
   "pistaLogros": "¡Una serie nueva! En Menú › Mis logros las tienes todas.",
@@ -509,8 +509,8 @@
   },
   "pistaCerrar": "Cerrar la nota",
   "pausaProducto": "Pausa",
-  "pausaProductoDesc": "Pausa un hábito sin perder su ritmo: no sale en Hoy ni te avisa hasta que lo reanudes. Se usa con «Pausar», en Hábitos o en el detalle de un hábito.",
-  "pausaProductoUso": "Se usa con «Pausar», en Hábitos o en el detalle de un hábito.",
+  "pausaProductoDesc": "Pausa un hábito sin perder su ritmo: no sale en Hoy ni te avisa hasta que lo reanudes. Se usa con «Pausar», en el detalle de un hábito.",
+  "pausaProductoUso": "Se usa con «Pausar», en el detalle de un hábito.",
   "pausaTooltip": "Pausar",
   "pausaAccion": "Pausar",
   "pausaTitulo": "Pausar «{nombre}»",
@@ -558,7 +558,7 @@
     "description": "Título de la presentación de tu Nori tras la bienvenida del core; no repite \"Te presento a Nori\""
   },
   "bienvenidaCuerpo": "Crece con cada hábito que cumples. Aquí cuenta la constancia, no la perfección: un mal día no borra lo que llevas.",
-  "bienvenidaSonido": "Música y efectos. Puedes cambiarlo en Mi cuenta.",
+  "bienvenidaSonido": "Los efectos de la app. Puedes cambiarlo en Mi cuenta.",
   "bienvenidaCrear": "Crear mi primer hábito",
   "pistaCheckTitulo": "Aquí lo marcarás",
   "pistaCheckCuerpo": "Cada día que lo cumplas, tocarás este círculo. Con cada uno crece Nori.",
@@ -748,8 +748,8 @@
       }
     }
   },
-  "minPanelHecho": "Meta cumplida",
-  "minPanelHechoExceso": "Meta cumplida · +{duracion} de más",
+  "minPanelHecho": "Objetivo cumplido",
+  "minPanelHechoExceso": "Objetivo cumplido · +{duracion} de más",
   "@minPanelHechoExceso": {
     "description": "Panel de minutos: meta cumplida y lo que se ha hecho de más",
     "placeholders": {
@@ -783,7 +783,7 @@
       }
     }
   },
-  "minCompletarA11y": "Completar la meta: sumar {duracion}",
+  "minCompletarA11y": "Completar el objetivo: sumar {duracion}",
   "@minCompletarA11y": {
     "description": "Panel de minutos: lo que dice el lector de pantalla del botón Completar",
     "placeholders": {
@@ -902,7 +902,7 @@
     }
   },
   "habAyudaMetaSemanalMinutos": "Cuántos días por semana quieres llegar a tus minutos, el día que te venga bien. Si marcas días concretos, el objetivo sale de ellos.",
-  "habAplicaMinutosManana": "El objetivo de {duracion} se aplica desde mañana. Hoy ya tienes registros con la meta anterior.",
+  "habAplicaMinutosManana": "El objetivo de {duracion} se aplica desde mañana. Hoy ya tienes registros con el objetivo anterior.",
   "@habAplicaMinutosManana": {
     "placeholders": {
       "duracion": {
@@ -910,8 +910,8 @@
       }
     }
   },
-  "habAplicaManana": "El cambio se aplica desde mañana. Hoy ya tienes registros con la meta anterior.",
-  "habAplicaLunes": "El cambio se aplica desde el lunes. Esta semana ya tienes registros con la meta anterior.",
+  "habAplicaManana": "El cambio se aplica desde mañana. Hoy ya tienes registros con el objetivo anterior.",
+  "habAplicaLunes": "El cambio se aplica desde el lunes. Esta semana ya tienes registros con el objetivo anterior.",
   "habAplicaFecha": "El cambio se aplica desde el {fecha}.",
   "@habAplicaFecha": {
     "placeholders": {
@@ -1009,7 +1009,7 @@
   "@actualizacionObligatoriaTexto": {
     "description": "Pantalla de actualización obligatoria del core: explicación (TextosApp.actualizacionObligatoria)"
   },
-  "eliminarCuentaCuerpo": "Se borrarán para siempre todos tus hábitos, registros, rachas, logros y monedas.\n\nEsta acción no se puede deshacer.",
+  "eliminarCuentaCuerpo": "Se borrarán para siempre tu cuenta de Norday y todo lo que guarda en cada una de sus apps: tus hábitos, tus sesiones, tus logros, tus monedas y Nori.\n\nEsta acción no se puede deshacer.",
   "@eliminarCuentaCuerpo": {
     "description": "Perfil del core: primera confirmación de borrado de cuenta (TextosApp.eliminarCuenta)"
   },

@@ -112,14 +112,17 @@ void main() {
     });
 
     test('meta cumplida, y lo que sobra si sobra', () {
-      expect(textoEstadoPanel(es, hechos: 30, objetivo: 30), 'Meta cumplida');
+      expect(
+        textoEstadoPanel(es, hechos: 30, objetivo: 30),
+        'Objetivo cumplido',
+      );
       expect(
         textoEstadoPanel(es, hechos: 43, objetivo: 30),
-        'Meta cumplida · +13 min de más',
+        'Objetivo cumplido · +13 min de más',
       );
       expect(
         textoEstadoPanel(es, hechos: 91, objetivo: 30),
-        'Meta cumplida · +1 h 1 min de más',
+        'Objetivo cumplido · +1 h 1 min de más',
       );
       expect(
         textoEstadoPanel(en, hechos: 43, objetivo: 30),
@@ -127,7 +130,7 @@ void main() {
       );
       expect(
         textoEstadoPanel(pt, hechos: 43, objetivo: 30),
-        'Meta cumprida · +13 min a mais',
+        'Objetivo cumprido · +13 min a mais',
       );
     });
 
@@ -236,7 +239,7 @@ void main() {
           minutosNuevos: 90,
         ),
         'El objetivo de 1 h 30 min se aplica desde mañana. Hoy ya tienes '
-        'registros con la meta anterior.',
+        'registros con el objetivo anterior.',
       );
       expect(
         avisoAplicaDesde(
@@ -258,7 +261,7 @@ void main() {
           minutosNuevos: 60,
         ),
         'O objetivo de 1 h aplica-se a partir de amanhã. Hoje já tens '
-        'registos com a meta anterior.',
+        'registos com o objetivo anterior.',
       );
     });
 
@@ -345,7 +348,7 @@ void main() {
           minutosNuevos: 40,
         ),
         'El objetivo de 40 min se aplica desde mañana. Hoy ya tienes '
-        'registros con la meta anterior.',
+        'registros con el objetivo anterior.',
       );
       // Un cambio que no es de minutos, un miércoles: mañana es jueves.
       expect(
@@ -369,7 +372,7 @@ void main() {
           locale: 'es',
         ),
         'El cambio se aplica desde el lunes. Esta semana ya tienes registros '
-        'con la meta anterior.',
+        'con el objetivo anterior.',
       );
       // Uno de minutos, el mismo domingo, sigue diciendo mañana.
       expect(

@@ -137,7 +137,7 @@ void main() {
   }
 
   const textoEsta =
-      'Tus semanales, para cuando te venga bien antes del '
+      'Tus semanales, para cuando te venga bien, hasta el '
       'domingo.';
   const textoCerrada = 'Ha acabado la semana: tu ritmo se ha puesto al día.';
   const textoExtra = '¡Semana completa! Un 20 % más de monedas.';

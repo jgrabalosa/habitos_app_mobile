@@ -366,7 +366,7 @@ void main() {
   ) async {
     await abrir(tester, [], f: fila(hechos: 43));
     expect(find.text('43 / 30 min'), findsOneWidget);
-    expect(find.text('Meta cumplida · +13 min de más'), findsOneWidget);
+    expect(find.text('Objetivo cumplido · +13 min de más'), findsOneWidget);
     await tester.tap(find.text(l.minSumaRapida(5)));
     await tester.pumpAndSettle();
     expect(envios.single.minutos, 5);
@@ -742,7 +742,7 @@ void main() {
       final semantica = tester.ensureSemantics();
       await abrir(tester, []);
       expect(
-        find.semantics.byLabel('Completar la meta: sumar 10 min'),
+        find.semantics.byLabel('Completar el objetivo: sumar 10 min'),
         findsOne,
       );
       semantica.dispose();
@@ -751,7 +751,7 @@ void main() {
     testWidgets('con la meta cumplida no hay Completar', (tester) async {
       await abrir(tester, [], f: fila(hechos: 30));
       expect(find.textContaining('Completar'), findsNothing);
-      expect(find.text('Meta cumplida'), findsOneWidget);
+      expect(find.text('Objetivo cumplido'), findsOneWidget);
     });
 
     testWidgets('con 20 por hacer, solo +5 y +15', (tester) async {

@@ -1061,7 +1061,7 @@ void main() {
       expect(
         find.text(
           'El objetivo de 1 h se aplica desde mañana. Hoy ya tienes registros '
-          'con la meta anterior.',
+          'con el objetivo anterior.',
         ),
         findsOneWidget,
       );
